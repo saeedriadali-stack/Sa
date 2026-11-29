@@ -1,5 +1,6 @@
 import { KIND, KIND_PLURAL, agenda, bucketOf, docTitle, dueText, sourceLabel, statusOf, today, upcomingHearings } from './archive'
 import { normalize } from './extract'
+import { POSTING, isOpen, objectionEnds } from './office'
 import { computeParcel, holdingsOfPerson } from './parcel'
 import { fracText, percent } from './store'
 import type { Db, Doc, DocKind, Parcel } from './types'
@@ -38,7 +39,7 @@ export function wordsToDigits(text: string): string {
 
 const PAGES: [RegExp, string, string][] = [
   [/رئيسيه|لوحه/, '', 'الرئيسية'], [/ارشيف/, 'archive', 'الأرشيف'], [/مواعيد|اجنده/, 'agenda', 'المواعيد'],
-  [/قطع|اراضي|ارث/, 'parcels', 'القطع والإرث'], [/اشخاص|ورثه/, 'people', 'الأشخاص'], [/اعدادات|نسخ/, 'settings', 'الإعدادات'], [/مطور/, 'developer', 'المطوّر'],
+  [/احواض|معلق/, 'basins', 'الأحواض المعلّقة'], [/تقارير|تقرير/, 'reports', 'التقارير'], [/قطع|اراضي|ارث/, 'parcels', 'القطع والإرث'], [/اشخاص|ورثه/, 'people', 'الأشخاص'], [/اعدادات|نسخ/, 'settings', 'الإعدادات'], [/مطور/, 'developer', 'المطوّر'],
 ]
 const KIND_WORD: [RegExp, DocKind][] = [[/مستعجل/, 'urgent'], [/اعتراض/, 'objection'], [/مشروحات/, 'annotation'], [/قرار/, 'decision']]
 const STOP = new Set('ابحث عن في علي الي من ما ماذا هل كم اين وين شو افتح اعرض اعطني اريد بدي لي هات ورجيني حصه حصص يملك تملك ملك نصيب رقم القطعه قطعه الحوض حوض اعتراض الاعتراض كتاب الكتاب هو هي هذا هذه او و يا لو سمحت'.split(' '))
@@ -58,7 +59,7 @@ function shares(db: Db, p: Parcel): string {
     + (r.holdings.length > 8 ? `\nو${r.holdings.length - 8} آخرون.` : '') + (r.warnings.length ? `\nتنبيهات: ${r.warnings.length}.` : '')
 }
 
-export const EXAMPLES = ['ما الكتب المتأخرة؟', 'جلسات هذا الأسبوع', 'اعتراض رقم 45/2026', 'حصص قطعة 23 حوض 11', 'ماذا تملك فاطمة؟', 'تم الرد على اعتراض 45/2026', 'افتح المواعيد', 'كم اعتراض عندي؟']
+export const EXAMPLES = ['ما الكتب المتأخرة؟', 'جلسات هذا الأسبوع', 'اعتراض رقم 45/2026', 'حصص قطعة 23 حوض 11', 'ماذا تملك فاطمة؟', 'تم الرد على اعتراض 45/2026', 'الأحواض المعلّقة في عزون', 'افتح المواعيد', 'كم اعتراض عندي؟']
 
 /** Answers from the data on this device by matching known phrasings; it does not understand free language. */
 export function ask(db: Db, raw: string, now = today()): Answer {
@@ -95,6 +96,14 @@ export function ask(db: Db, raw: string, now = today()): Answer {
     return { text: parts.join('\n\n'), actions: [...parcels.slice(0, 3).map(p => ({ label: parcelName(p), href: '#/parcel/' + p.id })), ...docs.slice(0, 4).map(docAction)], go: parcels.length === 1 && has(/^افتح/) ? 'parcel/' + parcels[0].id : undefined }
   }
 
+  if (has(/معلق|تعليق|علقت|تعلق/)) {
+    const fold = (x: string) => normalize(x).replace(/ة/g, 'ه')
+    const town = db.settings.localities.concat(db.postings.map(p => p.locality)).filter(Boolean).sort((a, b) => b.length - a.length).find(l => q.includes(fold(l)))
+    const days = db.settings.postingDays
+    const list = db.postings.filter(p => (!town || p.locality === town) && (!has(/مفتوح|ضمن المده|ساري/) || isOpen(p, days, now))).sort((a, b) => b.postedAt.localeCompare(a.postedAt))
+    if (!list.length) return { text: `لا أحواض معلّقة مسجّلة${town ? ` في ${town}` : ''}.`, actions: [{ label: 'فتح الأحواض المعلّقة', href: '#/basins' }] }
+    return { text: `الأحواض المعلّقة${town ? ` في ${town}` : ''} (${list.length}):\n` + list.slice(0, 8).map(p => `• ${p.locality} — حوض ${p.blockNo}${p.blockName ? ` (${p.blockName})` : ''} — ${POSTING[p.kind]} — عُلّق ${p.postedAt}${isOpen(p, days, now) ? ` — الاعتراض حتى ${objectionEnds(p, days)}` : ''}`).join('\n') + (list.length > 8 ? `\nو${list.length - 8} أخرى.` : ''), actions: [{ label: 'فتح الأحواض المعلّقة', href: '#/basins' }] }
+  }
   if (has(/متاخر|فات موعد/)) return listDocs('المتأخرة عن الرد', ofKind(db.docs.filter(d => statusOf(d, now) === 'overdue')), now, 'لا كتب متأخرة عن الرد. 👌')
   if (has(/بانتظار|لم يرد|ما رديت|غير مجاب|يحتاج رد|بدها رد|ناقص رد/)) return listDocs('بانتظار الرد', ofKind(db.docs.filter(d => ['overdue', 'soon', 'pending'].includes(statusOf(d, now)))).sort((a, b) => (a.replyDue ?? '9').localeCompare(b.replyDue ?? '9')), now, 'لا كتب بانتظار الرد.')
   if (has(/تم الرد|مجاب|رديت عليها/)) return listDocs('تم الرد عليها', ofKind(db.docs.filter(d => d.replied)), now, 'لا كتب مسجَّل أنه تم الرد عليها.')

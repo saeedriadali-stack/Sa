@@ -52,17 +52,51 @@ export interface Doc {
   text?: string; files: DocFile[]; notes?: string
 }
 
+/** A table posted for a block (تعليق), e.g. the schedule of rights; objections run for a set number of days from it. */
+export type PostingKind = 'rights' | 'claims' | 'announcement' | 'other'
+export interface Posting {
+  id: string; locality: string; blockNo: string; blockName?: string; kind: PostingKind
+  postedAt: string; source: 'facebook' | 'authority' | 'manual'; link?: string; notes?: string
+}
+/** One office's figures for one month; `values` is keyed by indicator id. */
+export interface MonthlyReport { id: string; office: string; month: string; values: Record<string, number>; notes?: string; files: DocFile[]; text?: string }
+export interface Indicator { id: string; label: string }
+
 export interface Office { name: string; authority: string; signatory: string; title: string }
 export interface Settings {
   grandfatherBlocksSiblings: boolean; mushtaraka: boolean; raddToSpouse: boolean
   office: Office
   /** Days allowed for a reply, counted from the day the paper was received. */
   replyDays: Record<DocKind, number>
+  /** Field offices that send a monthly report. */
+  offices: string[]
+  /** The rows of the monthly report. */
+  indicators: Indicator[]
+  /** Towns of the governorate, used to recognise a town in pasted text. */
+  localities: string[]
+  /** Days allowed for objections after a table is posted. */
+  postingDays: number
+  links: { facebook: string; authority: string }
 }
-export interface Db { version: 1; persons: Person[]; estates: Estate[]; parcels: Parcel[]; docs: Doc[]; settings: Settings }
+export interface Db {
+  version: 1; persons: Person[]; estates: Estate[]; parcels: Parcel[]; docs: Doc[]
+  postings: Posting[]; reports: MonthlyReport[]
+  /** The department's own remarks for a month, keyed "YYYY-MM". */
+  monthNotes: Record<string, string>
+  settings: Settings
+}
 
 export const DEFAULT_SETTINGS: Settings = {
   grandfatherBlocksSiblings: true, mushtaraka: false, raddToSpouse: true,
   office: { name: 'دائرة تسوية قلقيلية', authority: '', signatory: '', title: '' },
   replyDays: { objection: 14, annotation: 7, decision: 7, urgent: 2, letter: 7 },
+  offices: ['مكتب عزون', 'مكتب كفر ثلث', 'مكتب حجة', 'مكتب جينصافوط'],
+  // Starter rows only: the real ones are whatever the offices' report form lists.
+  indicators: [
+    { id: 'parcels', label: 'القطع المنجزة' }, { id: 'claims', label: 'الادعاءات المستلمة' }, { id: 'objections', label: 'الاعتراضات المقدَّمة' },
+    { id: 'blocks', label: 'الأحواض المنجزة' }, { id: 'posted', label: 'جداول الحقوق المعلَّقة' }, { id: 'visitors', label: 'المراجعون' },
+  ],
+  localities: ['قلقيلية', 'عزون', 'كفر ثلث', 'حجة', 'جينصافوط', 'حبلة', 'جيوس', 'كفر قدوم', 'فلامية', 'كفر لاقف', 'النبي الياس', 'راس عطية', 'سنيريا', 'بيت أمين', 'عزبة سلمان', 'عزبة الطبيب', 'عسلة', 'الفندق', 'باقة الحطب', 'إماتين', 'فرعطة', 'جيت', 'صير', 'راس طيرة', 'الضبعة', 'واد الرشا', 'المدور', 'عزبة الأشقر', 'عزبة جلعود', 'خربة سلمان'],
+  postingDays: 30,
+  links: { facebook: '', authority: '' },
 }

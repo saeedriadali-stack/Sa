@@ -46,6 +46,9 @@ test('lookups by number, parcel and name', () => {
 
 test('navigation, help and the confirm-first reply command', () => {
   const db = setup()
+  db.postings.push({ id: 'x', locality: 'عزون', blockNo: '5', kind: 'rights', postedAt: '2026-11-10', source: 'manual' }, { id: 'y', locality: 'حجة', blockNo: '2', kind: 'claims', postedAt: '2026-09-01', source: 'manual' })
+  expect(ask(db, 'الأحواض المعلقة في عزون', NOW).text).toContain('حوض 5'); expect(ask(db, 'الأحواض المعلقة في عزون', NOW).text).not.toContain('حوض 2')
+  expect(ask(db, 'شو تعلق؟', NOW).text).toContain('(2)'); expect(ask(db, 'الأحواض المعلقة في جيوس', NOW).text).toContain('لا أحواض'); expect(ask(db, 'افتح التقارير', NOW).go).toBe('reports')
   expect(ask(db, 'افتح المواعيد', NOW)).toMatchObject({ go: 'agenda' }); expect(ask(db, 'روح على الأرشيف', NOW)).toMatchObject({ go: 'archive' })
   expect(ask(db, 'مساعدة', NOW).text).toContain('جرّب'); expect(ask(db, '  ', NOW).actions).toEqual([]); expect(ask(db, 'في عن من', NOW).text).toContain('لم أفهم')
   const r = ask(db, 'تم الرد على اعتراض خمسة وأربعين / 2026', NOW)
