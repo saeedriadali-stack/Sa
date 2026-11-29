@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { defaultDue } from '../ingest'
-import { KIND, KIND_ICON, KIND_ORDER, SOURCE, SOURCE_ORDER, STATUS, docTitle, dueText, nextSerial, sourceLabel, statusOf, today } from '../lib/archive'
+import { KIND, KIND_ICON, KIND_ORDER, SOURCE, SOURCE_ORDER, STATUS, docTitle, dueText, holdHearing, nextSerial, sourceLabel, statusOf, today } from '../lib/archive'
 import { extract } from '../lib/extract'
 import { deleteFile, getFile, putFile } from '../lib/files'
 import { uid } from '../lib/store'
@@ -31,7 +31,7 @@ export default function DocPage({ id }: { id: string }) {
   if (!d) return <p className="muted">الكتاب غير موجود. <a href="#/archive">الأرشيف</a></p>
   const now = today(), st = statusOf(d, now)
   const set = (fn: (x: Doc) => void) => update(db2 => fn(db2.docs.find(x => x.id === id)!))
-  const text = (k: 'number' | 'subject' | 'parties' | 'locality' | 'blockNo' | 'parcelNo' | 'notes' | 'sourceName') =>
+  const text = (k: 'number' | 'outNumber' | 'subject' | 'parties' | 'locality' | 'blockNo' | 'parcelNo' | 'notes' | 'sourceName') =>
     ({ value: d[k] ?? '', onChange: (e: { target: { value: string } }) => set(x => { x[k] = e.target.value || undefined }) })
   const date = (k: 'date' | 'nextHearing' | 'replyDue' | 'repliedAt') =>
     ({ type: 'date', value: d[k] ?? '', onChange: (e: { target: { value: string } }) => set(x => { x[k] = e.target.value || undefined }) })
@@ -93,7 +93,19 @@ export default function DocPage({ id }: { id: string }) {
       <div className="form">
         <Field label="الموعد المفترض للرد" hint={d.needsReply && !d.replied ? dueText(d, now) : undefined}><input {...date('replyDue')} disabled={!d.needsReply} /></Field>
         <Field label="تاريخ الرد الفعلي"><input {...date('repliedAt')} disabled={!d.replied} /></Field>
-        <Field label="موعد الجلسة القادمة" hint={d.nextHearing && d.nextHearing < now ? 'هذا الموعد مضى — حدّثه إن عُيّنت جلسة جديدة' : undefined}><input {...date('nextHearing')} /></Field>
+        <Field label="رقم كتاب الرد الصادر"><input dir="ltr" className="num wide" {...text('outNumber')} disabled={!d.replied} /></Field>
+        <Field label="موعد الجلسة القادمة" hint={d.nextHearing && d.nextHearing < now ? 'هذا الموعد مضى — سجّل ما جرى فيها ثم حدد التالية' : undefined}><input {...date('nextHearing')} /></Field>
+      </div>
+      <h3>سجل الجلسات</h3>
+      {!(d.hearings?.length) && <p className="muted">لا جلسات مسجّلة بعد.</p>}
+      {(d.hearings ?? []).map((h, i) => <div key={i} className="inline wrap hearing">
+        <input type="date" aria-label="تاريخ الجلسة" value={h.date} onChange={e => set(x => { if (e.target.value) x.hearings![i].date = e.target.value })} />
+        <input className="grow" aria-label="ما جرى في الجلسة" placeholder="ما جرى فيها (أُجّلت، قُدّم الرد، صدر قرار…)" value={h.note ?? ''} onChange={e => set(x => { x.hearings![i].note = e.target.value || undefined })} />
+        <button className="btn small danger" aria-label="حذف الجلسة" onClick={() => set(x => { x.hearings!.splice(i, 1) })}>✕</button>
+      </div>)}
+      <div className="inline wrap">
+        <button className="btn" disabled={!d.nextHearing} onClick={() => { const note = prompt('ما الذي جرى في جلسة ' + d.nextHearing + '؟ (اختياري)'); if (note !== null) set(x => holdHearing(x, note)) }}>✔ انعقدت الجلسة — انقلها إلى السجل</button>
+        <button className="btn" onClick={() => set(x => { (x.hearings ??= []).push({ date: today() }) })}>＋ جلسة سابقة</button>
       </div>
     </Section>
 

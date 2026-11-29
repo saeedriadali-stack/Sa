@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { blankDoc } from '../ingest'
-import { KIND, KIND_ICON, KIND_ORDER, SOURCE, SOURCE_ORDER, STATUS, docTitle, dueText, sourceLabel, statusOf, today, type Status } from '../lib/archive'
+import { KIND, KIND_ICON, KIND_ORDER, SOURCE, SOURCE_ORDER, STATUS, docTitle, docsCsv, dueText, sourceLabel, statusOf, today, type Status } from '../lib/archive'
 import { normalize } from '../lib/extract'
 import type { DocKind, DocSource } from '../lib/types'
 import { go, useStore } from '../state'
+import { download } from '../ui'
 import Upload from './Upload'
 
 type StatusFilter = '' | 'waiting' | 'hearings' | Status
@@ -28,7 +29,7 @@ export default function Archive({ preset = '' }: { preset?: string }) {
   const add = () => { const doc = blankDoc(db, { kind: kind || 'objection', source: source || 'settlement' }); update(d => { d.docs.push(doc) }); go('doc/' + doc.id) }
 
   return <>
-    <div className="pagehead"><h1>أرشيف الكتب والاعتراضات</h1><button className="btn" onClick={add}>＋ إدخال يدوي بلا ملف</button></div>
+    <div className="pagehead"><h1>أرشيف الكتب والاعتراضات</h1><div className="actions"><button className="btn" onClick={add}>＋ إدخال يدوي بلا ملف</button>{db.docs.length > 0 && <><a className="btn" href="#/register">🖨️ طباعة السجل</a><button className="btn" onClick={() => download(`incoming-register-${now}.csv`, docsCsv(db, now), 'text/csv;charset=utf-8')}>تصدير CSV</button></>}</div></div>
     <Upload compact />
     <div className="filters">
       <input className="search" type="search" placeholder="ابحث بالرقم أو الاسم أو الحوض أو أي كلمة في نص الكتاب" value={q} onChange={e => setQ(e.target.value)} />

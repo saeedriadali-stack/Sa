@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { KIND, KIND_ORDER } from '../lib/archive'
+import { KIND, KIND_ORDER, today } from '../lib/archive'
 import { clearFiles, dumpFiles, restoreFiles } from '../lib/files'
 import { backupFiles, emptyDb, exportJson, importJson } from '../lib/store'
 import { sampleDb } from '../sample'
@@ -16,6 +16,7 @@ export default function Settings() {
   const { db, update, replace } = useStore()
   const file = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const stamp = () => { try { localStorage.setItem('aradi-last-backup', today()) } catch { /* storage blocked */ } setMsg({ ok: true, text: 'صُدّرت النسخة. احفظ الملف في مكان آمن خارج هذا الجهاز.' }) }
   const load = async (f: File | undefined) => {
     if (!f) return
     try {
@@ -30,7 +31,7 @@ export default function Settings() {
     <div className="pagehead"><h1>الإعدادات والنسخ الاحتياطي</h1></div>
     <Section title="النسخ الاحتياطي" note="البيانات محفوظة في هذا المتصفح فقط. مسح بيانات المتصفح يمحوها، فصدّر نسخة بعد كل عمل مهم.">
       <div className="inline wrap">
-        <button className="btn primary" onClick={async () => download(`aradi-${new Date().toISOString().slice(0, 10)}.json`, exportJson(db, await dumpFiles(db.docs.flatMap(d => d.files.map(f => f.id)))), 'application/json')}>تصدير نسخة كاملة (مع الملفات)</button>
+        <button className="btn primary" onClick={async () => { download(`aradi-${new Date().toISOString().slice(0, 10)}.json`, exportJson(db, await dumpFiles(db.docs.flatMap(d => d.files.map(f => f.id)))), 'application/json'); stamp() }}>تصدير نسخة كاملة (مع الملفات)</button>
         <button className="btn" onClick={() => download(`aradi-${new Date().toISOString().slice(0, 10)}-بلا-ملفات.json`, exportJson(db), 'application/json')}>تصدير البيانات فقط</button>
         <button className="btn" onClick={() => file.current?.click()}>استيراد نسخة…</button>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={e => load(e.target.files?.[0])} />

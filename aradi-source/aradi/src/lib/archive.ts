@@ -34,5 +34,36 @@ export function dueText(d: Doc, now = today()): string {
   const left = daysBetween(now, d.replyDue)
   return left < 0 ? `تأخر ${-left} يوم` : left === 0 ? 'اليوم' : left === 1 ? 'غداً' : `بعد ${left} يوم`
 }
+export interface AgendaItem { date: string; what: 'reply' | 'hearing'; doc: Doc }
+/** Every open date in one list: reply deadlines of unanswered papers and hearings still to come, earliest first. */
+export function agenda(db: Db, now = today()): AgendaItem[] {
+  const out: AgendaItem[] = []
+  for (const doc of db.docs) {
+    if (doc.needsReply && !doc.replied && doc.replyDue) out.push({ date: doc.replyDue, what: 'reply', doc })
+    if (doc.nextHearing && doc.nextHearing >= now) out.push({ date: doc.nextHearing, what: 'hearing', doc })
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || (a.what === 'reply' ? -1 : 1))
+}
+export type Bucket = 'late' | 'today' | 'week' | 'later'
+export const BUCKET: Record<Bucket, string> = { late: 'متأخر', today: 'اليوم', week: 'خلال سبعة أيام', later: 'لاحقاً' }
+export function bucketOf(date: string, now = today()): Bucket {
+  const left = daysBetween(now, date)
+  return left < 0 ? 'late' : left === 0 ? 'today' : left <= 7 ? 'week' : 'later'
+}
+/** The session took place: move it into the log and clear the upcoming date. */
+export function holdHearing(d: Doc, note?: string) {
+  if (!d.nextHearing) return
+  d.hearings = [...(d.hearings ?? []), { date: d.nextHearing, note: note?.trim() || undefined }].sort((a, b) => a.date.localeCompare(b.date))
+  d.nextHearing = undefined
+}
+
+const cell = (v: unknown) => { const s = v === undefined || v === null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s }
+/** The incoming register, newest first, for Excel. */
+export function docsCsv(db: Db, now = today()): string {
+  const head = ['النوع', 'الرقم', 'رقم الأرشيف', 'الجهة', 'تاريخ الكتاب', 'تاريخ الورود', 'الموضوع', 'الأطراف', 'البلدة', 'الحوض', 'القطعة', 'موعد الرد', 'الحالة', 'تاريخ الرد', 'رقم الصادر', 'الجلسة القادمة']
+  const rows = [...db.docs].sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)).map(d => [KIND[d.kind], d.number, d.serial, sourceLabel(d), d.date, d.receivedAt, d.subject, d.parties, d.locality, d.blockNo, d.parcelNo, d.replyDue, STATUS[statusOf(d, now)], d.repliedAt, d.outNumber, d.nextHearing])
+  return '\ufeff' + [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n')
+}
+
 export const upcomingHearings = (db: Db, now = today()) =>
   db.docs.filter(d => d.nextHearing && d.nextHearing >= now).sort((a, b) => a.nextHearing!.localeCompare(b.nextHearing!))

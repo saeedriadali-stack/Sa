@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { addDays, daysBetween, docTitle, nextSerial, statusOf } from '../src/lib/archive'
+import { addDays, agenda, bucketOf, daysBetween, docTitle, docsCsv, holdHearing, nextSerial, statusOf } from '../src/lib/archive'
 import { extract, findDates, normalize } from '../src/lib/extract'
 import { emptyDb, exportJson, importJson } from '../src/lib/store'
 import type { Doc } from '../src/lib/types'
@@ -49,4 +49,16 @@ test('older backups without an archive still load', () => {
   const old = JSON.parse(exportJson(emptyDb())); delete old.docs; delete old.settings.office; delete old.settings.replyDays
   const db = importJson(JSON.stringify(old))
   expect(db.docs).toEqual([]); expect(db.settings.replyDays.urgent).toBe(2); expect(db.settings.office.name).toBe('دائرة تسوية قلقيلية')
+})
+
+test('agenda, hearing log and register export', () => {
+  const db = emptyDb()
+  db.docs.push(doc({ id: 'a', replyDue: '2026-11-20', nextHearing: '2026-12-10', number: '1/2026', subject: 'حدود, وجيران' }),
+    doc({ id: 'b', replyDue: '2026-11-05', replied: true, nextHearing: '2026-11-01' }), doc({ id: 'c', needsReply: false, nextHearing: '2026-11-15' }))
+  expect(agenda(db, '2026-11-15').map(i => [i.doc.id, i.what, i.date])).toEqual([['c', 'hearing', '2026-11-15'], ['a', 'reply', '2026-11-20'], ['a', 'hearing', '2026-12-10']])
+  expect(['2026-11-14', '2026-11-15', '2026-11-22', '2026-11-23'].map(d => bucketOf(d, '2026-11-15'))).toEqual(['late', 'today', 'week', 'later'])
+  const d = db.docs[0]; holdHearing(d, ' أُجّلت '); holdHearing(d)
+  expect(d.hearings).toEqual([{ date: '2026-12-10', note: 'أُجّلت' }]); expect(d.nextHearing).toBeUndefined()
+  const lines = docsCsv(db, '2026-11-15').split('\r\n')
+  expect(lines).toHaveLength(4); expect(lines[1]).toContain('"حدود, وجيران"'); expect(lines[1]).toContain('بانتظار الرد')
 })

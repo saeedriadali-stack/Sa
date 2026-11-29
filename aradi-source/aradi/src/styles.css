@@ -229,3 +229,11 @@ input.num.wide { width: 100%; text-align: start; }
 .letterbody p { margin: .2rem 0; line-height: 2.1; }
 .signature { margin-top: 3rem; width: 16rem; margin-inline-start: auto; text-align: center; font-weight: 700; line-height: 2; }
 @media print { .letter { font-size: 13pt; } @page { margin: 2cm; } }
+
+.card h3 { border-top: 1px solid var(--line); padding-top: .8rem; }
+.hearing .grow, .grow { flex: 1 1 12rem; }
+.agenda.late { border-inline-start: 5px solid var(--bad); } .agenda.today { border-inline-start: 5px solid var(--warn); }
+.agenda.week { border-inline-start: 5px solid var(--olive); }
+.register td, .register th { font-size: .88rem; padding: .3rem .4rem; }
+.pagehead .muted { font-size: .9rem; }
+@media print { .register { font-size: 9pt; } }
