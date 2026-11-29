@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth'
+import { aiKey, aiOn, setAiKey, setAiOn } from '../lib/aikey'
 import { KIND, KIND_ORDER, daysBetween, today } from '../lib/archive'
 import { clearFiles, dumpFiles, restoreFiles } from '../lib/files'
 import { backupFiles, emptyDb, exportJson, importJson } from '../lib/store'
@@ -37,6 +38,7 @@ export default function Settings() {
       <button className="btn" onClick={() => { if (confirm('الخروج يقفل التطبيق على هذا الجهاز حتى إدخال رمز التفعيل أو كلمة سر المطوّر من جديد. بياناتك تبقى محفوظة. متابعة؟')) auth.signOut() }}>تسجيل الخروج من هذا الجهاز</button>
     </Section>
     <Install />
+    <AiSettings />
     <Section title="النسخ الاحتياطي" note="البيانات محفوظة في هذا المتصفح فقط. مسح بيانات المتصفح يمحوها، فصدّر نسخة بعد كل عمل مهم.">
       <div className="inline wrap">
         <button className="btn primary" onClick={async () => { download(`aradi-${new Date().toISOString().slice(0, 10)}.json`, exportJson(db, await dumpFiles(db.docs.flatMap(d => d.files.map(f => f.id)))), 'application/json'); stamp() }}>تصدير نسخة كاملة (مع الملفات)</button>
@@ -106,5 +108,30 @@ function Install() {
     {installed ? <p className="note">التطبيق مثبَّت على هذا الجهاز ✓</p>
       : prompt ? <button className="btn primary" onClick={() => { void prompt.prompt(); setPrompt(null) }}>📲 ثبّت التطبيق على هذا الجهاز</button>
       : <ul className="plain"><li>أندرويد (Chrome): قائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li><li>كمبيوتر (Chrome أو Edge): أيقونة التثبيت في شريط العنوان، أو القائمة ثم «تثبيت أراضي».</li><li>آيفون (Safari): زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</li></ul>}
+  </Section>
+}
+
+/** Optional: let Claude read uploaded scans instead of the on-device reader. */
+function AiSettings() {
+  const [key, setKey] = useState(aiKey); const [on, setOn] = useState(aiOn)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null); const [busy, setBusy] = useState(false)
+  const test = async () => {
+    setBusy(true); setMsg(null); setAiKey(key)
+    try { const ai = await import('../lib/ai'); setMsg({ ok: true, text: await ai.testKey() }) } catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message : String(e) }) } finally { setBusy(false) }
+  }
+  return <Section title="✨ القراءة بالذكاء الاصطناعي" note="بدلاً من القارئ المحلي المحدود، يقرأ نموذج Claude من Anthropic الملفات الممسوحة (كتب المحاكم، تقارير المكاتب، الإعلانات) ويستخرج بياناتها بدقة أعلى بكثير.">
+    <ul className="plain">
+      <li><b>الخصوصية:</b> عند تفعيلها يُرسَل الملف الذي ترفعه إلى خوادم Anthropic ليُقرأ. لا يُرسَل شيء آخر من بياناتك.</li>
+      <li><b>التكلفة:</b> تُحتسب على مفتاحك حسب الاستعمال؛ الصفحة الممسوحة تكلّف تقديراً بضعة سنتات.</li>
+      <li><b>الدقة:</b> أعلى بكثير من القارئ المحلي، لكن لا قارئ يضمن 100%. ما لا يتبيّنه يتركه فارغاً، وتبقى المراجعة عليك.</li>
+      <li><b>المفتاح</b> يُحفظ على هذا الجهاز فقط، ولا يدخل في النسخة الاحتياطية.</li>
+    </ul>
+    <div className="form">
+      <label className="field wide"><span>مفتاح Anthropic API</span><input type="password" dir="ltr" autoComplete="off" placeholder="sk-ant-…" value={key} onChange={e => { setKey(e.target.value); setAiKey(e.target.value); if (!e.target.value.trim()) { setAiOn(false); setOn(false) } }} /></label>
+    </div>
+    <label className="check"><input type="checkbox" checked={on} disabled={!key.trim()} onChange={e => { setAiOn(e.target.checked); setOn(e.target.checked) }} /><span>استعمل الذكاء الاصطناعي في قراءة الملفات المرفوعة</span></label>
+    <div className="inline wrap"><button className="btn" disabled={!key.trim() || busy} onClick={test}>{busy ? 'جارٍ الاختبار…' : 'اختبر المفتاح'}</button>
+      <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noreferrer">الحصول على مفتاح ↗</a></div>
+    {msg && <p className={msg.ok ? 'note' : 'refuse'} role="status">{msg.text}</p>}
   </Section>
 }

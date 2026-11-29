@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { aiOn } from '../lib/aikey'
 import { addDays, dueText, today } from '../lib/archive'
 import { POSTING, POSTING_ORDER, SOURCE_OF, filterPostings, isOpen, objectionEnds, parsePost, postingStats, postingsCsv } from '../lib/office'
 import { uid } from '../lib/store'
@@ -26,7 +27,16 @@ export default function Basins() {
   }
   const readFile = async (list: FileList | null) => {
     const picked = list?.[0]; if (!picked) return
-    try { const { readFile: rf } = await import('../lib/reader'); const r = await rf(picked, m => setBusy(m)); setPaste(r.text); read(r.text) }
+    try {
+      if (aiOn()) {
+        try {
+          setBusy('القراءة بالذكاء الاصطناعي…')
+          const ai = await import('../lib/ai'); const got = await ai.readPosting(picked, db.settings.localities); const rows = ai.postsFromAi(got, now).map(r => ({ ...r, source, link: link.trim() || undefined }))
+          setPaste(got.text); setDrafts(rows); setNote(rows.length ? 'قرأه الذكاء الاصطناعي. راجع الأسطر قبل الإضافة.' : 'لم يجد الذكاء الاصطناعي أحواضاً في الملف.'); return
+        } catch (e) { setNote(`${e instanceof Error ? e.message : String(e)} قُرئ على الجهاز بدلاً من ذلك.`) }
+      }
+      const { readFile: rf } = await import('../lib/reader'); const r = await rf(picked, m => setBusy(m)); setPaste(r.text); read(r.text)
+    }
     catch (e) { setNote(e instanceof Error ? e.message : String(e)) } finally { setBusy(''); if (file.current) file.current.value = '' }
   }
   const dupe = (d: Draft) => db.postings.some(p => p.locality === d.locality && p.blockNo === d.blockNo && p.kind === d.kind && p.postedAt === d.postedAt)
