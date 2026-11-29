@@ -8,9 +8,13 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "build:web": "tsc --noEmit && vite build --mode web"
+    "build:web": "tsc --noEmit && vite build --mode web",
+    "build:app": "tsc --noEmit && vite build --mode app"
   },
   "dependencies": {
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/share": "^8.0.3",
     "@tesseract.js-data/ara": "^1.0.0",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
@@ -19,6 +23,8 @@
     "tesseract.js-core": "^7.0.0"
   },
   "devDependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",

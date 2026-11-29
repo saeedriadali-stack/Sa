@@ -1,4 +1,5 @@
 import { KIND, SOURCE, SOURCE_ORDER, STATUS, statusOf, today } from '../lib/archive'
+import { printPage } from '../native'
 import { useStore } from '../state'
 
 /** The incoming register as a printable sheet, one table per court. */
@@ -6,7 +7,7 @@ export default function Register() {
   const { db } = useStore()
   const now = today()
   return <main className="report">
-    <div className="noprint actions"><a className="btn" href="#/archive">→ رجوع</a><button className="btn primary" onClick={() => print()}>طباعة / حفظ PDF</button></div>
+    <div className="noprint actions"><a className="btn" href="#/archive">→ رجوع</a><button className="btn primary" onClick={() => printPage('سجل-الوارد')}>طباعة / حفظ PDF</button></div>
     <h1>سجل الكتب الواردة</h1>
     <p className="ref">{db.settings.office.name} — حتى {now}</p>
     {!db.docs.length && <p className="muted">الأرشيف فارغ.</p>}
