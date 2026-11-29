@@ -1,0 +1,27 @@
+import { useEffect } from 'react'
+import { useRoute } from './lib/router'
+import { Shell } from './ui'
+import { Home } from './pages/Home'
+import { Results } from './pages/Results'
+import { Drug, IngredientPage } from './pages/Drug'
+import { SymptomPage, Symptoms } from './pages/Symptoms'
+import { Editor } from './pages/Editor'
+
+export function App() {
+  const { parts, query } = useRoute()
+  const [page, id] = parts
+  useEffect(() => { window.scrollTo(0, 0) }, [page, id])
+
+  let view
+  if (!page) view = <Home />
+  else if (page === 'search') view = <Results q={query.get('q') ?? ''} />
+  else if (page === 'cat' && id) view = <Results categoryId={id} />
+  else if (page === 'drug' && id) view = <Drug id={id} />
+  else if (page === 'ingredient' && id) view = <IngredientPage id={id} />
+  else if (page === 'symptoms') view = <Symptoms />
+  else if (page === 'symptom' && id) view = <SymptomPage id={id} />
+  else if (page === 'editor') view = <Editor />
+  else view = <Home />
+
+  return <Shell home={!page}>{view}</Shell>
+}
