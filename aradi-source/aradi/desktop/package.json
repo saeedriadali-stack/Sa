@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "أراضي — حصص الإرث وأرشيف كتب المحاكم",
-  "author": "سعيد رياض علي",
+  "author": "المهندس سعيد رياض علي",
   "main": "main.js",
   "scripts": { "dist": "electron-builder --win --x64 --publish never" },
   "devDependencies": { "electron": "^45.5.0", "electron-builder": "^26.18.0" },
