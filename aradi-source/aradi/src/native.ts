@@ -3,6 +3,8 @@
 import { Capacitor } from '@capacitor/core'
 
 export const isNative = () => Capacitor.isNativePlatform()
+/** The Windows program (Electron): a real Chromium, but without the speech service Chrome ships with. */
+export const isDesktopApp = () => /\bElectron\//.test(navigator.userAgent)
 
 const toBase64 = (blob: Blob) => new Promise<string>((resolve, reject) => {
   const r = new FileReader(); r.onload = () => resolve(String(r.result).split(',')[1] ?? ''); r.onerror = () => reject(r.error); r.readAsDataURL(blob)
