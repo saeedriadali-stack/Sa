@@ -23,8 +23,10 @@ export interface Estate {
 
 export interface Owner { personId: string; share: string }
 export interface Transfer { id: string; date: string; kind: 'sale' | 'gift'; fromId: string; toId: string; fraction: string }
+/** Which land record the block and parcel numbers come from; the same numbers mean different land in each. */
+export type Registry = 'maliya' | 'jordanian' | 'palestinian'
 export interface Parcel {
-  id: string; governorate: string; locality: string; blockNo: string; blockName?: string
+  id: string; registry?: Registry; governorate: string; locality: string; blockNo: string; blockName?: string
   quarter?: string; parcelNo: string; area?: number; landType: 'mulk' | 'miri'
   typeChange?: { date: string; to: 'mulk' | 'miri' }; owners: Owner[]; transfers: Transfer[]
   coords?: string; link?: string; notes?: string

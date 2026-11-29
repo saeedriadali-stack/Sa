@@ -13,7 +13,7 @@ export function sampleDb(): Db {
     heirs: [{ id: 'h1', personId: 's2', rel: 'wife' }, { id: 'h2', personId: 's3', rel: 'son' }, { id: 'h3', personId: 's4', rel: 'daughter' }] })
   db.estates.push({ id: 'e2', personId: 's3', cert: {}, exits: [],
     heirs: [{ id: 'h4', personId: 's2', rel: 'mother' }, { id: 'h5', personId: 's6', rel: 'wife' }, { id: 'h6', personId: 's5', rel: 'daughter' }, { id: 'h7', personId: 's4', rel: 'sisterFull' }] })
-  db.parcels.push({ id: 'p1', governorate: 'نابلس', locality: 'عزموط', blockNo: '11', blockName: 'خلة الدالية', parcelNo: '23', area: 10000,
+  db.parcels.push({ id: 'p1', registry: 'jordanian', governorate: 'نابلس', locality: 'عزموط', blockNo: '11', blockName: 'خلة الدالية', parcelNo: '23', area: 10000,
     landType: 'mulk', owners: [{ personId: 's1', share: '1' }], transfers: [], notes: 'مثال تجريبي — احذفه من الإعدادات.' })
   const t = today()
   const D = (x: Partial<Db['docs'][number]> & Pick<Db['docs'][number], 'id' | 'kind' | 'source' | 'serial' | 'receivedAt'>) => { db.docs.push({ needsReply: true, replied: false, files: [], ...x }) }

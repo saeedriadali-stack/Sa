@@ -9,6 +9,7 @@ export const REL: Record<Rel, string> = {
 export const REL_ORDER = Object.keys(REL) as Rel[]
 export const REGIME: Record<Regime, string> = { sharia: 'فريضة شرعية', intiqal: 'قانون الانتقال' }
 export const LAND = { mulk: 'ملك', miri: 'أميرية' } as const
+export const REGISTRY = { maliya: 'مالية', jordanian: 'تسوية أردنية', palestinian: 'تسوية فلسطينية' } as const
 
 export const personName = (db: Db, id: string) => db.persons.find(p => p.id === id)?.name || 'بلا اسم'
 

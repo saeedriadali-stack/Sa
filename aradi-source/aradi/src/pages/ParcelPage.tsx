@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
 import { blankDoc } from '../ingest'
-import { LAND, REGIME, personName } from '../labels'
+import { LAND, REGIME, REGISTRY, personName } from '../labels'
 import { KIND_ICON, STATUS, docTitle, dueText, sourceLabel, statusOf, today } from '../lib/archive'
 import { F, ZERO, div, eq, isZero, mul, ONE, toNumber, type Frac } from '../lib/frac'
 import { geopst, parcelRef } from '../lib/geo'
 import { computeParcel, isDead, type ParcelResult } from '../lib/parcel'
 import { toCsv, uid } from '../lib/store'
-import type { Db, Parcel } from '../lib/types'
+import type { Db, Parcel, Registry } from '../lib/types'
 import { go, useStore } from '../state'
 import { Field, FracView, PersonPicker, Section, Warnings, download, percent, sharesOf } from '../ui'
 
@@ -48,6 +48,11 @@ export default function ParcelPage({ id }: { id: string }) {
 
     <Section title="بيانات القطعة">
       <div className="form">
+        <Field label="نوع التسجيل" hint="الأرقام نفسها تدل على أرض مختلفة في كل نوع">
+          <select value={p.registry ?? ''} onChange={e => set(x => { x.registry = (e.target.value || undefined) as Registry | undefined })}>
+            <option value="">— غير محدد —</option>{(Object.keys(REGISTRY) as Registry[]).map(k => <option key={k} value={k}>{REGISTRY[k]}</option>)}
+          </select>
+        </Field>
         <Field label="المحافظة"><input {...text('governorate')} /></Field>
         <Field label="البلدة / القرية"><input {...text('locality')} /></Field>
         <Field label="رقم الحوض"><input inputMode="numeric" {...text('blockNo')} /></Field>
@@ -72,7 +77,9 @@ export default function ParcelPage({ id }: { id: string }) {
       </div>
     </Section>
 
-    <Section title="موقع القطعة على الخريطة" note="خريطة GeoPST تحتاج حسابك فيها. افتحها، ابحث بالبيانات أدناه، ثم احفظ هنا ما تجده.">
+    <Section title="موقع القطعة على الخريطة" note="خريطة GeoPST تحتاج حسابك فيها. افتحها، اختر هناك نوع التسجيل نفسه ثم ابحث بالبيانات أدناه، واحفظ هنا ما تجده.">
+      <div className="chips" role="group" aria-label="نوع التسجيل">{(Object.keys(REGISTRY) as Registry[]).map(k => <button key={k} className={p.registry === k ? 'on' : ''} aria-pressed={p.registry === k} onClick={() => set(x => { x.registry = k })}>{REGISTRY[k]}</button>)}</div>
+      {!p.registry && <p className="todo">حدّد نوع التسجيل أولاً: البحث برقم الحوض والقطعة في طبقة غير طبقتها يوصلك إلى أرض أخرى.</p>}
       <div className="locator">
         <code>{ref || 'أدخِل بيانات القطعة أولاً'}</code>
         <button className="btn small" onClick={copy} disabled={!ref}>{copied ? 'نُسخ ✓' : 'نسخ'}</button>

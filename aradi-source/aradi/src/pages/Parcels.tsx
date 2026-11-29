@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { LAND } from '../labels'
+import { LAND, REGISTRY } from '../labels'
 import { computeParcel } from '../lib/parcel'
 import { uid } from '../lib/store'
 import { sampleDb } from '../sample'
@@ -9,7 +9,7 @@ export default function Parcels() {
   const { db, update, replace } = useStore()
   const [q, setQ] = useState('')
   const rows = useMemo(() => db.parcels.map(p => ({ p, r: computeParcel(db, p) })), [db])
-  const shown = rows.filter(({ p }) => !q.trim() || [p.governorate, p.locality, p.blockNo, p.blockName, p.parcelNo, p.quarter].join(' ').includes(q.trim()))
+  const shown = rows.filter(({ p }) => !q.trim() || [p.governorate, p.locality, p.blockNo, p.blockName, p.parcelNo, p.quarter, p.registry && REGISTRY[p.registry]].join(' ').includes(q.trim()))
   const add = () => {
     const id = uid()
     update(d => { d.parcels.push({ id, governorate: '', locality: '', blockNo: '', parcelNo: '', landType: 'mulk', owners: [], transfers: [] }) })
@@ -31,6 +31,7 @@ export default function Parcels() {
         <div className="where">{p.locality || 'بلدة غير محددة'}<small>{p.governorate}</small></div>
         <div className="nums"><span>حوض <b>{p.blockNo || '—'}</b></span><span>قطعة <b>{p.parcelNo || '—'}</b></span></div>
         <div className="meta">
+          {p.registry && <span className="tag">{REGISTRY[p.registry]}</span>}
           <span className={'tag ' + p.landType}>{LAND[p.landType]}</span>
           {p.area ? <span>{p.area.toLocaleString('en')} م²</span> : null}
           <span>{r.holdings.length} مالك</span>
