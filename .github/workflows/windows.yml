@@ -1,0 +1,66 @@
+name: Windows EXE
+
+# Builds the Aradi Windows program and publishes it on the "aradi-windows" release.
+on:
+  push:
+    branches: [main]
+    paths: ['aradi-source/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-exe
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: aradi-source/aradi
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Like the website, the program is only ever built as the developer's own copy.
+      - name: Require the developer key
+        run: test -f developer.json || { echo "::error::developer.json is missing; the blank master is never built into a program."; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            aradi-source/aradi/package-lock.json
+            aradi-source/aradi/desktop/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Build the single-file app
+        run: |
+          npm run build
+          mkdir -p desktop/app
+          cp dist/index.html desktop/app/index.html
+      - name: Build the installer and the portable program
+        working-directory: aradi-source/aradi/desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm ci
+          npx electron-builder --win --x64 --publish never -c.extraMetadata.version=1.0.${GITHUB_RUN_NUMBER}
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aradi-windows
+          path: |
+            aradi-source/aradi/desktop/out/aradi-setup.exe
+            aradi-source/aradi/desktop/out/aradi-portable.exe
+      - name: Publish on the release page
+        working-directory: aradi-source/aradi/desktop/out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BODY="برنامج «أراضي» للويندوز — الإصدار 1.0.${GITHUB_RUN_NUMBER}. aradi-setup.exe يثبّت البرنامج، و aradi-portable.exe يعمل بلا تثبيت. غير موقّع رقمياً: ويندوز يعرض تحذير «ناشر غير معروف» عند أول تشغيل."
+          gh release view aradi-windows >/dev/null 2>&1 || gh release create aradi-windows --title "أراضي — برنامج الويندوز" --notes "$BODY"
+          gh release upload aradi-windows aradi-setup.exe aradi-portable.exe --clobber
+          gh release edit aradi-windows --notes "$BODY"
