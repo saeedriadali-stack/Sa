@@ -3,6 +3,7 @@ import { estateShares } from '../lib/estate'
 import { lcmDen } from '../lib/frac'
 import { parcelRef } from '../lib/geo'
 import { computeParcel } from '../lib/parcel'
+import { printPage } from '../native'
 import { useStore } from '../state'
 import { FracView, Warnings, sharesOf } from '../ui'
 import { SharesTable } from './ParcelPage'
@@ -14,7 +15,7 @@ export default function Report({ id }: { id: string }) {
   const r = computeParcel(db, p)
   const deaths = r.steps.filter(s => s.kind === 'death')
   return <main className="report">
-    <div className="noprint actions"><a className="btn" href={'#/parcel/' + p.id}>→ رجوع</a><button className="btn primary" onClick={() => print()}>طباعة / حفظ PDF</button></div>
+    <div className="noprint actions"><a className="btn" href={'#/parcel/' + p.id}>→ رجوع</a><button className="btn primary" onClick={() => printPage(`حصص-${p.blockNo}-${p.parcelNo}`)}>طباعة / حفظ PDF</button></div>
     <h1>بيان حصص الإرث في قطعة أرض</h1>
     <p className="ref">{parcelRef(p)}</p>
     <div className="scroll"><table className="kv"><tbody>

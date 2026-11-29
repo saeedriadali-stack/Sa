@@ -26,10 +26,11 @@ function developerKey(): Plugin {
 
 // Default build: one self-contained HTML file that opens straight from disk.
 // `--mode web`: an installable app (PWA) for hosting at a URL; it installs on Android and desktop and works offline.
+// `--mode app`: plain files for the Android wrapper (Capacitor), which serves them from inside the APK.
 export default defineConfig(({ mode }) => ({
   base: './',
   assetsInclude: ['**/*.gz'],
-  build: { outDir: mode === 'web' ? 'dist-web' : 'dist' },
+  build: { outDir: mode === 'web' ? 'dist-web' : mode === 'app' ? 'dist-app' : 'dist' },
   plugins: [
     react(), developerKey(),
     ...(mode === 'web'
@@ -49,7 +50,7 @@ export default defineConfig(({ mode }) => ({
             ],
           },
         })]
-      : [viteSingleFile()]),
+      : mode === 'app' ? [] : [viteSingleFile()]),
   ],
   test: { environment: 'node', include: ['tests/**/*.test.ts'] },
 }))

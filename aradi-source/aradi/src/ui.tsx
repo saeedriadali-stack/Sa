@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { fracText, percent, uid } from './lib/store'
 import type { Frac } from './lib/frac'
 import type { Gender } from './lib/types'
+import { saveText } from './native'
 import { useStore } from './state'
 
 export function Field({ label, children, wide, hint }: { label: string; children: ReactNode; wide?: boolean; hint?: string }) {
@@ -49,8 +50,4 @@ export function Warnings({ list }: { list: string[] }) {
   return <ul className="warnings">{list.map((w, i) => <li key={i}>{w}</li>)}</ul>
 }
 
-export function download(name: string, text: string, type: string) {
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
-}
+export const download = saveText

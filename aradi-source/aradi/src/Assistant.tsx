@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { today } from './lib/archive'
 import { EXAMPLES, ask, type Action, type Answer } from './lib/assistant'
+import { isNative } from './native'
 import { go, useStore } from './state'
 
 interface Msg { who: 'me' | 'app'; text: string; actions?: Action[] }
@@ -73,7 +74,7 @@ export default function Assistant() {
       {!log.length && <div className="hello">
         <p>اسألني بالكتابة{canListen ? ' أو بالصوت' : ''} عن أي شيء في بياناتك: قطعة، شخص، كتاب، موعد.</p>
         <div className="chips">{EXAMPLES.map(e => <button key={e} onClick={() => send(e)}>{e}</button>)}</div>
-        {!canListen && <p className="muted">الأوامر الصوتية غير مدعومة في هذا المتصفح. استعمل Chrome أو Edge.</p>}
+        {!canListen && <p className="muted">{isNative() ? 'الأوامر الصوتية غير متاحة داخل تطبيق الأندرويد بعد؛ اكتب سؤالك، أو استعمل لوحة المفاتيح الصوتية 🎤 في جوالك.' : 'الأوامر الصوتية غير مدعومة في هذا المتصفح. استعمل Chrome أو Edge.'}</p>}
       </div>}
       {log.map((m, i) => <div key={i} className={'bubble ' + m.who}>
         <p>{m.text}</p>

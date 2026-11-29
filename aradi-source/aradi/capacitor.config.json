@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.saeedriadali.aradi",
+  "appName": "أراضي",
+  "webDir": "dist-app",
+  "android": { "allowMixedContent": false }
+}

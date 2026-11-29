@@ -5,6 +5,7 @@ import { extract } from '../lib/extract'
 import { deleteFile, getFile, putFile } from '../lib/files'
 import { uid } from '../lib/store'
 import type { Doc, DocKind, DocSource } from '../lib/types'
+import { openBlob, printPage } from '../native'
 import { go, useStore } from '../state'
 import { Field, Section } from '../ui'
 
@@ -45,7 +46,7 @@ export default function DocPage({ id }: { id: string }) {
   const openFile = async (fileId: string) => {
     const blob = await getFile(fileId)
     if (!blob) { setNote('الملف غير موجود على هذا الجهاز (ربما استُوردت البيانات بلا ملفات).'); return }
-    window.open(URL.createObjectURL(blob), '_blank')
+    await openBlob(d.files.find(f => f.id === fileId)?.name ?? 'file', blob).catch(e => setNote('تعذّر فتح الملف: ' + (e instanceof Error ? e.message : String(e))))
   }
   const reread = async (fileId: string, fill: boolean, asImage = false) => {
     const blob = await getFile(fileId); const meta = d.files.find(f => f.id === fileId)
@@ -166,7 +167,7 @@ export function ReplyPrint({ id }: { id: string }) {
   const court = d.source === 'other' ? d.sourceName || '................' : SOURCE[d.source]
   return <main className="report letter">
     <div className="noprint actions">
-      <a className="btn" href={'#/doc/' + d.id}>→ رجوع</a><button className="btn primary" onClick={() => print()}>طباعة / حفظ PDF</button>
+      <a className="btn" href={'#/doc/' + d.id}>→ رجوع</a><button className="btn primary" onClick={() => printPage('رد-' + (d.number ?? d.serial).toString().replace('/', '-'))}>طباعة / حفظ PDF</button>
       {!d.replied && <button className="btn" onClick={() => update(x => { const y = x.docs.find(z => z.id === id)!; y.replied = true; y.repliedAt = today() })}>✅ علّم «تم الرد»</button>}
       {!o.signatory && <a href="#/settings">أضف الترويسة والتوقيع من الإعدادات</a>}
     </div>

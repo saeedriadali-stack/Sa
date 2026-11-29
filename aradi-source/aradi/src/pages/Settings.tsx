@@ -3,6 +3,7 @@ import { useAuth } from '../auth'
 import { KIND, KIND_ORDER, daysBetween, today } from '../lib/archive'
 import { clearFiles, dumpFiles, restoreFiles } from '../lib/files'
 import { backupFiles, emptyDb, exportJson, importJson } from '../lib/store'
+import { isNative } from '../native'
 import { sampleDb } from '../sample'
 import { useStore } from '../state'
 import { Section, download } from '../ui'
@@ -85,7 +86,7 @@ function Install() {
     addEventListener('beforeinstallprompt', ready); addEventListener('appinstalled', done)
     return () => { removeEventListener('beforeinstallprompt', ready); removeEventListener('appinstalled', done) }
   }, [])
-  if (location.protocol === 'file:') return null
+  if (location.protocol === 'file:' || isNative()) return null
   return <Section title="تثبيت التطبيق" note="يظهر بأيقونة على الشاشة الرئيسية أو سطح المكتب، ويفتح في نافذته، ويعمل بلا إنترنت.">
     {installed ? <p className="note">التطبيق مثبَّت على هذا الجهاز ✓</p>
       : prompt ? <button className="btn primary" onClick={() => { void prompt.prompt(); setPrompt(null) }}>📲 ثبّت التطبيق على هذا الجهاز</button>
