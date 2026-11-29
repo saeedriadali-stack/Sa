@@ -9,6 +9,8 @@ interface Saved { device: string; request?: RequestInfo; code?: string }
 const meta = (name: string) => document.querySelector(`meta[name="${name}"]`)?.getAttribute('content')?.trim() ?? ''
 export const devPub = () => meta('aradi-dev-key')
 export const devName = () => meta('aradi-dev-name')
+/** Where users send their request code; an email address when the developer chose to publish one. */
+export const devContact = () => { const c = meta('aradi-dev-contact'); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) ? c : '' }
 
 function load(): Saved {
   try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (s && typeof s.device === 'string') return s } catch { /* fall through to a fresh device */ }
@@ -104,10 +106,11 @@ function Welcome({ saved, put, reason, unlock }: { saved: Saved; put(s: Saved): 
       <label className="field"><span>رقم الهاتف</span><input type="tel" dir="ltr" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /></label>
       <button className="btn primary">تسجيل</button>
     </form> : <div className="gateform">
-      <p><b>١.</b> أرسل رمز الطلب هذا إلى المطوّر{devName() ? ` (${devName()})` : ''}:</p>
+      <p><b>١.</b> أرسل رمز الطلب هذا إلى المطوّر{devName() ? ` (${devName()})` : ''}{devContact() ? <> على <span dir="ltr">{devContact()}</span></> : ''}:</p>
       <textarea className="codebox" readOnly dir="ltr" rows={4} aria-label="رمز الطلب" value={request} onFocus={e => e.target.select()} />
       <div className="inline wrap">
         <button type="button" className="btn" onClick={() => { navigator.clipboard?.writeText(request).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }, () => {}) }}>{copied ? 'نُسخ ✓' : 'نسخ الرمز'}</button>
+        {devContact() && <a className="btn" href={`mailto:${devContact()}?subject=${encodeURIComponent('طلب تسجيل في تطبيق أراضي — ' + saved.request.name)}&body=${encodeURIComponent(request)}`}>✉️ أرسله بالبريد</a>}
         <button type="button" className="btn small" onClick={() => put({ device: saved.device })}>تعديل بياناتي</button>
       </div>
       <form onSubmit={activate}>
