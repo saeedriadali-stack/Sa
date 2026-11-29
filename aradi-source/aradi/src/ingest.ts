@@ -1,3 +1,4 @@
+import { aiOn } from './lib/aikey'
 import { addDays, nextSerial, today } from './lib/archive'
 import { extract } from './lib/extract'
 import { putFile } from './lib/files'
@@ -16,15 +17,23 @@ export function blankDoc(db: Db, x: Partial<Doc> = {}): Doc {
 export async function ingest(db: Db, file: File, onProgress: (m: string, f?: number) => void): Promise<{ doc: Doc; problem?: string }> {
   const fileId = uid()
   await putFile(fileId, file)
-  let text = '', problem: string | undefined
-  try {
+  let text = '', problem: string | undefined, fromAi: Partial<Doc> | undefined
+  if (aiOn()) {
+    try {
+      onProgress('القراءة بالذكاء الاصطناعي…')
+      const ai = await import('./lib/ai')
+      fromAi = ai.docFromAi(await ai.readDocument(file)); text = fromAi.text ?? ''
+    } catch (e) { problem = `${e instanceof Error ? e.message : String(e)} قُرئ الملف على الجهاز بدلاً من ذلك.` }
+  }
+  if (!fromAi) try {
     const { readFile } = await import('./lib/reader')
     const r = await readFile(file, onProgress)
     text = r.text
-    if (!text) problem = 'لم يُعثر على نص مقروء في الملف. أدخِل البيانات يدوياً.'
+    if (!text) problem = [problem, 'لم يُعثر على نص مقروء في الملف. أدخِل البيانات يدوياً.'].filter(Boolean).join(' ')
     else if (r.pagesRead < r.pages) problem = `قُرئت أول ${r.pagesRead} صفحات من ${r.pages} فقط (ملف ممسوح ضوئياً).`
-  } catch (e) { problem = e instanceof Error ? e.message : String(e) }
-  const found = extract(text)
+  } catch (e) { problem = [problem, e instanceof Error ? e.message : String(e)].filter(Boolean).join(' ') }
+  // What the AI did not find is left empty; the on-device rules only fill in when the AI was not used.
+  const found = fromAi ? Object.fromEntries(Object.entries(fromAi).filter(([k, v]) => k !== 'text' && v !== undefined)) as Partial<Doc> : extract(text)
   const match = found.blockNo && found.parcelNo ? db.parcels.find(p => p.blockNo === found.blockNo && p.parcelNo === found.parcelNo) : undefined
   const doc = blankDoc(db, { ...found, text, parcelId: match?.id, files: [{ id: fileId, name: file.name, type: file.type, size: file.size }] })
   return { doc, problem }

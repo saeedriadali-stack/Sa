@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { aiOn } from '../lib/aikey'
 import { today } from '../lib/archive'
 import { deleteFile, getFile, putFile } from '../lib/files'
 import { MONTH_NAME, detectMonth, detectOffice, missingOffices, monthCsv, monthLabel, monthTable, monthWord, reportFor, suggestValues, yearCsv, yearTable } from '../lib/office'
@@ -28,12 +29,17 @@ export default function Reports() {
       for (const [i, f] of files.entries()) {
         const prefix = files.length > 1 ? `(${i + 1} من ${files.length}) ` : ''
         const fileId = uid(); await putFile(fileId, f)
-        let text = ''
-        try { text = (await readFile(f, m => setBusy(prefix + m), false, 'table')).text } catch (e) { out.push(`${f.name}: ${e instanceof Error ? e.message : String(e)}`) }
-        const of = detectOffice(text, offices), m = detectMonth(text) ?? month, values = suggestValues(text, indicators)
+        let text = '', ai: { office?: string; month?: string; values: Record<string, number>; notes?: string } | undefined
+        if (aiOn()) try {
+          setBusy(prefix + 'القراءة بالذكاء الاصطناعي…')
+          const lib = await import('../lib/ai'); const got = lib.reportFromAi(await lib.readReport(f, offices, indicators), offices, indicators); ai = got; text = got.text
+        } catch (e) { out.push(`${f.name}: ${e instanceof Error ? e.message : String(e)} قُرئ على الجهاز بدلاً من ذلك.`) }
+        if (!ai) try { text = (await readFile(f, m => setBusy(prefix + m), false, 'table')).text } catch (e) { out.push(`${f.name}: ${e instanceof Error ? e.message : String(e)}`) }
+        const foundMonth = ai?.month ?? detectMonth(text)
+        const of = ai?.office ?? detectOffice(text, offices), m = foundMonth ?? month, values = ai?.values ?? suggestValues(text, indicators)
         if (!of) { out.push(`${f.name}: لم أتعرّف على المكتب. اختره من القائمة تحت الجدول ثم أعد الرفع، أو أدخل الأرقام يدوياً.`); await deleteFile(fileId).catch(() => {}); continue }
-        update(d => { const r = ensure(d, of, m); r.files.push({ id: fileId, name: f.name, type: f.type, size: f.size }); r.text = text; for (const [k, v] of Object.entries(values)) if (r.values[k] === undefined) r.values[k] = v })
-        out.push(`${f.name}: ${of} — ${monthLabel(m)} — قُرئ ${Object.keys(values).length} من ${indicators.length} بنود${detectMonth(text) ? '' : ' (لم أجد الشهر في الملف فوضعته في الشهر المعروض)'}.`)
+        update(d => { const r = ensure(d, of, m); r.files.push({ id: fileId, name: f.name, type: f.type, size: f.size }); r.text = text; if (ai?.notes && !r.notes) r.notes = ai.notes; for (const [k, v] of Object.entries(values)) if (r.values[k] === undefined) r.values[k] = v })
+        out.push(`${f.name}: ${of} — ${monthLabel(m)} — قُرئ ${Object.keys(values).length} من ${indicators.length} بنود${ai ? ' بالذكاء الاصطناعي' : ''}${foundMonth ? '' : ' (لم أجد الشهر في الملف فوضعته في الشهر المعروض)'}.`)
         if (files.length === 1) setMonth(m)
       }
     } finally { setBusy(''); setLog(out); if (file.current) file.current.value = '' }

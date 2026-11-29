@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { defaultDue } from '../ingest'
+import { aiOn } from '../lib/aikey'
 import { KIND, KIND_ICON, KIND_ORDER, SOURCE, SOURCE_ORDER, STATUS, docTitle, dueText, holdHearing, nextSerial, sourceLabel, statusOf, today } from '../lib/archive'
 import { extract } from '../lib/extract'
 import { deleteFile, getFile, putFile } from '../lib/files'
@@ -56,6 +57,17 @@ export default function DocPage({ id }: { id: string }) {
       const r = await readFile(new File([blob], meta.name, { type: meta.type }), m => setBusy(m), asImage)
       set(x => { x.text = [fill ? '' : x.text, r.text].filter(Boolean).join('\n\n') })
       setNote(r.text ? (r.pagesRead < r.pages ? `قُرئت أول ${r.pagesRead} صفحات من ${r.pages}.` : 'تمت القراءة.') : 'لم يُعثر على نص مقروء.')
+    } catch (e) { setNote(e instanceof Error ? e.message : String(e)) } finally { setBusy('') }
+  }
+  const readWithAi = async (fileId: string) => {
+    const blob = await getFile(fileId); const meta = d.files.find(f => f.id === fileId)
+    if (!blob || !meta) { setNote('الملف غير موجود على هذا الجهاز.'); return }
+    try {
+      setBusy('القراءة بالذكاء الاصطناعي…')
+      const ai = await import('../lib/ai'); const got = ai.docFromAi(await ai.readDocument(new File([blob], meta.name, { type: meta.type })))
+      set(x => { x.text = got.text; for (const [k, v] of Object.entries(got)) if (k !== 'text' && k !== 'kind' && k !== 'source' && v !== undefined && !(x as unknown as Record<string, unknown>)[k]) (x as unknown as Record<string, unknown>)[k] = v })
+      if (got.kind && d.kind === 'letter') setKind(got.kind)
+      setNote('قرأه الذكاء الاصطناعي وملأ الحقول الفارغة. راجعها.')
     } catch (e) { setNote(e instanceof Error ? e.message : String(e)) } finally { setBusy('') }
   }
   const addFiles = async (list: FileList | null) => {
@@ -137,6 +149,7 @@ export default function DocPage({ id }: { id: string }) {
         <span aria-hidden>{f.type === 'application/pdf' ? '📄' : '🖼️'}</span><span className="fname">{f.name}</span><small>{(f.size / 1024).toFixed(0)} ك.ب</small>
         <button className="btn small" onClick={() => openFile(f.id)}>فتح</button>
         <button className="btn small" disabled={!!busy} onClick={() => reread(f.id, d.files.length === 1)}>قراءة النص</button>
+        {aiOn() && <button className="btn small primary" disabled={!!busy} onClick={() => readWithAi(f.id)}>✨ قراءة بالذكاء الاصطناعي</button>}
         {f.type === 'application/pdf' && <button className="btn small" disabled={!!busy} title="إن ظهر نص الملف مشوَّهاً، يُقرأ كصورة" onClick={() => reread(f.id, d.files.length === 1, true)}>قراءة كصورة</button>}
         <button className="btn small danger" aria-label={`حذف ${f.name}`} onClick={async () => { if (confirm('حذف هذا الملف؟')) { await deleteFile(f.id).catch(() => {}); set(x => { x.files = x.files.filter(y => y.id !== f.id) }) } }}>✕</button>
       </li>)}</ul>

@@ -12,6 +12,7 @@
     "build:app": "tsc --noEmit && vite build --mode app"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@capacitor/core": "^8.6.3",
     "@capacitor/filesystem": "^8.1.6",
     "@capacitor/share": "^8.0.3",
@@ -20,7 +21,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tesseract.js": "^7.0.0",
-    "tesseract.js-core": "^7.0.0"
+    "tesseract.js-core": "^7.0.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@capacitor/android": "^8.6.3",
