@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { KIND, KIND_ORDER, today } from '../lib/archive'
+import { useAuth } from '../auth'
+import { KIND, KIND_ORDER, daysBetween, today } from '../lib/archive'
 import { clearFiles, dumpFiles, restoreFiles } from '../lib/files'
 import { backupFiles, emptyDb, exportJson, importJson } from '../lib/store'
 import { sampleDb } from '../sample'
@@ -14,6 +15,7 @@ const RULES: ['grandfatherBlocksSiblings' | 'mushtaraka' | 'raddToSpouse', strin
 
 export default function Settings() {
   const { db, update, replace } = useStore()
+  const auth = useAuth()
   const file = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const stamp = () => { try { localStorage.setItem('aradi-last-backup', today()) } catch { /* storage blocked */ } setMsg({ ok: true, text: 'صُدّرت النسخة. احفظ الملف في مكان آمن خارج هذا الجهاز.' }) }
@@ -29,6 +31,10 @@ export default function Settings() {
   }
   return <>
     <div className="pagehead"><h1>الإعدادات والنسخ الاحتياطي</h1></div>
+    <Section title="الحساب">
+      <p>{auth.isDeveloper ? '🛡️ مطوّر' : '👤 مستخدم مسجَّل'}: <b>{auth.grant.name}</b> — {auth.grant.expires ? `التفعيل سارٍ حتى ${auth.grant.expires} (باقٍ ${daysBetween(today(), auth.grant.expires)} يوماً)` : 'تفعيل بلا تاريخ انتهاء'}.</p>
+      <button className="btn" onClick={() => { if (confirm('الخروج يقفل التطبيق على هذا الجهاز حتى إدخال رمز التفعيل أو كلمة سر المطوّر من جديد. بياناتك تبقى محفوظة. متابعة؟')) auth.signOut() }}>تسجيل الخروج من هذا الجهاز</button>
+    </Section>
     <Section title="النسخ الاحتياطي" note="البيانات محفوظة في هذا المتصفح فقط. مسح بيانات المتصفح يمحوها، فصدّر نسخة بعد كل عمل مهم.">
       <div className="inline wrap">
         <button className="btn primary" onClick={async () => { download(`aradi-${new Date().toISOString().slice(0, 10)}.json`, exportJson(db, await dumpFiles(db.docs.flatMap(d => d.files.map(f => f.id)))), 'application/json'); stamp() }}>تصدير نسخة كاملة (مع الملفات)</button>
