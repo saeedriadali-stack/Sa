@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth'
 import { KIND, KIND_ORDER, daysBetween, today } from '../lib/archive'
 import { clearFiles, dumpFiles, restoreFiles } from '../lib/files'
@@ -35,6 +35,7 @@ export default function Settings() {
       <p>{auth.isDeveloper ? '🛡️ مطوّر' : '👤 مستخدم مسجَّل'}: <b>{auth.grant.name}</b> — {auth.grant.expires ? `التفعيل سارٍ حتى ${auth.grant.expires} (باقٍ ${daysBetween(today(), auth.grant.expires)} يوماً)` : 'تفعيل بلا تاريخ انتهاء'}.</p>
       <button className="btn" onClick={() => { if (confirm('الخروج يقفل التطبيق على هذا الجهاز حتى إدخال رمز التفعيل أو كلمة سر المطوّر من جديد. بياناتك تبقى محفوظة. متابعة؟')) auth.signOut() }}>تسجيل الخروج من هذا الجهاز</button>
     </Section>
+    <Install />
     <Section title="النسخ الاحتياطي" note="البيانات محفوظة في هذا المتصفح فقط. مسح بيانات المتصفح يمحوها، فصدّر نسخة بعد كل عمل مهم.">
       <div className="inline wrap">
         <button className="btn primary" onClick={async () => { download(`aradi-${new Date().toISOString().slice(0, 10)}.json`, exportJson(db, await dumpFiles(db.docs.flatMap(d => d.files.map(f => f.id)))), 'application/json'); stamp() }}>تصدير نسخة كاملة (مع الملفات)</button>
@@ -72,4 +73,22 @@ export default function Settings() {
       </div>
     </Section>
   </>
+}
+
+/** Offered only where the browser can install the hosted app (Android, desktop Chrome/Edge). */
+function Install() {
+  const [prompt, setPrompt] = useState<(Event & { prompt(): Promise<unknown> }) | null>(null)
+  const [installed, setInstalled] = useState(() => matchMedia('(display-mode: standalone)').matches)
+  useEffect(() => {
+    const ready = (e: Event) => { e.preventDefault(); setPrompt(e as Event & { prompt(): Promise<unknown> }) }
+    const done = () => { setInstalled(true); setPrompt(null) }
+    addEventListener('beforeinstallprompt', ready); addEventListener('appinstalled', done)
+    return () => { removeEventListener('beforeinstallprompt', ready); removeEventListener('appinstalled', done) }
+  }, [])
+  if (location.protocol === 'file:') return null
+  return <Section title="تثبيت التطبيق" note="يظهر بأيقونة على الشاشة الرئيسية أو سطح المكتب، ويفتح في نافذته، ويعمل بلا إنترنت.">
+    {installed ? <p className="note">التطبيق مثبَّت على هذا الجهاز ✓</p>
+      : prompt ? <button className="btn primary" onClick={() => { void prompt.prompt(); setPrompt(null) }}>📲 ثبّت التطبيق على هذا الجهاز</button>
+      : <ul className="plain"><li>أندرويد (Chrome): قائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li><li>كمبيوتر (Chrome أو Edge): أيقونة التثبيت في شريط العنوان، أو القائمة ثم «تثبيت أراضي».</li><li>آيفون (Safari): زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</li></ul>}
+  </Section>
 }

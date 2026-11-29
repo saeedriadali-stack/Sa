@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAuth } from '../auth'
+import { devName, devPub, useAuth } from '../auth'
 import { addDays, today } from '../lib/archive'
 import { issue, parseRequest, type RequestInfo } from '../lib/license'
 import { Field, Section, download } from '../ui'
@@ -81,6 +81,8 @@ export default function Developer() {
     </Section>
 
     <Section title="توزيع التطبيق">
+      <p className="muted">مفتاح التحقق العلني لنسختك (ليس سراً). يلزم لبناء التطبيق كرابط أو كتطبيق أندرويد وكمبيوتر باسمك:</p>
+      <textarea className="codebox" readOnly dir="ltr" rows={3} aria-label="مفتاح التحقق العلني" value={JSON.stringify({ pub: devPub(), name: devName() })} onFocus={e => e.target.select()} />
       <ul className="plain">
         <li>وزّع هذا الملف نفسه الذي تفتحه الآن. من يفتحه يرى شاشة التسجيل ولا يدخل إلا برمز تفعيل منك.</li>
         <li>الرمز مربوط بجهاز المستخدم ومتصفحه. إن غيّر جهازه أو مسح بيانات المتصفح يرسل لك رمز طلب جديداً.</li>
