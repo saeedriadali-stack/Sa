@@ -15,7 +15,8 @@ export default defineConfig(({ mode }) => ({
           VitePWA({
             registerType: 'autoUpdate',
             includeAssets: ['icon.svg'],
-            workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+            // /aradi/ is a separate app published beside this one; never answer its pages with this app's shell.
+            workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], navigateFallbackDenylist: [/\/aradi\//] },
             manifest: {
               name: 'صيدليتي — دليل الأدوية',
               short_name: 'صيدليتي',

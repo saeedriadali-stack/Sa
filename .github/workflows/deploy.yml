@@ -44,6 +44,16 @@ jobs:
             git push
           fi
       - run: npm run build
+      # The Aradi app is published only once its developer's public key is committed; the blank master is never published.
+      - name: Build the Aradi app
+        if: hashFiles('aradi-source/aradi/developer.json') != ''
+        working-directory: aradi-source/aradi
+        run: |
+          npm ci
+          npm test
+          npm run build:web
+          mkdir -p ../../saydaliyati-source/saydaliyati/dist/aradi
+          cp -r dist-web/. ../../saydaliyati-source/saydaliyati/dist/aradi/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: saydaliyati-source/saydaliyati/dist
