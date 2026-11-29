@@ -21,10 +21,11 @@ defaults:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    # Like the website, the app is only ever built as the developer's own copy.
-    if: hashFiles('aradi-source/aradi/developer.json') != ''
     steps:
       - uses: actions/checkout@v4
+      # Like the website, the app is only ever built as the developer's own copy.
+      - name: Require the developer key
+        run: test -f developer.json || { echo "::error::developer.json is missing; the blank master is never built into an app."; exit 1; }
       - uses: actions/setup-node@v4
         with:
           node-version: 22
