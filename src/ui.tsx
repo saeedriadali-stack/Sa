@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { useUser } from './lib/auth'
 import { useData, useFlag, useIdList } from './lib/store'
 import { COUNTRY, FORMS, type Product } from './lib/types'
 
@@ -22,6 +23,7 @@ const ICONS: Record<string, string> = {
   home: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z',
   saved: 'M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z',
   search: 'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14 M16 16l4.5 4.5',
+  user: 'M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M4 20c0-4 4-6 8-6s8 2 8 6',
   shop: 'M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8',
 }
 export const Icon = ({ name, filled }: { name: string; filled?: boolean }) => (
@@ -44,6 +46,7 @@ export function Logo() {
 export function Shell({ home, page, children }: { home: boolean; page?: string; children: ReactNode }) {
   const [pharmacist, setPharmacist] = useFlag('pharmacist')
   const saved = useIdList('saved')
+  const user = useUser()
   const tab = !page ? 'home' : page.startsWith('symptom') ? 'symptoms' : page === 'saved' ? 'saved' : page === 'search' ? 'search' : page === 'shop' ? 'shop' : ''
   return (
     <>
@@ -55,13 +58,14 @@ export function Shell({ home, page, children }: { home: boolean; page?: string; 
             <span className="track" aria-hidden="true" />
             <span>وضع الصيدلي</span>
           </label>
+          <a className="me" href="#/account" aria-label={user ? `حسابي: ${user.name}` : 'تسجيل الدخول'}><Icon name="user" filled={!!user} />{user?.role === 'developer' && <b>مطوّر</b>}</a>
         </div>
       </header>
       <main key={page ?? 'home'} className={home ? 'view' : 'view wrap page'}>{children}</main>
       <footer className="wrap foot">
         <p className="credit">إعداد الدكتورة الصيدلانية أسماء عبد الله علي</p>
         <p>المعلومات هنا للتثقيف، ولا تغني عن استشارة الطبيب أو الصيدلي.</p>
-        <p><a href="#/editor">للصيدلاني المراجِع: إضافة الأدوية واعتمادها</a></p>
+        <p>{user?.role === 'developer' ? <a href="#/editor">المحرر: إضافة الأدوية وتعديلها واعتمادها</a> : <a href="#/account">{user ? 'حسابي' : 'تسجيل الدخول أو حساب جديد'}</a>}</p>
       </footer>
       <nav className={pharmacist ? 'tabbar five' : 'tabbar'} aria-label="التنقل الرئيسي">
         <a href="#/" aria-current={tab === 'home' ? 'page' : undefined}><Icon name="home" filled={tab === 'home'} /><span>الرئيسية</span></a>

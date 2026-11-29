@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useUser } from '../lib/auth'
 import { discardEdits, exportEdits, saveItem, useData, useFlag, type Data } from '../lib/store'
 import { AREAS, COUNTRY, FORMS, type Ingredient, type Item, type Kind, type Product, type Symptom } from '../lib/types'
 import { Back, Latin } from '../ui'
@@ -136,6 +137,22 @@ function Form({ kind, item, data, onDone }: { kind: Kind; item?: Item; data: Dat
 }
 
 export function Editor() {
+  const user = useUser()
+  if (user?.role !== 'developer') {
+    return (
+      <>
+        <Back />
+        <div className="empty">
+          <p><strong>المحرر لحسابات المطوّرين.</strong></p>
+          <p>{user ? 'حسابك حساب مستخدم عادي. سجّل الدخول بحساب مطوّر لتضيف وتعدّل.' : 'سجّل الدخول بحساب مطوّر لتضيف وتعدّل.'} <a href="#/account">{user ? 'حسابي' : 'تسجيل الدخول'}</a></p>
+        </div>
+      </>
+    )
+  }
+  return <EditorInner by={`${user.name} (${user.username})`} />
+}
+
+function EditorInner({ by }: { by: string }) {
   const data = useData()
   const [, setReview] = useFlag('review')
   const [kind, setKind] = useState<Kind>('products')
@@ -144,7 +161,7 @@ export function Editor() {
   const [filter, setFilter] = useState('')
   const [limit, setLimit] = useState(40)
   const [confirming, setConfirming] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const [sent, setSent] = useState('')
   // Opening the editor turns on review mode, so drafts become visible across the app on this device.
   useEffect(() => { setReview(true) }, [])  // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -153,10 +170,26 @@ export function Editor() {
   const items = all.filter((x) => (!onlyDrafts || !x.reviewed) && label(x).toLowerCase().includes(filter.toLowerCase()))
   const drafts = all.filter((x) => !x.reviewed).length
 
+  const fileName = `saydaliyati-edits-${new Date().toISOString().slice(0, 10)}.json`
+  const copy = () => navigator.clipboard.writeText(exportEdits(by)).then(
+    () => setSent('نُسخت التعديلات. الصقها في رسالة للمبرمج.'),
+    () => { (document.getElementById('export-text') as HTMLTextAreaElement | null)?.select(); setSent('انسخ النص من المربع أدناه وأرسله للمبرمج.') })
+  // One tap opens the phone's share sheet (WhatsApp, email…) with the edits attached.
+  const send = async () => {
+    const text = exportEdits(by)
+    const file = new File([text], fileName, { type: 'application/json' })
+    const title = `تعديلات صيدليتي من ${by}`
+    try {
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title, text: title })
+      else if (navigator.share) await navigator.share({ title, text })
+      else return copy()
+      setSent('فُتحت نافذة الإرسال. اختر المبرمج وأرسل.')
+    } catch (e) { if ((e as Error).name !== 'AbortError') copy() }
+  }
   const download = () => {
     const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([exportEdits()], { type: 'application/json' }))
-    a.download = `saydaliyati-edits-${new Date().toISOString().slice(0, 10)}.json`
+    a.href = URL.createObjectURL(new Blob([exportEdits(by)], { type: 'application/json' }))
+    a.download = fileName
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
@@ -166,13 +199,14 @@ export function Editor() {
   return (
     <>
       <Back />
-      <h1>محرر الصيدلاني</h1>
-      <p className="lead">راجِع المسودات واعتمدها، وأضف الأدوية الناقصة. تعديلاتك تُحفظ على هذا الجهاز وتظهر لك فوراً، وتصل للناس بعد تصديرها ونشرها.</p>
+      <h1>المحرر</h1>
+      <p className="lead">راجِع المسودات واعتمدها، وأضف الأدوية الناقصة. تعديلاتك تُحفظ على هذا الجهاز وتظهر لك فوراً، وتصل للناس بعد إرسالها للمبرمج ونشرها.</p>
 
       <section className="export">
         <p><strong>{data.pending === 0 ? 'لا تعديلات بانتظار التصدير.' : `${data.pending} تعديل محفوظ على هذا الجهاز لم يُنشر بعد.`}</strong></p>
         <div className="actions">
-          <button className="primary" disabled={data.pending === 0} onClick={download}>صدّر التعديلات</button>
+          <button className="primary" disabled={data.pending === 0} onClick={send}>أرسل التعديلات للمبرمج</button>
+          <button disabled={data.pending === 0} onClick={download}>نزّل ملفاً</button>
           {confirming
             ? <><button onClick={() => { discardEdits(); setConfirming(false) }}>نعم، احذفها نهائياً</button><button onClick={() => setConfirming(false)}>تراجع</button></>
             : <button disabled={data.pending === 0} onClick={() => setConfirming(true)}>احذف التعديلات غير المنشورة</button>}
@@ -180,12 +214,13 @@ export function Editor() {
         {confirming && <p className="error" role="alert">تُحذف كل التعديلات غير المنشورة من هذا الجهاز، ولا يمكن استرجاعها.</p>}
         {data.pending > 0 && (
           <details>
-            <summary>لم ينزل الملف؟ انسخ التعديلات كنص</summary>
-            <textarea id="export-text" readOnly rows={5} value={exportEdits()} onFocus={(e) => e.target.select()} />
-            <button onClick={() => { navigator.clipboard.writeText(exportEdits()).then(() => setCopied(true), () => (document.getElementById('export-text') as HTMLTextAreaElement).select()) }}>{copied ? 'نُسخ' : 'انسخ'}</button>
+            <summary>أو انسخ التعديلات كنص</summary>
+            <textarea id="export-text" readOnly rows={5} value={exportEdits(by)} onFocus={(e) => e.target.select()} />
+            <button onClick={copy}>انسخ</button>
           </details>
         )}
-        <p className="note">أرسل الملف المصدَّر لصاحب التطبيق ليرفعه إلى المجلد <Latin>data/incoming</Latin>، فتُنشر التعديلات للجميع.</p>
+        {sent && <p className="ok" role="status">{sent}</p>}
+        <p className="note">المبرمج يرفع الملف إلى المجلد <Latin>data/incoming</Latin>، فتُنشر التعديلات للجميع.</p>
       </section>
 
       <div className="tabs" role="tablist">

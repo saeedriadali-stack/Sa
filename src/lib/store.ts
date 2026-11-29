@@ -70,8 +70,8 @@ const changed = () => { storage.set(KEY, JSON.stringify(edits)); snapshot = buil
 
 export function saveItem(kind: Kind, item: Item) { edits[kind][item.id] = item; changed() }
 export function discardEdits() { edits = { ingredients: {}, products: {}, symptoms: {} }; changed() }
-export function exportEdits(): string {
-  return JSON.stringify({ app: 'saydaliyati', version: 1, exportedAt: new Date().toISOString(), edits }, null, 1)
+export function exportEdits(by?: string): string {
+  return JSON.stringify({ app: 'saydaliyati', version: 1, exportedAt: new Date().toISOString(), by, edits }, null, 1)
 }
 export function useData(): Data {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => snapshot)
