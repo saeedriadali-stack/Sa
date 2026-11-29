@@ -19,3 +19,10 @@ test('csv has one line per holder', () => {
   expect(lines[1]).toBe('ب,2/3,2,66.67%,600.00,')
   expect(lines[2]).toContain('"ج,د"')
 })
+
+test('the map reference names the land record first', async () => {
+  const { parcelRef } = await import('../src/lib/geo')
+  const w = world(); const p = w.parcel({ registry: 'maliya', blockName: 'خلة الدالية' })
+  expect(parcelRef(p)).toBe('أراضي مالية — نابلس — عزموط — حوض 11 (خلة الدالية) — قطعة 23')
+  expect(parcelRef({ ...p, registry: undefined })).toBe('نابلس — عزموط — حوض 11 (خلة الدالية) — قطعة 23')
+})

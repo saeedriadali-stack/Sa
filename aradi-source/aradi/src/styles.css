@@ -250,3 +250,28 @@ input.num.wide { width: 100%; text-align: start; }
 .codebox { width: 100%; font: .85rem/1.5 ui-monospace, Consolas, monospace; word-break: break-all; text-align: left; }
 .top .who { margin-inline-start: auto; font-size: .88rem; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 14rem; }
 .kv { margin-bottom: .8rem; } .kv th { width: 8rem; }
+
+/* ---------- assistant ---------- */
+.fab { position: fixed; inset-block-end: 18px; inset-inline-start: 18px; z-index: 20; font: inherit; font-weight: 700; cursor: pointer; padding: .7rem 1.1rem; border: 0; border-radius: 999px;
+  background: var(--brand); color: var(--brand-ink); box-shadow: 0 8px 22px rgb(0 0 0 / .28); }
+.fab:hover { filter: brightness(1.08); }
+.assistant { position: fixed; inset-block-end: 18px; inset-inline-start: 18px; z-index: 20; width: min(390px, calc(100vw - 24px)); height: min(560px, calc(100vh - 90px));
+  display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 16px 44px rgb(0 0 0 / .3); overflow: hidden; }
+.assistant > header { display: flex; align-items: center; gap: .4rem; padding: .5rem .8rem; background: var(--brand); color: var(--brand-ink); }
+.assistant > header b { margin-inline-end: auto; }
+.chat { flex: 1; overflow-y: auto; padding: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.hello p { margin: 0 0 .6rem; }
+.bubble { max-width: 92%; padding: .45rem .75rem; border-radius: 14px; }
+.bubble p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.bubble.me { align-self: flex-start; background: var(--brand); color: var(--brand-ink); border-end-start-radius: 4px; }
+.bubble.app { align-self: flex-end; background: var(--bg); border: 1px solid var(--line); border-end-end-radius: 4px; }
+.acts { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .45rem; }
+.acts .btn { white-space: normal; text-align: start; }
+.assistant > form { display: flex; gap: .4rem; padding: .6rem; border-top: 1px solid var(--line); }
+.assistant > form input { flex: 1; }
+.mic { font-size: 1.2rem; width: 2.6rem; height: 2.6rem; flex: none; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+.mic.on { background: var(--bad-bg); border-color: var(--bad); animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--bad) 25%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .mic.on { animation: none; } }
+@media (max-width: 640px) { .assistant { inset: auto 8px 8px 8px; width: auto; height: min(72vh, 560px); } }
+.foot { padding-bottom: 84px; }

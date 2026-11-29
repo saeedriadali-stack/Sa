@@ -1,4 +1,4 @@
-import { LAND, REGIME, personName, relLabel } from '../labels'
+import { LAND, REGIME, REGISTRY, personName, relLabel } from '../labels'
 import { estateShares } from '../lib/estate'
 import { lcmDen } from '../lib/frac'
 import { parcelRef } from '../lib/geo'
@@ -19,6 +19,7 @@ export default function Report({ id }: { id: string }) {
     <p className="ref">{parcelRef(p)}</p>
     <div className="scroll"><table className="kv"><tbody>
       <tr><th>نوع الأرض</th><td>{LAND[p.landType]}{p.typeChange?.date ? ` — صارت ${LAND[p.typeChange.to]} في ${p.typeChange.date}` : ''}</td><th>المساحة</th><td>{p.area ? `${p.area.toLocaleString('en')} م²` : '—'}</td></tr>
+      {p.registry && <tr><th>نوع التسجيل</th><td colSpan={3}>{REGISTRY[p.registry]}</td></tr>}
       <tr><th>الملاك الأصليون</th><td colSpan={3}>{p.owners.map(o => `${personName(db, o.personId)} (${o.share})`).join('، ') || '—'}</td></tr>
       {p.coords && <tr><th>الإحداثيات</th><td colSpan={3} dir="ltr">{p.coords}</td></tr>}
     </tbody></table></div>
