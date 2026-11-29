@@ -275,3 +275,19 @@ input.num.wide { width: 100%; text-align: start; }
 @media (prefers-reduced-motion: reduce) { .mic.on { animation: none; } }
 @media (max-width: 640px) { .assistant { inset: auto 8px 8px 8px; width: auto; height: min(72vh, 560px); } }
 .foot { padding-bottom: 84px; }
+
+/* ---------- posted blocks and monthly reports ---------- */
+.bars { display: grid; gap: .35rem; margin-top: .6rem; }
+.bar { display: grid; grid-template-columns: minmax(5rem, 9rem) 1fr 2.5rem; align-items: center; gap: .6rem; font-size: .92rem; }
+.bar > div { background: var(--bg); border-radius: 999px; height: .8rem; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--olive); border-radius: 999px; min-width: 4px; }
+.bar b { font-variant-numeric: tabular-nums; text-align: end; }
+table.basins input:not(.num):not([type=date]) { min-width: 7rem; } table.basins select { min-width: 7.5rem; }
+table.grid th[scope=row] { text-align: start; color: var(--ink); font-size: .95rem; white-space: normal; min-width: 9rem; }
+table.grid td, table.grid thead th { text-align: center; }
+table.grid td.total { font-weight: 700; font-variant-numeric: tabular-nums; background: var(--bg); }
+table.grid input.num { width: 5.5rem; }
+.officebox { border: 1px solid var(--line); border-radius: 10px; padding: .6rem .8rem; margin-bottom: 14px; }
+.officebox textarea { width: 100%; margin-top: .4rem; }
+.pagehead .tabs { margin: 0; }
+@media print { .tiles .tile { break-inside: avoid; } table.edit input, table.edit select, textarea { border: 0; background: transparent; } }

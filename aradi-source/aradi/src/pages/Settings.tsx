@@ -54,6 +54,21 @@ export default function Settings() {
         <label className="field"><span>صفته</span><input placeholder="مدير الدائرة" value={db.settings.office.title} onChange={e => update(d => { d.settings.office.title = e.target.value })} /></label>
       </div>
     </Section>
+    <Section title="المكاتب وبنود التقرير الشهري" note="سطر لكل مكتب وسطر لكل بند. البنود الموجودة أمثلة: اكتب مكانها بنود نموذج التقرير عندكم بالأسماء نفسها، فبها يتعرّف التطبيق على الأرقام في الملفات الممسوحة.">
+      <div className="form">
+        <label className="field"><span>المكاتب</span><textarea rows={5} defaultValue={db.settings.offices.join('\n')} onBlur={e => { const list = [...new Set(e.target.value.split('\n').map(x => x.trim()).filter(Boolean))]; update(d => { d.settings.offices = list }) }} /></label>
+        <label className="field"><span>بنود التقرير</span><textarea rows={5} defaultValue={db.settings.indicators.map(i => i.label).join('\n')} onBlur={e => { const labels = [...new Set(e.target.value.split('\n').map(x => x.trim()).filter(Boolean))]; update(d => { d.settings.indicators = labels.map(label => d.settings.indicators.find(i => i.label === label) ?? { id: 'i' + Math.random().toString(36).slice(2, 9), label }) }) }} /></label>
+      </div>
+      <p className="muted">تغيير اسم بند يُنشئ بنداً جديداً فارغاً؛ أرقام البند القديم تبقى محفوظة ولا تظهر إلا إذا أعدت اسمه كما كان.</p>
+    </Section>
+    <Section title="الأحواض المعلّقة">
+      <div className="form">
+        <label className="field"><span>مدة الاعتراض بعد التعليق (أيام)</span><input type="number" min="1" max="365" className="num" value={db.settings.postingDays} onChange={e => update(d => { d.settings.postingDays = Math.max(1, Math.min(365, Number(e.target.value) || 30)) })} /></label>
+        <label className="field"><span>رابط صفحة الدائرة على الفيسبوك</span><input dir="ltr" type="url" placeholder="https://www.facebook.com/…" value={db.settings.links.facebook} onChange={e => update(d => { d.settings.links.facebook = e.target.value.trim() })} /></label>
+        <label className="field"><span>رابط جداول الحقوق في موقع الهيئة</span><input dir="ltr" type="url" placeholder="https://" value={db.settings.links.authority} onChange={e => update(d => { d.settings.links.authority = e.target.value.trim() })} /></label>
+        <label className="field wide"><span>بلدات المحافظة (سطر لكل بلدة)</span><textarea rows={4} defaultValue={db.settings.localities.join('\n')} onBlur={e => { const list = [...new Set(e.target.value.split('\n').map(x => x.trim()).filter(Boolean))]; update(d => { d.settings.localities = list }) }} /></label>
+      </div>
+    </Section>
     <Section title="مهلة الرد الافتراضية" note="عدد الأيام من تاريخ الورود. تُقترح عند أرشفة الكتاب ويمكن تغيير الموعد لكل كتاب.">
       <div className="form">{KIND_ORDER.map(k => <label key={k} className="field"><span>{KIND[k]}</span><input type="number" min="0" max="365" className="num" value={db.settings.replyDays[k]} onChange={e => update(d => { d.settings.replyDays[k] = Math.max(0, Math.min(365, Number(e.target.value) || 0)) })} /></label>)}</div>
     </Section>

@@ -7,7 +7,7 @@ export interface Extracted {
 
 export const normalize = (text: string) => fold(clean(text))
 /** Digits, marks and spacing only: safe to show back to the user. */
-function clean(text: string): string {
+export function clean(text: string): string {
   return text
     .replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 0x6f0))
     .replace(/[ً-ْٰـ]/g, '').replace(/[‎‏‪-‮]/g, '').replace(/[ \t ]+/g, ' ')

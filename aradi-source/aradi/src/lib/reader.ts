@@ -30,8 +30,12 @@ function ocrWorker() {
   ocr.catch(() => { ocr = null })
   return ocr
 }
-async function recognize(image: Blob | HTMLCanvasElement): Promise<string> {
+/** How the page is laid out: 'auto' for letters, 'table' for forms and ruled tables, which the automatic mode skips. */
+export type Layout = 'auto' | 'table'
+async function recognize(image: Blob | HTMLCanvasElement, layout: Layout = 'auto'): Promise<string> {
   const w = await ocrWorker()
+  // 3 = fully automatic, which skips ruled tables altogether; 11 = sparse text, which finds every cell (a label, then its number on the next line).
+  await w.setParameters({ tessedit_pageseg_mode: (layout === 'table' ? '11' : '3') as never })
   return (await w.recognize(image)).data.text
 }
 
@@ -49,7 +53,7 @@ export function joinLine(items: string[]): string {
   return [...items].reverse().join('').normalize('NFKC').replace(/[()]/g, c => (c === '(' ? ')' : '('))
 }
 
-async function readPdf(file: Blob, onProgress: Progress, forceOcr: boolean): Promise<ReadResult> {
+async function readPdf(file: Blob, onProgress: Progress, forceOcr: boolean, layout: Layout): Promise<ReadResult> {
   const pdfjs = await import('pdfjs-dist')
   pdfjs.GlobalWorkerOptions.workerPort ??= new PdfWorker()
   const task = pdfjs.getDocument({ data: await file.arrayBuffer(), useSystemFonts: true })
@@ -73,20 +77,20 @@ async function readPdf(file: Blob, onProgress: Progress, forceOcr: boolean): Pro
       const canvas = document.createElement('canvas'); canvas.width = viewport.width; canvas.height = viewport.height
       await page.render({ canvas, viewport }).promise
       report = (m, f) => onProgress(`${m} (صفحة ${i} من ${count})`, f)
-      out.push(await recognize(canvas))
+      out.push(await recognize(canvas, layout))
     }
     return { text: out.join('\n').trim(), method: 'ocr', pages: pdf.numPages, pagesRead: count }
   } finally { void task.destroy() }
 }
 
 /** Text of a PDF or image. Throws an Arabic message for anything else or for a file that cannot be opened. */
-export async function readFile(file: File, onProgress: Progress = () => {}, forceOcr = false): Promise<ReadResult> {
+export async function readFile(file: File, onProgress: Progress = () => {}, forceOcr = false, layout: Layout = 'auto'): Promise<ReadResult> {
   const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
   if (!isPdf && !file.type.startsWith('image/')) throw new Error('نوع الملف غير مدعوم للقراءة. المدعوم: PDF والصور.')
   try {
-    if (isPdf) return await readPdf(file, onProgress, forceOcr)
+    if (isPdf) return await readPdf(file, onProgress, forceOcr, layout)
     report = onProgress; onProgress('تجهيز قارئ الصور…')
-    return { text: (await recognize(file)).trim(), method: 'ocr', pages: 1, pagesRead: 1 }
+    return { text: (await recognize(file, layout)).trim(), method: 'ocr', pages: 1, pagesRead: 1 }
   } catch (e) {
     throw new Error('تعذّرت قراءة الملف: ' + (e instanceof Error ? e.message : String(e)))
   }

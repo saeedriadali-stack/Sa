@@ -2,6 +2,7 @@ import Assistant from './Assistant'
 import { useAuth } from './auth'
 import Agenda from './pages/Agenda'
 import Archive from './pages/Archive'
+import Basins from './pages/Basins'
 import Dashboard from './pages/Dashboard'
 import Developer from './pages/Developer'
 import DocPage, { ReplyPrint } from './pages/DocPage'
@@ -11,10 +12,11 @@ import Parcels from './pages/Parcels'
 import People from './pages/People'
 import Register from './pages/Register'
 import Report from './pages/Report'
+import Reports from './pages/Reports'
 import Settings from './pages/Settings'
 import { useRoute } from './state'
 
-const NAV = [['', '🏠 الرئيسية'], ['archive', '🗂️ الأرشيف'], ['agenda', '📅 المواعيد'], ['parcels', '🗺️ القطع والإرث'], ['people', '👥 الأشخاص'], ['settings', '⚙️ الإعدادات']] as const
+const NAV = [['', '🏠 الرئيسية'], ['archive', '🗂️ الأرشيف'], ['agenda', '📅 المواعيد'], ['basins', '📋 الأحواض'], ['reports', '📊 التقارير'], ['parcels', '🗺️ القطع والإرث'], ['people', '👥 الأشخاص'], ['settings', '⚙️ الإعدادات']] as const
 
 export default function App() {
   const [page = '', id] = useRoute()
@@ -36,6 +38,8 @@ export default function App() {
         : page === 'settings' ? <Settings />
         : page === 'parcels' ? <Parcels />
         : page === 'agenda' ? <Agenda />
+        : page === 'basins' ? <Basins />
+        : page === 'reports' ? <Reports />
         : page === 'developer' ? <Developer />
         : page === 'archive' ? <Archive key={id ?? ''} preset={id} />
         : page === 'doc' && id ? <DocPage id={id} />
