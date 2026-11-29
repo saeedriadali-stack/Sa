@@ -43,6 +43,10 @@ export interface Doc {
   locality?: string; blockNo?: string; parcelNo?: string; parcelId?: string
   nextHearing?: string; needsReply: boolean; replyDue?: string
   replied: boolean; repliedAt?: string; replyText?: string
+  /** Number of our outgoing reply letter. */
+  outNumber?: string
+  /** Sessions already held, oldest first; `nextHearing` is the one still to come. */
+  hearings?: { date: string; note?: string }[]
   text?: string; files: DocFile[]; notes?: string
 }
 

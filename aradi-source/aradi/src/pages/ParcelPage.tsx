@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
+import { blankDoc } from '../ingest'
 import { LAND, REGIME, personName } from '../labels'
+import { KIND_ICON, STATUS, docTitle, dueText, sourceLabel, statusOf, today } from '../lib/archive'
 import { F, ZERO, div, eq, isZero, mul, ONE, toNumber, type Frac } from '../lib/frac'
 import { geopst, parcelRef } from '../lib/geo'
 import { computeParcel, isDead, type ParcelResult } from '../lib/parcel'
@@ -19,6 +21,9 @@ export default function ParcelPage({ id }: { id: string }) {
     ({ value: p[k] ?? '', onChange: (e: { target: { value: string } }) => set(x => { x[k] = e.target.value }) })
   const ref = parcelRef(p)
   const copy = () => { navigator.clipboard?.writeText(ref).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }, () => {}) }
+  const now = today()
+  const papers = db.docs.filter(d => d.parcelId === p.id || (!d.parcelId && !!p.blockNo && d.blockNo === p.blockNo && d.parcelNo === p.parcelNo))
+  const addPaper = () => { const doc = blankDoc(db, { kind: 'objection', parcelId: p.id, locality: p.locality || undefined, blockNo: p.blockNo || undefined, parcelNo: p.parcelNo || undefined }); update(d => { d.docs.push(doc) }); go('doc/' + doc.id) }
   const remove = () => { if (confirm('حذف هذه القطعة نهائياً؟ الأشخاص والتركات تبقى.')) { update(d => { d.parcels = d.parcels.filter(x => x.id !== id) }); go('parcels') } }
 
   return <>
@@ -26,11 +31,20 @@ export default function ParcelPage({ id }: { id: string }) {
       <div><a className="back" href="#/parcels">→ القطع</a><h1>{p.locality || 'قطعة جديدة'} <small>حوض {p.blockNo || '—'} / قطعة {p.parcelNo || '—'}</small></h1></div>
       <div className="actions">
         <a className="btn" href={'#/report/' + p.id}>تقرير للطباعة</a>
-        <button className="btn" onClick={() => download(`حصص-${p.blockNo}-${p.parcelNo}.csv`, toCsv(db, p, r), 'text/csv;charset=utf-8')}>تصدير CSV</button>
+        <button className="btn" onClick={() => download(`shares-${p.blockNo}-${p.parcelNo}.csv`, toCsv(db, p, r), 'text/csv;charset=utf-8')}>تصدير CSV</button>
       </div>
     </div>
 
     <Section title="الحصص الحالية"><SharesTable db={db} p={p} r={r} /><Warnings list={r.warnings} /></Section>
+
+    <Section title="كتب المحكمة على هذه القطعة" actions={<button className="btn small" onClick={addPaper}>＋ كتاب لهذه القطعة</button>}>
+      {!papers.length && <p className="muted">لا اعتراضات أو كتب مؤرشفة على هذه القطعة.</p>}
+      <ul className="rows">{papers.map(d => { const st = statusOf(d, now); return <li key={d.id}><a href={'#/doc/' + d.id}>
+        <span className="ricon" aria-hidden>{KIND_ICON[d.kind]}</span>
+        <span className="rmain"><b>{docTitle(d)}</b><small>{sourceLabel(d)}{d.subject ? ` — ${d.subject}` : ''}{d.nextHearing && d.nextHearing >= now ? ` — جلسة ${d.nextHearing}` : ''}</small></span>
+        <span className={'pill ' + st}>{st === 'replied' || st === 'none' ? STATUS[st] : dueText(d, now)}</span>
+      </a></li> })}</ul>
+    </Section>
 
     <Section title="بيانات القطعة">
       <div className="form">

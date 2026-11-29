@@ -3,8 +3,7 @@ import { KIND_ICON, SOURCE, SOURCE_ORDER, daysBetween, docTitle, dueText, source
 import { useStore } from '../state'
 import Upload from './Upload'
 
-const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
-const dayName = (iso: string) => DAYS[new Date(iso + 'T00:00:00').getDay()]
+import { dayName } from './Agenda'
 
 export default function Dashboard() {
   const { db } = useStore()
@@ -22,7 +21,7 @@ export default function Dashboard() {
     ['متأخرة عن الرد', s.overdue.length, '🚨', 'bad', '#/archive/overdue'],
     ['تستحق خلال 3 أيام', s.soon.length, '⏳', 'warn', '#/archive/soon'],
     ['بانتظار الرد', waiting, '📨', 'plain', '#/archive/waiting'],
-    ['جلسات هذا الأسبوع', s.week.length, '📅', 'olive', '#/archive/hearings'],
+    ['جلسات هذا الأسبوع', s.week.length, '📅', 'olive', '#/agenda'],
     ['تم الرد عليها', s.replied.length, '✅', 'ok', '#/archive/replied'],
     ['قطع الأراضي', db.parcels.length, '🗺️', 'plain', '#/parcels'],
   ]
@@ -35,6 +34,7 @@ export default function Dashboard() {
       <span className="ticon" aria-hidden>{icon}</span><b>{n}</b><span>{label}</span>
     </a>)}</div>
 
+    <BackupReminder />
     <Upload />
 
     <div className="cols">
@@ -48,7 +48,7 @@ export default function Dashboard() {
         </a></li>)}</ul>
       </section>
       <section className="card">
-        <header><h2>📅 الجلسات القادمة</h2><a href="#/archive/hearings">الكل</a></header>
+        <header><h2>📅 الجلسات القادمة</h2><a href="#/agenda">كل المواعيد</a></header>
         {!s.hearings.length && <p className="muted">لا جلسات قادمة مسجّلة.</p>}
         <ul className="rows">{s.hearings.slice(0, 6).map(d => { const left = daysBetween(now, d.nextHearing!); return <li key={d.id}><a href={'#/doc/' + d.id}>
           <span className="datebox"><b>{d.nextHearing!.slice(8)}</b><small>{d.nextHearing!.slice(5, 7)}/{d.nextHearing!.slice(0, 4)}</small></span>
@@ -62,4 +62,15 @@ export default function Dashboard() {
     <div className="tiles sources">{SOURCE_ORDER.map(k => { const list = db.docs.filter(d => d.source === k); const open = list.filter(d => ['overdue', 'soon', 'pending'].includes(statusOf(d, now))).length
       return <a key={k} className="tile plain" href={'#/archive/source-' + k}><span className="ticon" aria-hidden>{k === 'other' ? '🏢' : '🏛️'}</span><b>{list.length}</b><span>{SOURCE[k]}</span><small>{open ? `${open} بانتظار الرد` : 'لا شيء معلّق'}</small></a> })}</div>
   </>
+}
+
+/** Everything lives in this browser only, so nag when there is data and no recent backup. */
+function BackupReminder() {
+  const { db } = useStore()
+  if (!db.docs.length && !db.parcels.length) return null
+  let last = ''
+  try { last = localStorage.getItem('aradi-last-backup') ?? '' } catch { /* storage blocked */ }
+  const age = last ? daysBetween(last, today()) : Infinity
+  if (age <= 7) return null
+  return <p className="todo">💾 {last ? `آخر نسخة احتياطية قبل ${age} يوماً.` : 'لم تُصدَّر نسخة احتياطية بعد.'} البيانات محفوظة في هذا المتصفح فقط. <a href="#/settings">صدّر نسخة الآن</a></p>
 }
