@@ -50,12 +50,15 @@ jobs:
           grep -E "versionCode|versionName|applicationId" android/app/build.gradle
       - name: Build the APK
         env:
+          # The signing key lives only in this repository secret. Its password is not what protects it
+          # (the secret is), so a fixed default is used unless ANDROID_KEYSTORE_PASSWORD is also set.
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'aradi-keystore' }}
         run: |
           cd android
-          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/aradi.keystore"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/aradi.keystore"
+            keytool -list -keystore "$RUNNER_TEMP/aradi.keystore" -storepass "$KEYSTORE_PASSWORD" -alias aradi >/dev/null || { echo "::error::ANDROID_KEYSTORE_B64 is not a valid keystore with the alias 'aradi'. Paste the whole text again."; exit 1; }
             ./gradlew --no-daemon assembleRelease \
               -Pandroid.injected.signing.store.file="$RUNNER_TEMP/aradi.keystore" \
               -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
