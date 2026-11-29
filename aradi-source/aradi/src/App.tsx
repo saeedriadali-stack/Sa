@@ -1,3 +1,4 @@
+import Assistant from './Assistant'
 import { useAuth } from './auth'
 import Agenda from './pages/Agenda'
 import Archive from './pages/Archive'
@@ -40,6 +41,7 @@ export default function App() {
         : page === 'doc' && id ? <DocPage id={id} />
         : <Dashboard />}
     </main>
+    <Assistant />
     <footer className="foot">أداة مساعدة للحساب، لا تغني عن حجة حصر الإرث الصادرة عن المحكمة. بياناتك محفوظة على هذا الجهاز فقط.</footer>
   </>
 }
