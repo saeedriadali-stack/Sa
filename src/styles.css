@@ -161,5 +161,6 @@ button:disabled { opacity: .5; cursor: default; }
 .picker-list { max-height: 190px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; background: var(--card); }
 .error { color: var(--flag-ink); background: var(--flag-bg); padding: 8px 12px; border-radius: 8px; }
 
+.credit { color: var(--ink); font-size: .95rem; font-weight: 500; }
 .foot { color: var(--muted); font-size: .82rem; padding-block: 28px 36px; margin-block-start: 28px; border-block-start: 1px solid var(--line); display: grid; gap: 4px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

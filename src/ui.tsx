@@ -31,6 +31,7 @@ export function Shell({ home, children }: { home: boolean; children: ReactNode }
       </header>
       <main className={home ? '' : 'wrap page'}>{children}</main>
       <footer className="wrap foot">
+        <p className="credit">إعداد الدكتورة الصيدلانية أسماء عبد الله علي</p>
         <p>المعلومات هنا للتثقيف، ولا تغني عن استشارة الطبيب أو الصيدلي.</p>
         <p><a href="#/editor">للصيدلاني المراجِع: إضافة الأدوية واعتمادها</a></p>
       </footer>
