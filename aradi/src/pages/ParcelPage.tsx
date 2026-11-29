@@ -13,17 +13,17 @@ export default function ParcelPage({ id }: { id: string }) {
   const p = db.parcels.find(x => x.id === id)
   const r = useMemo(() => (p ? computeParcel(db, p) : null), [db, p])
   const [copied, setCopied] = useState(false)
-  if (!p || !r) return <p className="muted">القطعة غير موجودة. <a href="#/">العودة إلى القطع</a></p>
+  if (!p || !r) return <p className="muted">القطعة غير موجودة. <a href="#/parcels">العودة إلى القطع</a></p>
   const set = (fn: (x: Parcel) => void) => update(d => fn(d.parcels.find(x => x.id === id)!))
   const text = (k: 'governorate' | 'locality' | 'blockNo' | 'blockName' | 'quarter' | 'parcelNo' | 'coords' | 'link' | 'notes') =>
     ({ value: p[k] ?? '', onChange: (e: { target: { value: string } }) => set(x => { x[k] = e.target.value }) })
   const ref = parcelRef(p)
   const copy = () => { navigator.clipboard?.writeText(ref).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }, () => {}) }
-  const remove = () => { if (confirm('حذف هذه القطعة نهائياً؟ الأشخاص والتركات تبقى.')) { update(d => { d.parcels = d.parcels.filter(x => x.id !== id) }); go('') } }
+  const remove = () => { if (confirm('حذف هذه القطعة نهائياً؟ الأشخاص والتركات تبقى.')) { update(d => { d.parcels = d.parcels.filter(x => x.id !== id) }); go('parcels') } }
 
   return <>
     <div className="pagehead">
-      <div><a className="back" href="#/">→ القطع</a><h1>{p.locality || 'قطعة جديدة'} <small>حوض {p.blockNo || '—'} / قطعة {p.parcelNo || '—'}</small></h1></div>
+      <div><a className="back" href="#/parcels">→ القطع</a><h1>{p.locality || 'قطعة جديدة'} <small>حوض {p.blockNo || '—'} / قطعة {p.parcelNo || '—'}</small></h1></div>
       <div className="actions">
         <a className="btn" href={'#/report/' + p.id}>تقرير للطباعة</a>
         <button className="btn" onClick={() => download(`حصص-${p.blockNo}-${p.parcelNo}.csv`, toCsv(db, p, r), 'text/csv;charset=utf-8')}>تصدير CSV</button>

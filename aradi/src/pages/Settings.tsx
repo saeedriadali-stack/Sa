@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react'
-import { emptyDb, exportJson, importJson } from '../lib/store'
-import type { Settings as S } from '../lib/types'
+import { KIND, KIND_ORDER } from '../lib/archive'
+import { clearFiles, dumpFiles, restoreFiles } from '../lib/files'
+import { backupFiles, emptyDb, exportJson, importJson } from '../lib/store'
 import { sampleDb } from '../sample'
 import { useStore } from '../state'
 import { Section, download } from '../ui'
 
-const RULES: [keyof S, string, string][] = [
+const RULES: ['grandfatherBlocksSiblings' | 'mushtaraka' | 'raddToSpouse', string, string][] = [
   ['grandfatherBlocksSiblings', 'الجد يحجب الإخوة', 'قول أبي حنيفة. عند إيقافه لا يحسب التطبيق مسائل الجد مع الإخوة ويطلب إدخالها يدوياً.'],
   ['mushtaraka', 'المسألة المشتركة: إشراك الأشقاء مع الإخوة لأم في الثلث', 'عند إيقافه لا يأخذ الأشقاء شيئاً إذا استغرقت الفروض التركة.'],
   ['raddToSpouse', 'الردّ على أحد الزوجين إن لم يوجد وارث آخر', 'عند إيقافه يطلب التطبيق إدخال الأنصبة يدوياً في هذه الحالة.'],
@@ -18,9 +19,10 @@ export default function Settings() {
   const load = async (f: File | undefined) => {
     if (!f) return
     try {
-      const next = importJson(await f.text())
-      if ((db.persons.length || db.parcels.length) && !confirm('سيُستبدل كل ما في التطبيق بمحتوى الملف. متابعة؟')) return
-      replace(next); setMsg({ ok: true, text: `تم الاستيراد: ${next.parcels.length} قطعة، ${next.persons.length} شخص.` })
+      const body = await f.text(); const next = importJson(body)
+      if ((db.persons.length || db.parcels.length || db.docs.length) && !confirm('سيُستبدل كل ما في التطبيق بمحتوى الملف. متابعة؟')) return
+      const files = backupFiles(body); await restoreFiles(files)
+      replace(next); setMsg({ ok: true, text: `تم الاستيراد: ${next.parcels.length} قطعة، ${next.persons.length} شخص، ${next.docs.length} كتاب، ${Object.keys(files).length} ملف.` })
     } catch (err) { setMsg({ ok: false, text: (err as Error).message }) }
     finally { if (file.current) file.current.value = '' }
   }
@@ -28,11 +30,23 @@ export default function Settings() {
     <div className="pagehead"><h1>الإعدادات والنسخ الاحتياطي</h1></div>
     <Section title="النسخ الاحتياطي" note="البيانات محفوظة في هذا المتصفح فقط. مسح بيانات المتصفح يمحوها، فصدّر نسخة بعد كل عمل مهم.">
       <div className="inline wrap">
-        <button className="btn primary" onClick={() => download(`aradi-${new Date().toISOString().slice(0, 10)}.json`, exportJson(db), 'application/json')}>تصدير نسخة احتياطية</button>
+        <button className="btn primary" onClick={async () => download(`aradi-${new Date().toISOString().slice(0, 10)}.json`, exportJson(db, await dumpFiles(db.docs.flatMap(d => d.files.map(f => f.id)))), 'application/json')}>تصدير نسخة كاملة (مع الملفات)</button>
+        <button className="btn" onClick={() => download(`aradi-${new Date().toISOString().slice(0, 10)}-بلا-ملفات.json`, exportJson(db), 'application/json')}>تصدير البيانات فقط</button>
         <button className="btn" onClick={() => file.current?.click()}>استيراد نسخة…</button>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={e => load(e.target.files?.[0])} />
       </div>
       {msg && <p className={msg.ok ? 'note' : 'refuse'} role="status">{msg.text}</p>}
+    </Section>
+    <Section title="الدائرة وترويسة الرد" note="تظهر في أعلى ورقة الرد المطبوعة وفي التوقيع.">
+      <div className="form">
+        <label className="field"><span>اسم الدائرة</span><input value={db.settings.office.name} onChange={e => update(d => { d.settings.office.name = e.target.value })} /></label>
+        <label className="field"><span>الجهة التابعة لها (السطر الأعلى)</span><input value={db.settings.office.authority} onChange={e => update(d => { d.settings.office.authority = e.target.value })} /></label>
+        <label className="field"><span>اسم الموقِّع</span><input value={db.settings.office.signatory} onChange={e => update(d => { d.settings.office.signatory = e.target.value })} /></label>
+        <label className="field"><span>صفته</span><input placeholder="مدير الدائرة" value={db.settings.office.title} onChange={e => update(d => { d.settings.office.title = e.target.value })} /></label>
+      </div>
+    </Section>
+    <Section title="مهلة الرد الافتراضية" note="عدد الأيام من تاريخ الورود. تُقترح عند أرشفة الكتاب ويمكن تغيير الموعد لكل كتاب.">
+      <div className="form">{KIND_ORDER.map(k => <label key={k} className="field"><span>{KIND[k]}</span><input type="number" min="0" max="365" className="num" value={db.settings.replyDays[k]} onChange={e => update(d => { d.settings.replyDays[k] = Math.max(0, Math.min(365, Number(e.target.value) || 0)) })} /></label>)}</div>
     </Section>
     <Section title="قواعد الفريضة الشرعية" note="ثلاث مسائل اختلف فيها الفقه والتطبيق. القيم الافتراضية اجتهاد من مُعدّ التطبيق ولم يراجعها مختص؛ اضبطها على ما تعمل به المحكمة عندك.">
       {RULES.map(([k, title, hint]) => <label key={k} className="check rule"><input type="checkbox" checked={db.settings[k]} onChange={e => update(d => { d.settings[k] = e.target.checked })} /><span><b>{title}</b><small>{hint}</small></span></label>)}
@@ -46,8 +60,8 @@ export default function Settings() {
     </Section>
     <Section title="البيانات">
       <div className="inline wrap">
-        <button className="btn" onClick={() => { if (!(db.persons.length || db.parcels.length) || confirm('سيُستبدل كل ما في التطبيق بالمثال التجريبي. متابعة؟')) replace(sampleDb()) }}>تحميل المثال التجريبي</button>
-        <button className="btn danger" onClick={() => { if (confirm('حذف كل القطع والأشخاص والتركات من هذا الجهاز؟ لا يمكن التراجع.')) replace(emptyDb()) }}>حذف كل البيانات</button>
+        <button className="btn" onClick={() => { if (!(db.persons.length || db.parcels.length || db.docs.length) || confirm('سيُستبدل كل ما في التطبيق بالمثال التجريبي. متابعة؟')) replace(sampleDb()) }}>تحميل المثال التجريبي</button>
+        <button className="btn danger" onClick={() => { if (confirm('حذف كل القطع والأشخاص والتركات والأرشيف وملفاته من هذا الجهاز؟ لا يمكن التراجع.')) { void clearFiles(); replace(emptyDb()) } }}>حذف كل البيانات</button>
       </div>
     </Section>
   </>

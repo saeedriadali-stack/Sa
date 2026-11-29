@@ -29,7 +29,34 @@ export interface Parcel {
   typeChange?: { date: string; to: 'mulk' | 'miri' }; owners: Owner[]; transfers: Transfer[]
   coords?: string; link?: string; notes?: string
 }
-export interface Settings { grandfatherBlocksSiblings: boolean; mushtaraka: boolean; raddToSpouse: boolean }
-export interface Db { version: 1; persons: Person[]; estates: Estate[]; parcels: Parcel[]; settings: Settings }
+export type DocKind = 'objection' | 'annotation' | 'decision' | 'urgent' | 'letter'
+export type DocSource = 'settlement' | 'firstInstance' | 'magistrate' | 'other'
+export interface DocFile { id: string; name: string; type: string; size: number }
+/** An incoming court paper: objection, annotations (مشروحات), decision, urgent request, or any other letter. */
+export interface Doc {
+  id: string; kind: DocKind; source: DocSource; sourceName?: string
+  /** The number printed on the paper itself, e.g. "45/2025". */
+  number?: string
+  /** Our own running number within the kind, used when the paper carries none. */
+  serial: number
+  date?: string; receivedAt: string; subject?: string; parties?: string
+  locality?: string; blockNo?: string; parcelNo?: string; parcelId?: string
+  nextHearing?: string; needsReply: boolean; replyDue?: string
+  replied: boolean; repliedAt?: string; replyText?: string
+  text?: string; files: DocFile[]; notes?: string
+}
 
-export const DEFAULT_SETTINGS: Settings = { grandfatherBlocksSiblings: true, mushtaraka: false, raddToSpouse: true }
+export interface Office { name: string; authority: string; signatory: string; title: string }
+export interface Settings {
+  grandfatherBlocksSiblings: boolean; mushtaraka: boolean; raddToSpouse: boolean
+  office: Office
+  /** Days allowed for a reply, counted from the day the paper was received. */
+  replyDays: Record<DocKind, number>
+}
+export interface Db { version: 1; persons: Person[]; estates: Estate[]; parcels: Parcel[]; docs: Doc[]; settings: Settings }
+
+export const DEFAULT_SETTINGS: Settings = {
+  grandfatherBlocksSiblings: true, mushtaraka: false, raddToSpouse: true,
+  office: { name: 'دائرة تسوية قلقيلية', authority: '', signatory: '', title: '' },
+  replyDays: { objection: 14, annotation: 7, decision: 7, urgent: 2, letter: 7 },
+}

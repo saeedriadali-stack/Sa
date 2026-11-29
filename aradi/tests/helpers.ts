@@ -1,8 +1,9 @@
-import { DEFAULT_SETTINGS, type Db, type Estate, type Gender, type HeirEntry, type Parcel, type Rel } from '../src/lib/types'
+import { emptyDb } from '../src/lib/store'
+import { type Db, type Estate, type Gender, type HeirEntry, type Parcel, type Rel } from '../src/lib/types'
 
 /** Tiny builder: person ids double as names. */
 export function world() {
-  const db: Db = { version: 1, persons: [], estates: [], parcels: [], settings: { ...DEFAULT_SETTINGS } }
+  const db: Db = emptyDb()
   const person = (id: string, gender: Gender = 'm', deathDate?: string) => {
     if (!db.persons.some(p => p.id === id)) db.persons.push({ id, name: id, gender, deathDate, deceased: !!deathDate })
     return id

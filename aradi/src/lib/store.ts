@@ -3,10 +3,15 @@ import type { ParcelResult } from './parcel'
 import { DEFAULT_SETTINGS, type Db, type Parcel } from './types'
 
 const KEY = 'aradi-db-v1'
-export const emptyDb = (): Db => ({ version: 1, persons: [], estates: [], parcels: [], settings: { ...DEFAULT_SETTINGS } })
+const settings = (x?: Partial<Db['settings']>): Db['settings'] => ({ ...DEFAULT_SETTINGS, ...x, office: { ...DEFAULT_SETTINGS.office, ...x?.office }, replyDays: { ...DEFAULT_SETTINGS.replyDays, ...x?.replyDays } })
+export const emptyDb = (): Db => ({ version: 1, persons: [], estates: [], parcels: [], docs: [], settings: settings() })
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)
 
-export const exportJson = (db: Db) => JSON.stringify({ app: 'aradi', exportedAt: new Date().toISOString(), ...db }, null, 2)
+export const exportJson = (db: Db, files?: Record<string, string>) => JSON.stringify({ app: 'aradi', exportedAt: new Date().toISOString(), ...db, ...(files ? { files } : {}) }, null, 2)
+/** The uploaded papers carried inside a backup, if any. */
+export function backupFiles(text: string): Record<string, string> {
+  try { const f = JSON.parse(text)?.files; return f && typeof f === 'object' ? f : {} } catch { return {} }
+}
 
 /** Throws an Arabic message on anything that is not one of our backups; never returns a partial database. */
 export function importJson(text: string): Db {
@@ -23,7 +28,8 @@ export function importJson(text: string): Db {
     version: 1, persons: o.persons,
     estates: o.estates.map(e => ({ ...e, cert: e.cert ?? {}, exits: e.exits ?? [] })),
     parcels: o.parcels.map(p => ({ ...p, transfers: p.transfers ?? [] })),
-    settings: { ...DEFAULT_SETTINGS, ...(o.settings ?? {}) },
+    docs: Array.isArray(o.docs) ? o.docs.filter(d => d && typeof d.id === 'string').map(d => ({ ...d, files: d.files ?? [] })) : [],
+    settings: settings(o.settings),
   }
 }
 

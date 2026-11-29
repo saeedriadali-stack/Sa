@@ -10,7 +10,7 @@ import { SharesTable } from './ParcelPage'
 export default function Report({ id }: { id: string }) {
   const { db } = useStore()
   const p = db.parcels.find(x => x.id === id)
-  if (!p) return <main><p className="muted">القطعة غير موجودة. <a href="#/">العودة</a></p></main>
+  if (!p) return <main><p className="muted">القطعة غير موجودة. <a href="#/parcels">العودة</a></p></main>
   const r = computeParcel(db, p)
   const deaths = r.steps.filter(s => s.kind === 'death')
   return <main className="report">

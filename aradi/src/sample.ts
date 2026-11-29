@@ -1,3 +1,4 @@
+import { addDays, today } from './lib/archive'
 import { emptyDb } from './lib/store'
 import type { Db } from './lib/types'
 
@@ -14,5 +15,13 @@ export function sampleDb(): Db {
     heirs: [{ id: 'h4', personId: 's2', rel: 'mother' }, { id: 'h5', personId: 's6', rel: 'wife' }, { id: 'h6', personId: 's5', rel: 'daughter' }, { id: 'h7', personId: 's4', rel: 'sisterFull' }] })
   db.parcels.push({ id: 'p1', governorate: 'نابلس', locality: 'عزموط', blockNo: '11', blockName: 'خلة الدالية', parcelNo: '23', area: 10000,
     landType: 'mulk', owners: [{ personId: 's1', share: '1' }], transfers: [], notes: 'مثال تجريبي — احذفه من الإعدادات.' })
+  const t = today()
+  const D = (x: Partial<Db['docs'][number]> & Pick<Db['docs'][number], 'id' | 'kind' | 'source' | 'serial' | 'receivedAt'>) => { db.docs.push({ needsReply: true, replied: false, files: [], ...x }) }
+  D({ id: 'd1', kind: 'objection', source: 'settlement', serial: 1, number: '45/2026', receivedAt: addDays(t, -16), date: addDays(t, -18), replyDue: addDays(t, -2), nextHearing: addDays(t, 5),
+    subject: 'اعتراض على جدول الحقوق', parties: 'سعاد محمود الأحمد', locality: 'عزموط', blockNo: '11', parcelNo: '23', parcelId: 'p1' })
+  D({ id: 'd2', kind: 'urgent', source: 'firstInstance', serial: 1, number: '12/2026', receivedAt: addDays(t, -1), replyDue: addDays(t, 1), nextHearing: addDays(t, 2), subject: 'طلب وقف أعمال التسوية مؤقتاً' })
+  D({ id: 'd3', kind: 'annotation', source: 'magistrate', serial: 1, receivedAt: addDays(t, -3), replyDue: addDays(t, 4), subject: 'طلب مشروحات حول قطعة', blockNo: '7', parcelNo: '15' })
+  D({ id: 'd4', kind: 'objection', source: 'settlement', serial: 2, number: '31/2026', receivedAt: addDays(t, -30), replyDue: addDays(t, -16), replied: true, repliedAt: addDays(t, -20), subject: 'اعتراض على الحدود', nextHearing: addDays(t, 12) })
+  D({ id: 'd5', kind: 'decision', source: 'settlement', serial: 1, number: '18/2026', receivedAt: addDays(t, -6), needsReply: false, subject: 'قرار برد الاعتراض' })
   return db
 }
