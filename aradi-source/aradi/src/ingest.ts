@@ -1,0 +1,31 @@
+import { addDays, nextSerial, today } from './lib/archive'
+import { extract } from './lib/extract'
+import { putFile } from './lib/files'
+import { uid } from './lib/store'
+import type { Db, Doc, DocKind } from './lib/types'
+
+export const defaultDue = (db: Db, kind: DocKind, receivedAt: string) => addDays(receivedAt, db.settings.replyDays[kind] ?? 7)
+
+export function blankDoc(db: Db, x: Partial<Doc> = {}): Doc {
+  const kind = x.kind ?? 'letter', receivedAt = x.receivedAt ?? today()
+  const needsReply = x.needsReply ?? kind !== 'decision'
+  return { id: uid(), source: 'settlement', replied: false, files: [], ...x, kind, receivedAt, needsReply, serial: nextSerial(db, kind), replyDue: needsReply ? defaultDue(db, kind, receivedAt) : undefined }
+}
+
+/** Store the file, read it, and turn what was read into a draft record. A file that cannot be read is still archived. */
+export async function ingest(db: Db, file: File, onProgress: (m: string, f?: number) => void): Promise<{ doc: Doc; problem?: string }> {
+  const fileId = uid()
+  await putFile(fileId, file)
+  let text = '', problem: string | undefined
+  try {
+    const { readFile } = await import('./lib/reader')
+    const r = await readFile(file, onProgress)
+    text = r.text
+    if (!text) problem = 'لم يُعثر على نص مقروء في الملف. أدخِل البيانات يدوياً.'
+    else if (r.pagesRead < r.pages) problem = `قُرئت أول ${r.pagesRead} صفحات من ${r.pages} فقط (ملف ممسوح ضوئياً).`
+  } catch (e) { problem = e instanceof Error ? e.message : String(e) }
+  const found = extract(text)
+  const match = found.blockNo && found.parcelNo ? db.parcels.find(p => p.blockNo === found.blockNo && p.parcelNo === found.parcelNo) : undefined
+  const doc = blankDoc(db, { ...found, text, parcelId: match?.id, files: [{ id: fileId, name: file.name, type: file.type, size: file.size }] })
+  return { doc, problem }
+}
