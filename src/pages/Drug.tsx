@@ -1,7 +1,9 @@
 import { alternatives } from '../lib/alternatives'
-import { useData, useFlag } from '../lib/store'
+import { useEffect } from 'react'
+import { useData, useFlag, useIdList } from '../lib/store'
 import { COUNTRY, FORMS, type Ingredient, type Product } from '../lib/types'
-import { Back, Badges, Capsule, Draft, Latin, ProductList, useBand } from '../ui'
+import { Organ, organLabel } from '../organs'
+import { Back, Badges, Capsule, Draft, Icon, Latin, ProductList, useBand } from '../ui'
 
 const Missing = ({ what }: { what: string }) => (
   <><Back /><div className="empty"><p><strong>{what} غير موجود في الدليل.</strong></p><p>ربما حُذف أو تغيّر رابطه. ارجع للرئيسية وابحث عنه بالاسم.</p></div></>
@@ -71,6 +73,9 @@ export function Drug({ id }: { id: string }) {
   const [pharmacist] = useFlag('pharmacist')
   const p = prod.get(id)
   const band = useBand(p ?? ({ ingredientIds: [] } as unknown as Product))
+  const saved = useIdList('saved')
+  const recent = useIdList('recent')
+  useEffect(() => { if (p) recent.touch(p.id) }, [p?.id])  // eslint-disable-line react-hooks/exhaustive-deps
   if (!p) return <Missing what="هذا الدواء" />
   const ings = p.ingredientIds.map((x) => ing.get(x)).filter((x): x is Ingredient => !!x)
   const category = cat.get(ings[0]?.category ?? '')
@@ -89,6 +94,9 @@ export function Drug({ id }: { id: string }) {
       <article>
         <header className="pack" style={band}>
           <div className="pack-face">
+            <button type="button" className="save" aria-pressed={saved.has(p.id)} onClick={() => saved.toggle(p.id)}>
+              <Icon name="saved" filled={saved.has(p.id)} /> {saved.has(p.id) ? 'محفوظ' : 'احفظ'}
+            </button>
             <h1><Latin>{p.en}</Latin></h1>
             <p className="pack-ar">{p.ar}</p>
             <Capsule p={p} />
@@ -100,6 +108,12 @@ export function Drug({ id }: { id: string }) {
             </dl>
             <Badges p={p} />
           </div>
+          {category && (
+            <a className="acts-on" href={`#/cat/${category.id}`}>
+              <Organ category={category.id} size={64} />
+              <span><small>يؤثر على</small><strong>{organLabel(category.id)}</strong></span>
+            </a>
+          )}
         </header>
         {(!p.reviewed || ings.some((i) => !i.reviewed)) && <Draft what="معلومات هذا الدواء" />}
         {pharmacist ? (
@@ -125,6 +139,7 @@ export function IngredientPage({ id }: { id: string }) {
     <>
       <Back href={category ? `#/cat/${category.id}` : '#/'}>{category?.ar ?? 'الرئيسية'}</Back>
       <h1>{i.ar}</h1>
+      {category && <p className="acts-on inline" style={{ '--band': category.color } as React.CSSProperties}><Organ category={category.id} size={48} /><span><small>يؤثر على</small><strong>{organLabel(category.id)}</strong></span></p>}
       <p className="lead"><Latin>{i.en}</Latin> — {i.otc ? 'يُصرف بدون وصفة' : 'يُصرف بوصفة طبية'}</p>
       {!i.reviewed && <Draft what="معلومات هذه المادة" />}
       <IngredientInfo i={i} />

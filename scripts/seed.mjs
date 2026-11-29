@@ -24,6 +24,7 @@ antifungal|مضادات الفطريات والفيروسات|#4D7C0F
 neuro|الأعصاب والنفسية|#4338CA
 hormone|الهرمونات والغدة|#7E22CE
 vitamin|الفيتامينات والمكملات|#CA8A04
+urology|المسالك والبروستاتا|#0F766E
 `).map((l) => { const [id, ar, color] = l.split('|'); return { id, ar, color } })
 
 // id|en|ar|category|otc|uses|sideEffects|warnings
@@ -97,7 +98,7 @@ dimetindene|Dimetindene|ديميتيندين|allergy|1|الحكة والحساس
 salbutamol|Salbutamol|سالبوتامول|resp|0|نوبات الربو وضيق النفس|رجفة اليدين;خفقان|إن احتجته أكثر من المعتاد راجع الطبيب
 budesonide|Budesonide|بوديزونيد|resp|0|علاج وقائي للربو|بحة الصوت;فطريات الفم|تُغسل الفم بعد كل استعمال
 formoterol|Formoterol|فورموتيرول|resp|0|موسّع قصبات طويل المفعول للربو والانسداد الرئوي|رجفة;خفقان|يُستخدم مع الكورتيزون المستنشق لا وحده
-fluticasone|Fluticasone|فلوتيكازون|resp|0|علاج وقائي للربو|بحة الصوت;فطريات الفم|تُغسل الفم بعد كل استعمال
+fluticasone|Fluticasone|فلوتيكازون|resp|0|علاج وقائي للربو;حساسية الأنف (بخاخ الأنف)|بحة الصوت;فطريات الفم|تُغسل الفم بعد كل استعمال
 salmeterol|Salmeterol|سالميتيرول|resp|0|موسّع قصبات طويل المفعول|رجفة;خفقان;صداع|يُستخدم مع الكورتيزون المستنشق لا وحده
 montelukast|Montelukast|مونتيلوكاست|resp|0|الوقاية من نوبات الربو;حساسية الأنف|صداع;ألم بطن|يُراجع الطبيب عند تغيرات في المزاج أو النوم
 xylometazoline|Xylometazoline|زايلوميتازولين|resp|1|احتقان الأنف|جفاف ولسع في الأنف|لا يُستخدم أكثر من 5–7 أيام حتى لا يرتد الاحتقان
@@ -130,6 +131,47 @@ folic-acid|Folic acid|حمض الفوليك|vitamin|1|قبل الحمل وفي �
 iron|Iron (ferrous salts)|حديد|vitamin|1|فقر الدم بنقص الحديد|إمساك;براز داكن;ألم معدة|يُفصل عن الشاي والحليب;يُحفظ بعيداً عن الأطفال
 vitamin-b12|Vitamin B12 (Cyanocobalamin)|فيتامين ب12|vitamin|1|نقص فيتامين ب12;فقر الدم|نادرة|—
 calcium|Calcium carbonate|كربونات الكالسيوم|vitamin|1|نقص الكالسيوم;صحة العظام|إمساك;غازات|يُفصل عن أدوية الغدة والمضادات الحيوية
+ceftriaxone|Ceftriaxone|سيفترياكسون|antibiotic|0|الالتهابات البكتيرية الشديدة;يُعطى حقناً|ألم مكان الحقن;إسهال;طفح|يُستخدم بحذر عند حساسية البنسلين;بإشراف طبي فقط
+cefixime|Cefixime|سيفيكسيم|antibiotic|0|التهابات البول والحلق والأذن|إسهال;ألم بطن;غثيان|يُستخدم بحذر عند حساسية البنسلين
+ondansetron|Ondansetron|أوندانسيترون|gi|0|الغثيان والقيء الشديد|صداع;إمساك|بحذر مع اضطراب نظم القلب
+mebeverine|Mebeverine|ميبيفيرين|gi|0|تقلصات القولون العصبي|نادرة;طفح جلدي|يؤخذ قبل الأكل بثلث ساعة
+mesalazine|Mesalazine|ميسالازين|gi|0|التهاب القولون التقرحي;داء كرون|صداع;ألم بطن;غثيان|تُراقب وظائف الكلى;يُتجنب عند حساسية الأسبرين
+vildagliptin|Vildagliptin|فيلداغليبتين|diabetes|0|السكري من النوع الثاني|صداع;دوخة|تُراقب وظائف الكبد
+dapagliflozin|Dapagliflozin|داباغليفلوزين|diabetes|0|السكري من النوع الثاني;قصور القلب والكلى|التهابات فطرية تناسلية;كثرة التبول|يُشرب ماء كافٍ;يُوقف مؤقتاً عند المرض الشديد أو قبل العمليات
+liraglutide|Liraglutide|ليراغلوتايد|diabetes|0|السكري من النوع الثاني;إنقاص الوزن بجرعات خاصة|غثيان;إسهال;قلة الشهية|يُراجع الطبيب عند ألم بطن شديد;يُحفظ في الثلاجة
+semaglutide|Semaglutide|سيماغلوتايد|diabetes|0|السكري من النوع الثاني;إنقاص الوزن بجرعات خاصة|غثيان;قيء;إمساك أو إسهال|حقنة أسبوعية;يُراجع الطبيب عند ألم بطن شديد
+insulin-lispro|Insulin lispro|إنسولين ليسبرو|diabetes|0|إنسولين سريع المفعول مع الوجبات|هبوط السكر|يُحقن قبل الأكل مباشرة;يُحفظ في الثلاجة
+nebivolol|Nebivolol|نيبيفولول|cardio|0|ارتفاع ضغط الدم;قصور القلب|صداع;دوخة;تعب|لا يُوقف فجأة;بحذر مع الربو
+candesartan|Candesartan|كانديسارتان|cardio|0|ارتفاع ضغط الدم;قصور القلب|دوخة;ارتفاع البوتاسيوم|ممنوع في الحمل
+telmisartan|Telmisartan|تيلميسارتان|cardio|0|ارتفاع ضغط الدم;حماية القلب|دوخة;ارتفاع البوتاسيوم|ممنوع في الحمل
+nifedipine|Nifedipine|نيفيديبين|cardio|0|ارتفاع ضغط الدم;الذبحة الصدرية|تورم الكاحلين;صداع;احمرار الوجه|الأقراص ممتدة المفعول تُبلع كاملة;يُتجنب عصير الجريب فروت
+amiodarone|Amiodarone|أميودارون|cardio|0|اضطراب نظم القلب|اضطراب الغدة الدرقية;حساسية من الشمس;تأثير على الرئة والكبد|يحتاج متابعة دورية للغدة والكبد والرئة;يتداخل مع أدوية كثيرة
+ezetimibe|Ezetimibe|إيزيتيميب|lipid|0|خفض الكوليسترول، وحده أو مع الستاتين|ألم بطن;إسهال;تعب|—
+dabigatran|Dabigatran|دابيغاتران|blood|0|منع الجلطات مع الرجفان الأذيني|نزف;عسر هضم|تُبلع الكبسولة كاملة;لا تُفوَّت الجرعات
+tranexamic-acid|Tranexamic acid|حمض الترانيكساميك|blood|0|النزف الغزير، مثل غزارة الدورة الشهرية|غثيان;إسهال|يُتجنب عند وجود تاريخ جلطات
+venlafaxine|Venlafaxine|فينلافاكسين|neuro|0|الاكتئاب;القلق|غثيان;تعرق;ارتفاع الضغط|لا يُوقف فجأة;يُراقب ضغط الدم
+duloxetine|Duloxetine|دولوكسيتين|neuro|0|الاكتئاب;ألم الأعصاب السكري|غثيان;جفاف الفم;نعاس|لا يُوقف فجأة
+paroxetine|Paroxetine|باروكسيتين|neuro|0|الاكتئاب;القلق والهلع|غثيان;نعاس;ضعف جنسي|لا يُوقف فجأة;يُتجنب في الحمل
+quetiapine|Quetiapine|كويتيابين|neuro|0|الفصام;الاضطراب ثنائي القطب|نعاس;زيادة الوزن;دوخة عند الوقوف|يُراقب السكر والدهون;لا يُوقف فجأة
+olanzapine|Olanzapine|أولانزابين|neuro|0|الفصام;الاضطراب ثنائي القطب|زيادة الوزن;نعاس;ارتفاع السكر|يُراقب الوزن والسكر والدهون
+risperidone|Risperidone|ريسبيريدون|neuro|0|الفصام;الاضطراب ثنائي القطب|تململ وتيبّس;زيادة الوزن;نعاس|يُراجع الطبيب عند حركات لا إرادية
+clonazepam|Clonazepam|كلونازيبام|neuro|0|الصرع;نوبات الهلع|نعاس;ضعف التركيز|يسبب الاعتياد;لا يُوقف فجأة;ممنوع مع الكحول
+zolpidem|Zolpidem|زولبيديم|neuro|0|الأرق قصير الأمد|نعاس في اليوم التالي;دوخة|يؤخذ قبل النوم مباشرة;يسبب الاعتياد: لأقصر مدة ممكنة
+methylphenidate|Methylphenidate|ميثيل فينيدات|neuro|0|اضطراب فرط الحركة وتشتت الانتباه|قلة الشهية;أرق;خفقان|دواء مراقَب: بوصفة خاصة ومتابعة طبية
+levetiracetam|Levetiracetam|ليفيتيراسيتام|neuro|0|الصرع|نعاس;تغير في المزاج;دوخة|لا يُوقف فجأة
+lamotrigine|Lamotrigine|لاموتريجين|neuro|0|الصرع;الاضطراب ثنائي القطب|صداع;دوخة;طفح جلدي|يُراجع الطبيب فوراً عند أي طفح جلدي;تُرفع الجرعة ببطء
+valproate|Valproate (Valproic acid)|فالبروات|neuro|0|الصرع;الاضطراب ثنائي القطب|زيادة الوزن;رجفة;تساقط الشعر|ممنوع في الحمل: يسبب تشوهات للجنين;تُراقب وظائف الكبد
+sumatriptan|Sumatriptan|سوماتريبتان|neuro|0|نوبة الصداع النصفي|ضغط في الصدر;وخز;دوخة|يُتجنب مع أمراض القلب وارتفاع الضغط غير المضبوط
+betahistine|Betahistine|بيتاهيستين|neuro|0|الدوار وطنين الأذن (داء مينيير)|غثيان;صداع|يؤخذ مع الأكل;بحذر مع الربو وقرحة المعدة
+ipratropium|Ipratropium|إبراتروبيوم|resp|0|توسيع القصبات في الربو والانسداد الرئوي|جفاف الفم;سعال|بحذر مع الغلوكوما وتضخم البروستاتا
+tiotropium|Tiotropium|تيوتروبيوم|resp|0|علاج يومي للانسداد الرئوي المزمن|جفاف الفم;إمساك|ليس لنوبات ضيق النفس الحادة
+mometasone|Mometasone (nasal)|موميتازون (بخاخ أنف)|allergy|0|حساسية الأنف;احتقان الأنف المزمن|جفاف الأنف;رعاف خفيف|يحتاج أياماً ليظهر أثره الكامل
+levocetirizine|Levocetirizine|ليفوسيتيريزين|allergy|1|حساسية الأنف;الشرى|نعاس;جفاف الفم|قد يسبب النعاس
+alendronate|Alendronate|أليندرونات|vitamin|0|هشاشة العظام|حرقة في المريء;ألم بطن|يؤخذ صباحاً على معدة فارغة مع كوب ماء كامل، مع البقاء جالساً أو واقفاً نصف ساعة
+tamsulosin|Tamsulosin|تامسولوسين|urology|0|أعراض تضخم البروستاتا|دوخة عند الوقوف;اضطراب القذف|يُبلَّغ طبيب العيون قبل عملية الماء الأبيض
+finasteride|Finasteride|فيناستيرايد|urology|0|تضخم البروستاتا|ضعف الرغبة الجنسية|لا تلمسه الحامل: يؤذي الجنين الذكر
+sildenafil|Sildenafil|سيلدينافيل|urology|0|ضعف الانتصاب|صداع;احمرار الوجه;احتقان الأنف|ممنوع مع أدوية النترات للقلب
+tadalafil|Tadalafil|تادالافيل|urology|0|ضعف الانتصاب;أعراض تضخم البروستاتا|صداع;ألم الظهر والعضلات|ممنوع مع أدوية النترات للقلب
 `).map((l) => {
   const [id, en, ar, category, otc, uses, side, warn] = l.split('|')
   return { id, en, ar, category, otc: otc === '1', uses: list(uses), sideEffects: list(side), warnings: warn === '—' ? [] : list(warn), reviewed: false }
@@ -185,7 +227,7 @@ Resprim|ريسبريم|cotrimoxazole|400/80 mg|tab|Teva|y
 Resprim Forte|ريسبريم فورت|cotrimoxazole|800/160 mg|tab|Teva|y
 Septrin|سبترين|cotrimoxazole|400/80 mg|tab||u
 Norvasc|نورفاسك|amlodipine|5 mg|tab|Pfizer|y
-Amlodipine Teva|أملوديبين تيفع|amlodipine|5 mg|tab|Teva|y
+Amlodipine Teva|أملوديبين تيفا|amlodipine|5 mg|tab|Teva|y
 Amlow|أملو|amlodipine|5 mg|tab||y
 Normiten|نورميتين|atenolol|50 mg|tab|Teva|y
 Tenormin|تينورمين|atenolol|50 mg|tab|AstraZeneca|u
@@ -196,7 +238,7 @@ Dilatrend|ديلاترند|carvedilol|6.25 mg|tab|Roche|u
 Enaladex|إنالاديكس|enalapril|10 mg|tab|Dexcel|y
 Convertin|كونفرتين|enalapril|10 mg|tab||y
 Tritace|تريتاس|ramipril|5 mg|tab|Sanofi|y
-Ramipril Teva|راميبريل تيفع|ramipril|5 mg|tab|Teva|y
+Ramipril Teva|راميبريل تيفا|ramipril|5 mg|tab|Teva|y
 Ocsaar|أوكسار|losartan|50 mg|tab|MSD|y
 Losardex|لوسارديكس|losartan|50 mg|tab|Dexcel|y
 Cozaar|كوزار|losartan|50 mg|tab|MSD|u
@@ -206,10 +248,10 @@ Disothiazide|ديزوثيازيد|hydrochlorothiazide|25 mg|tab|Dexcel|y
 Fusid|فوسيد|furosemide|40 mg|tab|Teva|y
 Lasix|لازيكس|furosemide|40 mg|tab|Sanofi|u
 Aldactone|ألداكتون|spironolactone|25 mg|tab|Pfizer|y
-Spironolactone Teva|سبيرونولاكتون تيفع|spironolactone|25 mg|tab|Teva|y
+Spironolactone Teva|سبيرونولاكتون تيفا|spironolactone|25 mg|tab|Teva|y
 Lipitor|ليبيتور|atorvastatin|20 mg|tab|Pfizer|y
 Litorva|ليتورفا|atorvastatin|20 mg|tab|Dexcel|y
-Atorvastatin Teva|أتورفاستاتين تيفع|atorvastatin|20 mg|tab|Teva|y
+Atorvastatin Teva|أتورفاستاتين تيفا|atorvastatin|20 mg|tab|Teva|y
 Simovil|سيموفيل|simvastatin|20 mg|tab|MSD|y
 Simvacor|سيمفاكور|simvastatin|20 mg|tab||y
 Zocor|زوكور|simvastatin|20 mg|tab|MSD|u
@@ -226,7 +268,7 @@ Xarelto|زاريلتو|rivaroxaban|20 mg|tab|Bayer|y
 Eliquis|إليكويس|apixaban|5 mg|tab|BMS / Pfizer|y
 Glucophage|غلوكوفاج|metformin|850 mg|tab|Merck|y
 Glucomin|غلوكومين|metformin|850 mg|tab|Dexcel|y
-Metformin Teva|ميتفورمين تيفع|metformin|850 mg|tab|Teva|y
+Metformin Teva|ميتفورمين تيفا|metformin|850 mg|tab|Teva|y
 Gluben|غلوبين|glibenclamide|5 mg|tab||y
 Daonil|داونيل|glibenclamide|5 mg|tab|Sanofi|u
 Amaryl|أماريل|glimepiride|2 mg|tab|Sanofi|y
@@ -238,11 +280,11 @@ Toujeo|توجيو|insulin-glargine|300 units/ml|inj|Sanofi|y
 NovoRapid|نوفورابيد|insulin-aspart|100 units/ml|inj|Novo Nordisk|y
 Omepradex|أوميبراديكس|omeprazole|20 mg|tab|Dexcel|y
 Losec|لوسيك|omeprazole|20 mg|cap|AstraZeneca|y
-Omeprazole Teva|أوميبرازول تيفع|omeprazole|20 mg|cap|Teva|y
+Omeprazole Teva|أوميبرازول تيفا|omeprazole|20 mg|cap|Teva|y
 Nexium|نيكسيوم|esomeprazole|40 mg|tab|AstraZeneca|y
 Controloc|كونترولوك|pantoprazole|40 mg|tab|Takeda|y
 Lanton|لانتون|lansoprazole|30 mg|cap||y
-Famotidine Teva|فاموتيدين تيفع|famotidine|40 mg|tab|Teva|y
+Famotidine Teva|فاموتيدين تيفا|famotidine|40 mg|tab|Teva|y
 Pepcid|بيبسيد|famotidine|20 mg|tab||u
 Maalox|مالوكس|antacid||susp|Sanofi|y
 Espumisan|إسبوميزان|simethicone|40 mg|cap|Berlin-Chemie|u
@@ -271,7 +313,7 @@ Pulmicort|بولميكورت|budesonide|200 mcg/dose|inh|AstraZeneca|u
 Symbicort|سيمبيكورت|budesonide+formoterol|160/4.5 mcg/dose|inh|AstraZeneca|y
 Seretide|سيريتايد|fluticasone+salmeterol|250/50 mcg/dose|inh|GSK|y
 Singulair|سينغولير|montelukast|10 mg|tab|MSD|y
-Montelukast Teva|مونتيلوكاست تيفع|montelukast|10 mg|tab|Teva|y
+Montelukast Teva|مونتيلوكاست تيفا|montelukast|10 mg|tab|Teva|y
 Otrivin|أوتريفين|xylometazoline|0.1%|spray|Haleon|y
 Bisolvon|بيسولفون|bromhexine|8 mg|tab|Sanofi|u
 Hydroagisten|هيدروأجيستن|clotrimazole+hydrocortisone|1% + 1%|cream|Perrigo|y
@@ -307,12 +349,70 @@ Neurontin|نيورونتين|gabapentin|300 mg|cap|Pfizer|y
 Lyrica|ليريكا|pregabalin|75 mg|cap|Pfizer|y
 Eltroxin|إلتروكسين|levothyroxine|100 mcg|tab||y
 Euthyrox|يوثيروكس|levothyroxine|100 mcg|tab|Merck|y
-Prednisone Teva|بريدنيزون تيفع|prednisone|5 mg|tab|Teva|y
+Prednisone Teva|بريدنيزون تيفا|prednisone|5 mg|tab|Teva|y
 Danalone|دانالون|prednisolone|15 mg/5 ml|syr||y
 Dexacort|ديكساكورت|dexamethasone|4 mg/ml|inj|Teva|y
 Bedodeka|بيدوديكا|vitamin-b12|1000 mcg/ml|inj|Teva|y
 Ferrograd C|فيروغراد سي|iron|105 mg|tab|Abbott|u
 Caltrate|كالترات|calcium|600 mg|tab||u
+Adex|أديكس|ibuprofen|200 mg|tab|Dexcel|y
+Paramol Infant|بارامول للرضع|paracetamol||drops|Beit Jala Pharmaceutical|Ly
+Amoxicare|أموكسيكير|amoxicillin||cap|Pharmacare|Ly
+Ciprocare|سيبروكير|ciprofloxacin||tab|Pharmacare|Ly
+Klaricare|كلاريكير|clarithromycin||tab|Pharmacare|Ly
+Fluoxicare|فلوكسيكير|fluoxetine||cap|Pharmacare|Ly
+Rocephin|روسيفين|ceftriaxone|1 g|inj|Roche|y
+Suprax|سوبراكس|cefixime|400 mg|cap||u
+Zofran|زوفران|ondansetron|4 mg|tab|Novartis|y
+Duspatalin|دوسباتالين|mebeverine|135 mg|tab|Abbott|u
+Colotal|كولوتال|mebeverine|135 mg|tab||y
+Pentasa|بنتاسا|mesalazine|500 mg|tab|Ferring|y
+Rafassal|رافاسال|mesalazine|500 mg|tab|Rafa|y
+Galvus|غالفوس|vildagliptin|50 mg|tab|Novartis|y
+Janumet|جانوميت|sitagliptin+metformin|50/850 mg|tab|MSD|y
+Forxiga|فورسيغا|dapagliflozin|10 mg|tab|AstraZeneca|y
+Victoza|فيكتوزا|liraglutide|6 mg/ml|inj|Novo Nordisk|y
+Ozempic|أوزمبيك|semaglutide|1 mg/dose|inj|Novo Nordisk|y
+Humalog|هيومالوغ|insulin-lispro|100 units/ml|inj|Lilly|y
+Nebilet|نيبيليت|nebivolol|5 mg|tab|Menarini|y
+Atacand|أتاكاند|candesartan|8 mg|tab|AstraZeneca|y
+Micardis|ميكارديس|telmisartan|40 mg|tab|Boehringer Ingelheim|y
+Osmo-Adalat|أوزمو أدالات|nifedipine|30 mg|tab|Bayer|y
+Procor|بروكور|amiodarone|200 mg|tab||y
+Cordarone|كوردارون|amiodarone|200 mg|tab|Sanofi|u
+Ezetrol|إيزيترول|ezetimibe|10 mg|tab|MSD|y
+Pradaxa|براداكسا|dabigatran|150 mg|cap|Boehringer Ingelheim|y
+Hexakapron|هيكساكابرون|tranexamic-acid|500 mg|tab|Teva|y
+Efexor XR|إيفكسور|venlafaxine|75 mg|cap|Pfizer|y
+Viepax|فيباكس|venlafaxine|75 mg|tab|Dexcel|y
+Cymbalta|سيمبالتا|duloxetine|60 mg|cap|Lilly|y
+Seroxat|سيروكسات|paroxetine|20 mg|tab|GSK|y
+Paxxet|باكسيت|paroxetine|20 mg|tab||y
+Seroquel|سيروكويل|quetiapine|100 mg|tab|AstraZeneca|y
+Zyprexa|زيبريكسا|olanzapine|10 mg|tab|Lilly|y
+Risperdal|ريسبردال|risperidone|2 mg|tab|Janssen|y
+Clonex|كلونكس|clonazepam|0.5 mg|tab|Teva|y
+Rivotril|ريفوتريل|clonazepam|0.5 mg|tab|Roche|y
+Stilnox|ستيلنوكس|zolpidem|10 mg|tab|Sanofi|y
+Zodorm|زودورم|zolpidem|10 mg|tab||y
+Ritalin|ريتالين|methylphenidate|10 mg|tab|Novartis|y
+Keppra|كيبرا|levetiracetam|500 mg|tab|UCB|y
+Lamictal|لاميكتال|lamotrigine|100 mg|tab|GSK|y
+Depalept|ديباليبت|valproate|200 mg|tab||y
+Depakine|ديباكين|valproate|200 mg|tab|Sanofi|u
+Imitrex|إيميتركس|sumatriptan|50 mg|tab|GSK|y
+Betaserc|بيتاسيرك|betahistine|16 mg|tab|Abbott|u
+Agiserc|أجيسيرك|betahistine|16 mg|tab|Perrigo|y
+Aerovent|إيروفنت|ipratropium|20 mcg/dose|inh|Teva|y
+Spiriva|سبيريفا|tiotropium|18 mcg|inh|Boehringer Ingelheim|y
+Nasonex|نازونكس|mometasone|50 mcg/dose|spray|MSD|y
+Flixonase|فليكسوناز|fluticasone|50 mcg/dose|spray|GSK|y
+Xyzal|زايزال|levocetirizine|5 mg|tab|UCB|u
+Fosalan|فوسالان|alendronate|70 mg|tab|MSD|y
+Omnic|أومنيك|tamsulosin|0.4 mg|cap|Astellas|y
+Proscar|بروسكار|finasteride|5 mg|tab|MSD|y
+Viagra|فياغرا|sildenafil|50 mg|tab|Pfizer|y
+Cialis|سياليس|tadalafil|20 mg|tab|Lilly|y
 `).map((l) => {
   const [en, ar, ings, strength, form, company, flags] = l.split('|')
   const id = (en + (strength ? '-' + strength : '')).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')

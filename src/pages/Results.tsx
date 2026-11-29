@@ -3,6 +3,7 @@ import { availabilityRank } from '../lib/alternatives'
 import { go } from '../lib/router'
 import { useData, useFlag } from '../lib/store'
 import { COUNTRY, FORMS } from '../lib/types'
+import { Organ, organLabel } from '../organs'
 import { Back, Latin, ProductList } from '../ui'
 import { SearchBox } from './Home'
 
@@ -29,7 +30,12 @@ export function Results({ q = '', categoryId }: { q?: string; categoryId?: strin
   return (
     <>
       <Back />
-      {category ? <h1>{category.ar}</h1> : (
+      {category ? (
+        <header className="cat-head" style={{ '--band': category.color } as React.CSSProperties}>
+          <Organ category={category.id} size={72} />
+          <div><h1>{category.ar}</h1><p>تؤثر على: {organLabel(category.id)}</p></div>
+        </header>
+      ) : (
         <>
           <h1 className="sr">نتائج البحث</h1>
           <SearchBox key="results" initial={q} autoFocus={!q} onChange={(v) => go(`/search?q=${encodeURIComponent(v)}`, true)} />

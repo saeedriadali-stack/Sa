@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 import categoriesJson from '../../data/categories.json'
 import ingredientsJson from '../../data/ingredients.json'
 import productsJson from '../../data/products.json'
@@ -85,3 +85,18 @@ export function useFlag(name: string): [boolean, (v: boolean) => void] {
   return [on, (v) => { mem[k] = v; storage.set(k, v ? '1' : '0'); flagListeners.forEach((l) => l()) }]
 }
 const mem: Record<string, boolean> = {}
+
+// Short lists of product ids kept on the device: saved drugs and recently viewed.
+const lists: Record<string, string> = {}
+export function useIdList(name: string, max = 30) {
+  const k = `saydaliyati.${name}`
+  const raw = useSyncExternalStore((l) => { flagListeners.add(l); return () => flagListeners.delete(l) }, () => lists[k] ?? (lists[k] = storage.get(k) ?? '[]'))
+  const ids = useMemo<string[]>(() => { try { const v = JSON.parse(raw); return Array.isArray(v) ? v : [] } catch { return [] } }, [raw])
+  const write = (next: string[]) => { lists[k] = JSON.stringify(next.slice(0, max)); storage.set(k, lists[k]); flagListeners.forEach((l) => l()) }
+  return {
+    ids,
+    has: (id: string) => ids.includes(id),
+    toggle: (id: string) => write(ids.includes(id) ? ids.filter((x) => x !== id) : [id, ...ids]),
+    touch: (id: string) => { if (ids[0] !== id) write([id, ...ids.filter((x) => x !== id)]) },
+  }
+}

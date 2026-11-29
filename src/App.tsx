@@ -6,6 +6,8 @@ import { Results } from './pages/Results'
 import { Drug, IngredientPage } from './pages/Drug'
 import { SymptomPage, Symptoms } from './pages/Symptoms'
 import { Editor } from './pages/Editor'
+import { Saved } from './pages/Saved'
+import { Shop } from './pages/Shop'
 
 export function App() {
   const { parts, query } = useRoute()
@@ -21,7 +23,9 @@ export function App() {
   else if (page === 'symptoms') view = <Symptoms />
   else if (page === 'symptom' && id) view = <SymptomPage id={id} />
   else if (page === 'editor') view = <Editor />
+  else if (page === 'saved') view = <Saved />
+  else if (page === 'shop') view = <Shop tab={id} />
   else view = <Home />
 
-  return <Shell home={!page}>{view}</Shell>
+  return <Shell home={!page} page={page}>{view}</Shell>
 }
