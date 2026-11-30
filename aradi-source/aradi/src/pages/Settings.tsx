@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { biometricAvailable, biometricOn, biometricVerify, setBiometric } from '../lib/biometric'
 import { useAuth } from '../auth'
 import { aiDouble, aiLevel, setAiDouble, setAiLevel, type AiLevel, aiKey, aiOn, setAiKey, setAiOn } from '../lib/aikey'
 import { KIND, KIND_ORDER, daysBetween, today } from '../lib/archive'
@@ -37,6 +38,7 @@ export default function Settings() {
       <p>{auth.isDeveloper ? '🛡️ مطوّر' : '👤 مستخدم مسجَّل'}: <b>{auth.grant.name}</b> — {auth.grant.expires ? `التفعيل سارٍ حتى ${auth.grant.expires} (باقٍ ${daysBetween(today(), auth.grant.expires)} يوماً)` : 'تفعيل بلا تاريخ انتهاء'}.</p>
       <button className="btn" onClick={() => { if (confirm('الخروج يقفل التطبيق على هذا الجهاز حتى إدخال رمز التفعيل أو كلمة سر المطوّر من جديد. بياناتك تبقى محفوظة. متابعة؟')) auth.signOut() }}>تسجيل الخروج من هذا الجهاز</button>
     </Section>
+    <Fingerprint />
     <Install />
     <AiSettings />
     <Section title="النسخ الاحتياطي" note="البيانات محفوظة في هذا المتصفح فقط. مسح بيانات المتصفح يمحوها، فصدّر نسخة بعد كل عمل مهم.">
@@ -94,6 +96,16 @@ export default function Settings() {
 }
 
 /** Offered only where the browser can install the hosted app (Android, desktop Chrome/Edge). */
+/** Shown only on a phone with a fingerprint or face enrolled. */
+function Fingerprint() {
+  const [can, setCan] = useState(false); const [on, setOn] = useState(biometricOn)
+  useEffect(() => { void biometricAvailable().then(setCan) }, [])
+  if (!can) return null
+  return <Section title="👆 الدخول بالبصمة" note="افتح التطبيق ببصمة الإصبع أو الوجه المسجّلة في هاتفك بدل كتابة كلمة السر. كلمة السر تبقى صالحة دائماً.">
+    <label className="check"><input type="checkbox" checked={on} onChange={async e => { const want = e.target.checked; if (want && !(await biometricVerify())) return; setBiometric(want); setOn(want) }} /><span>استعمل البصمة عند فتح التطبيق</span></label>
+  </Section>
+}
+
 function Install() {
   const [prompt, setPrompt] = useState<(Event & { prompt(): Promise<unknown> }) | null>(null)
   const [installed, setInstalled] = useState(() => matchMedia('(display-mode: standalone)').matches)

@@ -5,6 +5,15 @@ export const BUILD: string = typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'
 export interface Published { build: string; at?: string }
 /** The address of the published build's stamp, from the "owner/repo" the app was built for. */
 export const versionUrl = (repo: string) => { const [owner, name] = repo.split('/'); return owner && name ? `https://${owner.toLowerCase()}.github.io/${name}/aradi/version.json` : '' }
+/**
+ * Where an installed copy learns which build its own download currently is. Android and Windows each have their own record,
+ * written by their build job only after the new file is published, so a build that failed is never announced.
+ */
+export const stampUrl = (repo: string, platform: 'android' | 'windows' | 'file') =>
+  !repo.includes('/') ? '' : platform === 'file' ? versionUrl(repo) : `https://raw.githubusercontent.com/${repo}/main/aradi-users/build-${platform}.json`
+/** A build is announced once it has been out this long, so several changes in a day arrive as one update. */
+export const SETTLE_HOURS = 24
+export const settled = (at: string | undefined, now = Date.now()) => !at || !(now - Date.parse(at) < SETTLE_HOURS * 3600_000)
 export const apkUrl = (repo: string) => `https://github.com/${repo}/releases/download/aradi-apk/aradi.apk`
 export const exeUrl = (repo: string) => `https://github.com/${repo}/releases/download/aradi-windows/aradi-setup.exe`
 

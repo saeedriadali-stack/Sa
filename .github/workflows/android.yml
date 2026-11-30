@@ -42,10 +42,10 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
-      # Voice suggestions record through the microphone; the generated project does not ask for it by default.
-      - name: Microphone permission
+      # Voice suggestions record through the microphone and the app can open with a fingerprint; the generated project asks for neither by default.
+      - name: Microphone and fingerprint permissions
         run: |
-          sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <application#' android/app/src/main/AndroidManifest.xml
           grep -c RECORD_AUDIO android/app/src/main/AndroidManifest.xml
       - name: App icon
         run: npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#7a3f1d' --iconBackgroundColorDark '#7a3f1d' --splashBackgroundColor '#7a3f1d' --splashBackgroundColorDark '#7a3f1d' || echo "::warning::Icon generation failed; the default icon is used."
@@ -61,10 +61,12 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'aradi-keystore' }}
         run: |
           cd android
+          # The dependency servers sometimes answer "too many requests"; a failed download is tried again rather than failing the release.
+          gradle() { for attempt in 1 2 3; do ./gradlew "$@" && return 0; echo "::warning::Build attempt $attempt failed; retrying."; sleep 30; done; return 1; }
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/aradi.keystore"
             keytool -list -keystore "$RUNNER_TEMP/aradi.keystore" -storepass "$KEYSTORE_PASSWORD" -alias aradi >/dev/null || { echo "::error::ANDROID_KEYSTORE_B64 is not a valid keystore with the alias 'aradi'. Paste the whole text again."; exit 1; }
-            ./gradlew --no-daemon assembleRelease \
+            gradle --no-daemon assembleRelease \
               -Pandroid.injected.signing.store.file="$RUNNER_TEMP/aradi.keystore" \
               -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
               -Pandroid.injected.signing.key.alias=aradi \
@@ -73,7 +75,7 @@ jobs:
             echo "SIGNING=permanent" >> "$GITHUB_ENV"
           else
             # No permanent key yet: this APK is signed with a throwaway key, so a later build cannot install over it.
-            ./gradlew --no-daemon assembleDebug
+            gradle --no-daemon assembleDebug
             cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/aradi.apk"
             echo "SIGNING=temporary" >> "$GITHUB_ENV"
           fi
@@ -91,3 +93,16 @@ jobs:
           gh release view aradi-apk >/dev/null 2>&1 || gh release create aradi-apk --title "أراضي — تطبيق الأندرويد" --notes "$BODY"
           gh release upload aradi-apk "$GITHUB_WORKSPACE/aradi.apk" --clobber
           gh release edit aradi-apk --notes "$BODY"
+      # Installed copies look here to learn that a newer download exists; written last, so a failed build is never announced.
+      - name: Record the published build
+        working-directory: aradi-source/aradi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s dist-app/version.json
+          for try in 1 2 3 4; do
+            sha=$(gh api "repos/${{ github.repository }}/contents/aradi-users/build-android.json?ref=main" --jq .sha 2>/dev/null) || sha=""
+            if gh api -X PUT "repos/${{ github.repository }}/contents/aradi-users/build-android.json" -f message="Record the published android build" -f branch=main -f content="$(base64 -w0 dist-app/version.json)" ${sha:+-f sha=$sha} >/dev/null; then exit 0; fi
+            sleep $((try * 5))
+          done
+          echo "::error::Could not record the published build."; exit 1

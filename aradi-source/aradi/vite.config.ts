@@ -44,7 +44,7 @@ function buildStamp(): string {
   return h.digest('hex').slice(0, 12)
 }
 const BUILD = buildStamp()
-/** Publishes the stamp beside the web app, where installed copies look for it. */
+/** Writes the stamp beside every build; each publishing job records it once its own download is really out. */
 const versionFile = (): Plugin => ({ name: 'aradi-version', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build: BUILD, at: new Date().toISOString() }) }) } })
 
 export default defineConfig(({ mode }) => ({
@@ -53,9 +53,9 @@ export default defineConfig(({ mode }) => ({
   assetsInclude: ['**/*.gz'],
   build: { outDir: mode === 'web' ? 'dist-web' : mode === 'app' ? 'dist-app' : 'dist' },
   plugins: [
-    react(), developerKey(),
+    react(), developerKey(), versionFile(),
     ...(mode === 'web'
-      ? [versionFile(), VitePWA({
+      ? [VitePWA({
           registerType: 'autoUpdate',
           includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png'],
           workbox: { globPatterns: ['**/*.{js,css,html,svg,png}'], maximumFileSizeToCacheInBytes: 30 * 1024 * 1024 },

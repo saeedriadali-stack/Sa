@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { devName, devWhatsapp, inboxUrl, registryRepo, useAuth } from './auth'
 import { deliver, loadOutbox, saveOutbox } from './lib/outbox'
 import { uid } from './lib/store'
-import { AUTO_AFTER_HOURS, apkUrl, exeUrl, fetchApprovals, newerBuild, updateGate, versionUrl, type Approvals, type Published, type UpdateRequest } from './lib/update'
+import { AUTO_AFTER_HOURS, apkUrl, exeUrl, fetchApprovals, newerBuild, settled, stampUrl, updateGate, versionUrl, type Approvals, type Published, type UpdateRequest } from './lib/update'
 import { isDesktopApp, isNative } from './native'
 
 const KEY = 'aradi-update-request'
@@ -18,11 +18,14 @@ export default function UpdateNotice() {
   const [later, setLater] = useState(false); const [, tick] = useState(0)
   useEffect(() => {
     if (!installed || !repo) return
-    const check = () => { if (navigator.onLine) void newerBuild(versionUrl(repo)).then(async v => { if (v) { setApprovals(await fetchApprovals(repo)); setFound(v) } }) }
+    const check = () => { if (navigator.onLine) void newerBuild(stampUrl(repo, isNative() ? 'android' : isDesktopApp() ? 'windows' : 'file')).then(async v => { if (v) { setApprovals(await fetchApprovals(repo)); setFound(v) } }) }
     check(); addEventListener('online', check); const timer = setInterval(() => { check(); tick(n => n + 1) }, 3600_000)
     return () => { removeEventListener('online', check); clearInterval(timer) }
   }, [installed, repo])
   if (!found || later) return null
+  // A build still fresh may be followed by another the same day; it is announced once it settles, unless the developer has released it.
+  const released = approvals?.build === found.build && (approvals.all || approvals.devices.includes(auth.device))
+  if (!settled(found.at) && !released && !auth.isDeveloper) return null
   const gate = auth.isDeveloper ? { allowed: true as const } : updateGate(found.build, auth.device, approvals, request)
   const [href, label] = isNative() ? [apkUrl(repo), 'نزّل تحديث أندرويد'] : isDesktopApp() ? [exeUrl(repo), 'نزّل تحديث ويندوز'] : [versionUrl(repo).replace('version.json', ''), 'افتح النسخة المحدَّثة']
   const message = `طلب تحديث تطبيق أراضي\nالاسم: ${auth.grant.name}\nمعرّف الجهاز: ${auth.device}\nالتحديث: ${found.build}`
