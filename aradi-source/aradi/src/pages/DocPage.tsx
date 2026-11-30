@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { checkLines } from '../lib/seizure'
 import { defaultDue, splitByHand } from '../ingest'
 import { aiOn } from '../lib/aikey'
 import { KIND, KIND_ICON, KIND_ORDER, SOURCE, SOURCE_ORDER, STATUS, docTitle, dueText, holdHearing, nextSerial, sourceLabel, statusOf, today } from '../lib/archive'
@@ -32,6 +33,7 @@ export default function DocPage({ id }: { id: string }) {
   useEffect(() => { sessionStorage.removeItem('aradi-note-' + id) }, [id])
   if (!d) return <p className="muted">الكتاب غير موجود. <a href="#/archive">الأرشيف</a></p>
   const now = today(), st = statusOf(d, now)
+  const held = d.parties ? checkLines(db.seizures, [{ where: '', text: d.parties }]) : []
   const set = (fn: (x: Doc) => void) => update(db2 => fn(db2.docs.find(x => x.id === id)!))
   const text = (k: 'number' | 'outNumber' | 'subject' | 'parties' | 'locality' | 'blockNo' | 'parcelNo' | 'notes' | 'sourceName' | 'requested') =>
     ({ value: d[k] ?? '', onChange: (e: { target: { value: string } }) => set(x => { x[k] = e.target.value || undefined }) })
@@ -146,6 +148,7 @@ export default function DocPage({ id }: { id: string }) {
         <Field label="تاريخ الورود"><input type="date" value={d.receivedAt} onChange={e => set(x => { if (e.target.value) x.receivedAt = e.target.value })} /></Field>
         <Field label="الموضوع" wide><input {...text('subject')} /></Field>
         <Field label="الأطراف (المعترض / المستدعي)" wide><input {...text('parties')} /></Field>
+        {held.length > 0 && <p className="refuse" role="alert">⛔ من أطراف هذا الكتاب من عليه حجز قائم: {held.map(h => `${h.seizure.name}${h.level === 'likely' ? ' (محتمل)' : ''}${h.seizure.number ? ` — كتاب ${h.seizure.number}` : ''}`).join('؛ ')}. <a href="#/seizures">سجل الحجوزات</a></p>}
         <Field label="البلدة"><input {...text('locality')} /></Field>
         <Field label="رقم الحوض"><input inputMode="numeric" {...text('blockNo')} /></Field>
         <Field label="رقم القطعة"><input inputMode="numeric" {...text('parcelNo')} /></Field>
