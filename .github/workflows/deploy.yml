@@ -3,6 +3,8 @@ name: Publish
 on:
   push:
     branches: [main]
+    # The stop list is read straight from the repository by the app; changing it needs no rebuild.
+    paths-ignore: ['aradi-users/**']
   workflow_dispatch:
 
 permissions:
