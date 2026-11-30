@@ -1,0 +1,46 @@
+name: Land Authority postings
+
+# Collects the schedules of rights the Land Authority has posted for the governorate, twice a day, into a file the
+# Aradi app reads. The app cannot read the authority's site itself (browsers forbid it), so this job does it for everyone.
+on:
+  schedule:
+    - cron: '23 3,11 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['aradi-source/aradi/scripts/pla-postings.mjs', 'aradi-source/aradi/src/lib/authority.ts', '.github/workflows/pla.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pla-postings
+  cancel-in-progress: false
+
+env:
+  # The governorate's page on the authority's site (قلقيلية).
+  PLA_PAGE: https://www.pla.pna.ps/ar/Work/8/%D9%82%D9%84%D9%82%D9%8A%D9%84%D9%8A%D8%A9
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the authority's pages
+        working-directory: aradi-source/aradi
+        run: node --experimental-strip-types scripts/pla-postings.mjs "$PLA_PAGE" "$RUNNER_TEMP/pla-postings.json" "$GITHUB_WORKSPACE/aradi-users/pla-postings.json"
+      - name: Save the file when it has new content
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f aradi-users/pla-postings.json ] && cmp -s "$RUNNER_TEMP/pla-postings.json" aradi-users/pla-postings.json; then echo "Nothing new."; exit 0; fi
+          base64 -w0 "$RUNNER_TEMP/pla-postings.json" > "$RUNNER_TEMP/content.b64"
+          for try in 1 2 3 4; do
+            sha=$(gh api "repos/${{ github.repository }}/contents/aradi-users/pla-postings.json?ref=main" --jq .sha 2>/dev/null) || sha=""
+            if gh api -X PUT "repos/${{ github.repository }}/contents/aradi-users/pla-postings.json" -f message="Update the Land Authority postings" -f branch=main -F content=@"$RUNNER_TEMP/content.b64" ${sha:+-f sha=$sha} >/dev/null; then echo "Saved."; exit 0; fi
+            sleep $((try * 5))
+          done
+          echo "::error::Could not save the postings file."; exit 1
