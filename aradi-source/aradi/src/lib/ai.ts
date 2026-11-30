@@ -25,7 +25,7 @@ const ReportSchema = z.object({ text: z.string(), office: z.string(), month: z.s
 const PostSchema = z.object({ text: z.string(), rows: z.array(z.object({ locality: z.string(), blockNo: z.string(), blockName: z.string(), kind: z.enum(['rights', 'claims', 'announcement', 'other']), postedAt: z.string() })) })
 const SeizureSchema = z.object({ text: z.string(), number: z.string(), date: z.string(), source: z.string(), people: z.array(z.object({ name: z.string(), idNo: z.string(), amount: z.string() })) })
 export type AiSeizure = z.infer<typeof SeizureSchema>
-const SplitSchema = z.object({ letters: z.array(z.object({ firstPage: z.number(), lastPage: z.number(), attachmentsFrom: z.number(), title: z.string() })) })
+const SplitSchema = z.object({ pages: z.array(z.object({ page: z.number(), firstLine: z.string(), role: z.enum(['start', 'continuation', 'attachment']), caseNumber: z.string() })) })
 export type AiDoc = z.infer<typeof DocSchema>
 export type AiReport = z.infer<typeof ReportSchema>
 export type AiPost = z.infer<typeof PostSchema>
@@ -183,14 +183,20 @@ export function seizuresFromAi(a: AiSeizure) {
     people: a.people.flatMap(p => (p.name.trim().split(/\s+/).length >= 2 ? [{ name: p.name.trim(), idNo: /^\d{7,10}$/.test(p.idNo.trim()) ? p.idNo.trim() : undefined, amount: text(p.amount) }] : [])) }
 }
 
-/** Where each letter starts and ends in a scan that holds several of them, with the pages of its attachments. */
-export const splitLetters = async (file: File, pages: number) => (await read(file, SplitSchema, `هذا ملف PDF من ${pages} صفحة مُسح ضوئياً دفعة واحدة، وقد يضم أكثر من كتاب (مشروحات، اعتراضات، قرارات، طلبات مستعجلة)، كل كتاب تتبعه مرفقاته إن وُجدت. مهمتك تحديد حدود كل كتاب، لا استخراج بياناته.
+/** What each page of a scan holding several papers is: the first page of a paper, more of the same paper, or an attachment to it. */
+export const splitLetters = async (file: File, pages: number) => (await read(file, SplitSchema, `هذا ملف PDF من ${pages} صفحة مُسح ضوئياً دفعة واحدة، وقد يضم أكثر من ورقة قضائية: لوائح اعتراض، كتب مشروحات، قرارات، طلبات مستعجلة، وكل واحدة قد تتبعها مرفقاتها. مهمتك أن تصنّف كل صفحة، لا أن تستخرج بيانات الأوراق.
 
-تصفّح الصفحات كلها بالترتيب. الكتاب الجديد يبدأ بصفحة فيها ترويسة جهة ورقم وتاريخ ومخاطَب («السيد مدير دائرة التسوية المحترم») وينتهي بتوقيع وختم. ما يليه حتى بداية الكتاب التالي مرفقاته: لوائح، صور قيود وسندات، مخططات، قرارات سابقة، هويات، وكالات، محاضر. الصفحة الثانية من الكتاب نفسه (تتمة النص أو التوقيع) جزء منه وليست كتاباً جديداً ولا مرفقاً. كتابان عن قضيتين أو رقمين مختلفين كتابان منفصلان ولو كانا من المحكمة نفسها وفي اليوم نفسه. صورة كتاب قديم مرفقة بكتاب جديد يشير إليها هي مرفق له لا كتاب مستقل.
+مرّ على الصفحات واحدة واحدة بترتيبها في الملف، من 1 إلى ${pages}، ولا تتخطَّ أي صفحة. لكل صفحة أعد:
+page: رقمها حسب ترتيبها في الملف (لا الرقم المطبوع عليها).
+firstLine: أول سطر مقروء فيها كما هو (حتى 12 كلمة)، أو وصف قصير إن كانت صورة أو مخططاً.
+role:
+- start: أول صفحة من ورقة جديدة. علاماتها: ترويسة محكمة أو جهة في أعلى الصفحة مع رقم وتاريخ؛ أو عنوان مثل «لائحة اعتراض»، «اعتراض رقم…»، «لدى محكمة تسوية قلقيلية الموقرة»؛ أو مخاطبة مثل «السيد مدير دائرة التسوية المحترم»؛ أو بداية قرار («قرار»، «باسم الشعب العربي الفلسطيني»)؛ وأسماء أطراف جديدة (المعترض / المعترض عليه / المستدعي).
+- continuation: تتمة نص الورقة نفسها أو صفحة توقيعها وختمها.
+- attachment: مرفق بالورقة التي قبله: صور قيود وسندات تسجيل، إخراج قيد، مخططات، حصر إرث، وكالات، هويات، محاضر، صور قرارات أو كتب قديمة يشير إليها.
+caseNumber: رقم الاعتراض أو الدعوى أو الطلب الظاهر في هذه الصفحة كما هو مكتوب (مثل 45/2026)، أو نص فارغ إن لم يظهر فيها رقم.
 
-أعد سطراً لكل كتاب بترتيب وروده:
-firstPage: رقم أول صفحة منه (العدّ من 1 حسب ترتيب صفحات الملف لا الأرقام المطبوعة عليها).
-lastPage: رقم آخر صفحة تتبعه، شاملة مرفقاته.
-attachmentsFrom: رقم أول صفحة من مرفقاته، أو 0 إن لم تكن له مرفقات.
-title: وصفه في سطر (النوع والجهة والرقم إن ظهر).
-كل صفحة من 1 إلى ${pages} يجب أن تقع في كتاب واحد بالضبط، بلا تداخل ولا فجوات. إن كان الملف كله كتاباً واحداً فأعد سطراً واحداً من 1 إلى ${pages}. إن لم تتبيّن هل الصفحة بداية كتاب جديد أم مرفق، فألحقها بالكتاب الذي قبلها.`)).letters
+قواعد الفصل:
+- اعتراضان برقمين مختلفين أو بين أطراف مختلفة ورقتان منفصلتان، ولو كانا بالصيغة نفسها ومن المحامي نفسه وفي اليوم نفسه. تشابه الشكل ليس دليلاً على أنها ورقة واحدة؛ قارن الأرقام وأسماء الأطراف وأرقام القطع في كل صفحة تبدأ بعنوان.
+- كتاب إحالة من المحكمة تتبعه لائحة الاعتراض التي يحيلها (الرقم نفسه) ورقة واحدة: صفحة الكتاب start وصفحات اللائحة attachment بالرقم نفسه.
+- إن لم يتبيّن هل الصفحة بداية ورقة جديدة أم مرفق، فاجعلها attachment.
+يجب أن تعيد ${pages} سطراً بالضبط، سطراً لكل صفحة.`)).pages
