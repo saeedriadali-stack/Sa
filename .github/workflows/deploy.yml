@@ -37,6 +37,8 @@ jobs:
             git push
           fi
       - run: npm run build
+        env:
+          VITE_AI_ENDPOINT: ${{ vars.AI_ENDPOINT }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

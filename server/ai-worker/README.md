@@ -2,36 +2,50 @@
 
 خادم صغير يستقبل وصف الأعراض من التطبيق، يرسله إلى Claude، ويعيد إجابة منظّمة. وجوده ضروري لأن مفتاح الذكاء الاصطناعي سرّي ولا يجوز وضعه في تطبيق يعمل على أجهزة الناس.
 
-## ما تحتاجه
+## التفعيل من المتصفح (بدون حاسوب)
 
-1. **مفتاح Anthropic API** من <https://platform.claude.com> (يحتاج رصيداً مدفوعاً).
-2. **حساب Cloudflare** مجاني من <https://dash.cloudflare.com/sign-up>.
-3. حاسوب عليه Node.js.
+النشر يتم تلقائياً من GitHub عبر `.github/workflows/ai-worker.yml`. المطلوب منك أربع قيم تضعها في إعدادات المستودع.
 
-## التشغيل
+### ١. مفتاح Anthropic
+
+من <https://platform.claude.com> أنشئ مفتاح API (يحتاج رصيداً مدفوعاً)، وضع حداً أقصى للإنفاق الشهري.
+
+### ٢. حساب Cloudflare
+
+1. أنشئ حساباً مجانياً من <https://dash.cloudflare.com/sign-up>.
+2. افتح **Workers & Pages** مرة واحدة واختر اسم النطاق الفرعي `workers.dev` حين يُطلب.
+3. انسخ **Account ID** من الصفحة نفسها.
+4. من **My Profile ← API Tokens ← Create Token** اختر القالب **Edit Cloudflare Workers** وانسخ الرمز.
+
+### ٣. أسرار المستودع
+
+في GitHub: **Settings ← Secrets and variables ← Actions ← Secrets ← New repository secret**، ثلاث مرات:
+
+| الاسم | القيمة |
+|---|---|
+| `ANTHROPIC_API_KEY` | مفتاح Anthropic |
+| `CLOUDFLARE_API_TOKEN` | رمز Cloudflare |
+| `CLOUDFLARE_ACCOUNT_ID` | معرّف الحساب |
+
+### ٤. شغّل النشر
+
+تبويب **Actions ← Deploy AI assistant ← Run workflow**. حين ينتهي يظهر عنوان الخدمة في سجلّه، مثل `https://saydaliyati-ai.<اسمك>.workers.dev`.
+
+### ٥. اربط التطبيق
+
+**Settings ← Secrets and variables ← Actions ← Variables ← New repository variable**: الاسم `AI_ENDPOINT` والقيمة عنوان الخدمة. ثم **Actions ← Publish ← Run workflow**.
+
+بعدها يعمل زر «حلّل الأعراض» لكل من عنده اتصال بالإنترنت.
+
+## التشغيل من حاسوب (بديل)
 
 ```bash
 cd server/ai-worker
 npm install
-npx wrangler login                          # يفتح المتصفح لتسجيل الدخول في Cloudflare
-npx wrangler secret put ANTHROPIC_API_KEY   # الصق المفتاح حين يُطلب
+npx wrangler login
+npx wrangler secret put ANTHROPIC_API_KEY
 npm run deploy
 ```
-
-يطبع الأمر الأخير عنوان الخدمة، مثل `https://saydaliyati-ai.<اسمك>.workers.dev`.
-
-## ربط التطبيق بالخدمة
-
-1. في مستودع GitHub: **Settings ← Secrets and variables ← Actions ← Variables ← New repository variable**، بالاسم `AI_ENDPOINT` والقيمة عنوان الخدمة.
-2. في ملف `.github/workflows/deploy.yml` غيّر السطر `- run: npm run build` إلى:
-
-```yaml
-      - run: npm run build
-        env:
-          VITE_AI_ENDPOINT: ${{ vars.AI_ENDPOINT }}
-```
-
-بعد النشر التالي يعمل زر «حلّل الأعراض».
 
 ## التكلفة والحماية
 
