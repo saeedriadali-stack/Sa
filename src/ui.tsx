@@ -47,7 +47,7 @@ export function Shell({ home, page, children }: { home: boolean; page?: string; 
   const [pharmacist, setPharmacist] = useFlag('pharmacist')
   const saved = useIdList('saved')
   const user = useUser()
-  const tab = !page ? 'home' : page.startsWith('symptom') ? 'symptoms' : page === 'saved' ? 'saved' : page === 'search' ? 'search' : page === 'shop' ? 'shop' : ''
+  const tab = !page ? 'home' : page.startsWith('symptom') || page === 'assistant' ? 'symptoms' : page === 'saved' ? 'saved' : page === 'search' ? 'search' : page === 'shop' ? 'shop' : ''
   return (
     <>
       <header className="bar">
