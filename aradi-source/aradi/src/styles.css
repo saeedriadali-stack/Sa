@@ -295,3 +295,10 @@ table.grid input.num { width: 5.5rem; }
 .lockbtn:hover { background: color-mix(in srgb, var(--brand-ink) 20%, transparent); }
 .top .who { margin-inline-start: 0; }
 details summary { cursor: pointer; margin-top: .4rem; }
+.steps { margin: .4rem 0 .8rem; padding-inline-start: 1.4rem; }
+.steps li { margin: .35rem 0; }
+.steps .slabel { display: inline-block; min-width: 7rem; color: var(--muted); font-size: .9rem; }
+.steps code { font: inherit; font-weight: 600; background: var(--bg); border: 1px dashed var(--line); border-radius: 8px; padding: .1rem .6rem; margin-inline-end: .4rem; }
+.steps li.missing code { border-color: var(--warn); }
+.steps small { display: block; margin-inline-start: 7rem; }
+@media (max-width: 560px) { .steps small { margin-inline-start: 0; } .steps .slabel { min-width: 0; display: block; } }

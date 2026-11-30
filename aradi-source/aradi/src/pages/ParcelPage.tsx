@@ -3,7 +3,7 @@ import { blankDoc } from '../ingest'
 import { LAND, REGIME, REGISTRY, personName } from '../labels'
 import { KIND_ICON, STATUS, docTitle, dueText, sourceLabel, statusOf, today } from '../lib/archive'
 import { F, ZERO, div, eq, isZero, mul, ONE, toNumber, type Frac } from '../lib/frac'
-import { geopst, parcelRef } from '../lib/geo'
+import { geopst, geopstSteps, googleMaps, parcelRef, parseSpot } from '../lib/geo'
 import { computeParcel, isDead, type ParcelResult } from '../lib/parcel'
 import { toCsv, uid } from '../lib/store'
 import type { Db, Parcel, Registry } from '../lib/types'
@@ -14,13 +14,14 @@ export default function ParcelPage({ id }: { id: string }) {
   const { db, update } = useStore()
   const p = db.parcels.find(x => x.id === id)
   const r = useMemo(() => (p ? computeParcel(db, p) : null), [db, p])
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState('')
   if (!p || !r) return <p className="muted">القطعة غير موجودة. <a href="#/parcels">العودة إلى القطع</a></p>
   const set = (fn: (x: Parcel) => void) => update(d => fn(d.parcels.find(x => x.id === id)!))
   const text = (k: 'governorate' | 'locality' | 'blockNo' | 'blockName' | 'quarter' | 'parcelNo' | 'coords' | 'link' | 'notes') =>
     ({ value: p[k] ?? '', onChange: (e: { target: { value: string } }) => set(x => { x[k] = e.target.value }) })
   const ref = parcelRef(p)
-  const copy = () => { navigator.clipboard?.writeText(ref).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }, () => {}) }
+  const copyText = (value: string, key: string) => { navigator.clipboard?.writeText(value).then(() => { setCopied(key); setTimeout(() => setCopied(''), 1500) }, () => {}) }
+  const search = geopstSteps(p), spot = parseSpot(p.link) ?? parseSpot(p.coords)
   const now = today()
   const papers = db.docs.filter(d => d.parcelId === p.id || (!d.parcelId && !!p.blockNo && d.blockNo === p.blockNo && d.parcelNo === p.parcelNo))
   const addPaper = () => { const doc = blankDoc(db, { kind: 'objection', parcelId: p.id, locality: p.locality || undefined, blockNo: p.blockNo || undefined, parcelNo: p.parcelNo || undefined }); update(d => { d.docs.push(doc) }); go('doc/' + doc.id) }
@@ -77,19 +78,29 @@ export default function ParcelPage({ id }: { id: string }) {
       </div>
     </Section>
 
-    <Section title="موقع القطعة على الخريطة" note="خريطة GeoPST تحتاج حسابك فيها. افتحها، اختر هناك نوع التسجيل نفسه ثم ابحث بالبيانات أدناه، واحفظ هنا ما تجده.">
+    <Section title="موقع القطعة على الخريطة" note="التطبيق لا يبحث داخل GeoPST: خريطتهم خلف تسجيل دخول. هذه خانات «البحث العقاري» عندهم بترتيبها؛ انسخ كل قيمة إلى خانتها هناك.">
       <div className="chips" role="group" aria-label="نوع التسجيل">{(Object.keys(REGISTRY) as Registry[]).map(k => <button key={k} className={p.registry === k ? 'on' : ''} aria-pressed={p.registry === k} onClick={() => set(x => { x.registry = k })}>{REGISTRY[k]}</button>)}</div>
-      {!p.registry && <p className="todo">حدّد نوع التسجيل أولاً: البحث برقم الحوض والقطعة في طبقة غير طبقتها يوصلك إلى أرض أخرى.</p>}
+      <p>التبويب في GeoPST: <b>«{search.tab}»</b></p>
+      {search.note && <p className="todo">{search.note}</p>}
+      <ol className="steps">{search.steps.map(st => <li key={st.label} className={st.missing ? 'missing' : ''}>
+        <span className="slabel">{st.label}</span>
+        <code>{st.value || '—'}</code>
+        <button className="btn small" disabled={!st.value} onClick={() => copyText(st.value, st.label)}>{copied === st.label ? 'نُسخ ✓' : 'نسخ'}</button>
+        {st.missing && <small className="hint">غير مُدخل في بيانات القطعة أعلاه</small>}
+        {st.hint && <small>{st.hint}</small>}
+      </li>)}</ol>
       <div className="locator">
-        <code>{ref || 'أدخِل بيانات القطعة أولاً'}</code>
-        <button className="btn small" onClick={copy} disabled={!ref}>{copied ? 'نُسخ ✓' : 'نسخ'}</button>
-        <a className="btn small primary" href={geopst.url(p)} target="_blank" rel="noreferrer">افتح في {geopst.name} ↗</a>
+        <a className="btn primary" href={geopst.url(p)} target="_blank" rel="noreferrer">{spot?.kind === 'grid' ? 'افتح القطعة مباشرة في' : 'افتح'} {geopst.name} ↗</a>
+        {googleMaps(p) && <a className="btn" href={googleMaps(p)} target="_blank" rel="noreferrer">خرائط Google ↗</a>}
+        <button className="btn small" onClick={() => copyText(ref, 'all')} disabled={!ref}>{copied === 'all' ? 'نُسخ ✓' : 'نسخ البيانات كلها'}</button>
       </div>
+      <h3>بعد أن تجد القطعة: احفظ موضعها</h3>
+      <p className="muted">الصق رابط الخريطة من شريط العنوان في GeoPST وهي واقفة على القطعة، أو إحداثياتها. في المرة القادمة يفتح الزر الخريطة على القطعة نفسها دون بحث.</p>
       <div className="form">
-        <Field label="الإحداثيات"><input dir="ltr" placeholder="32.2211, 35.2544" {...text('coords')} /></Field>
-        <Field label="رابط محفوظ"><input dir="ltr" type="url" placeholder="https://" {...text('link')} /></Field>
+        <Field label="رابط GeoPST أو رابط محفوظ" hint={spot?.kind === 'grid' && parseSpot(p.link) ? 'قُرئ الموضع من الرابط ✓' : undefined}><input dir="ltr" type="url" placeholder="https://geopst.com/map?x=…&y=…" {...text('link')} /></Field>
+        <Field label="الإحداثيات" hint={p.coords && !parseSpot(p.coords) ? 'لم أفهم الصيغة. اكتب رقمين: شرق، شمال (شبكة فلسطين) أو خط العرض، خط الطول.' : parseSpot(p.coords)?.kind === 'latlon' ? 'خط عرض وطول: تُفتح في خرائط Google' : parseSpot(p.coords)?.kind === 'grid' ? 'شبكة فلسطين: تُفتح في GeoPST ✓' : undefined}><input dir="ltr" placeholder="150250, 178400" {...text('coords')} /></Field>
       </div>
-      {p.link && /^https?:\/\//.test(p.link) && <a href={p.link} target="_blank" rel="noreferrer">فتح الرابط المحفوظ ↗</a>}
+      {p.link && /^https?:\/\//.test(p.link) && !parseSpot(p.link) && <a href={p.link} target="_blank" rel="noreferrer">فتح الرابط المحفوظ ↗</a>}
     </Section>
 
     <Section title="الملاك الأصليون" note="كما في سند التسجيل. مجموع الحصص يجب أن يساوي واحداً صحيحاً (مثال: 1/2 و 1/2).">
