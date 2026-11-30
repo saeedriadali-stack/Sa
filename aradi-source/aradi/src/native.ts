@@ -21,6 +21,27 @@ async function shareFile(name: string, data: string | Blob) {
   await Share.share({ title: name, url: written.uri })
 }
 
+/**
+ * Hand a message, and a file if there is one, to another app so the user can send it (email, WhatsApp…).
+ * Returns whether something was actually handed over; a cancelled share sheet is false.
+ */
+export async function shareOut(o: { title: string; text: string; file?: File; email?: string }): Promise<boolean> {
+  try {
+    if (isNative()) {
+      const { Share } = await import('@capacitor/share')
+      let files: string[] | undefined
+      if (o.file) { const { Filesystem, Directory } = await import('@capacitor/filesystem'); files = [(await Filesystem.writeFile({ path: o.file.name, data: await toBase64(o.file), directory: Directory.Cache })).uri] }
+      await Share.share({ title: o.title, text: o.text, files }); return true
+    }
+    const data: ShareData = { title: o.title, text: o.text, ...(o.file ? { files: [o.file] } : {}) }
+    if (navigator.share && (!o.file || navigator.canShare?.(data))) { await navigator.share(data); return true }
+  } catch (e) { if (e instanceof DOMException && e.name === 'AbortError') return false }
+  // No share sheet (most desktop browsers): open an email with the text, and save the recording beside it to attach by hand.
+  if (o.file) { const a = document.createElement('a'); a.href = URL.createObjectURL(o.file); a.download = o.file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) }
+  location.href = `mailto:${o.email ?? ''}?subject=${encodeURIComponent(o.title)}&body=${encodeURIComponent(o.text + (o.file ? `\n\n(أرفق الملف ${o.file.name} الذي نُزّل الآن)` : ''))}`
+  return true
+}
+
 /** Save text as a file: a normal download in the browser, the share sheet in the Android app. */
 export function saveText(name: string, text: string, type: string) {
   if (isNative()) { shareFile(name, text).catch(e => alert('تعذّر حفظ الملف: ' + (e instanceof Error ? e.message : String(e)))); return }
