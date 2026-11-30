@@ -4,18 +4,22 @@ import Anthropic from '@anthropic-ai/sdk'
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
 import { z } from 'zod'
-import { aiKey } from './aikey'
+import { aiDouble, aiKey, aiLevel } from './aikey'
 import { KIND, SOURCE } from './archive'
 import { POSTING } from './office'
 import type { Doc, DocKind, DocSource, Indicator, Posting, PostingKind } from './types'
 
-const MODEL = 'claude-opus-5-5'
+/** The usual reader, and the most capable one for users who choose accuracy over cost. */
+const MODELS = { standard: 'claude-opus-5-5', max: 'claude-fable-5-2' } as const
+const model = () => MODELS[aiLevel()]
 const client = () => new Anthropic({ apiKey: aiKey(), dangerouslyAllowBrowser: true })
 
 // Every field is required by structured outputs, so "not found" is an empty string, never a guess.
 const DocSchema = z.object({
   text: z.string(), kind: z.enum(['objection', 'annotation', 'decision', 'urgent', 'letter']), source: z.enum(['settlement', 'firstInstance', 'magistrate', 'other']),
-  sourceName: z.string(), number: z.string(), date: z.string(), nextHearing: z.string(), subject: z.string(), parties: z.string(), locality: z.string(), blockNo: z.string(), parcelNo: z.string(),
+  sourceName: z.string(), number: z.string(), date: z.string(), heldOn: z.string(), nextHearing: z.string(), replyBy: z.string(), beforeHearing: z.boolean(), requested: z.string(),
+  subject: z.string(), parties: z.string(), locality: z.string(), blockNo: z.string(), parcelNo: z.string(),
+  evidence: z.array(z.object({ field: z.enum(['date', 'heldOn', 'nextHearing', 'replyBy', 'number']), quote: z.string() })), doubts: z.string(),
 })
 const ReportSchema = z.object({ text: z.string(), office: z.string(), month: z.string(), values: z.array(z.object({ id: z.string(), value: z.number() })), notes: z.string() })
 const PostSchema = z.object({ text: z.string(), rows: z.array(z.object({ locality: z.string(), blockNo: z.string(), blockName: z.string(), kind: z.enum(['rights', 'claims', 'announcement', 'other']), postedAt: z.string() })) })
@@ -68,7 +72,7 @@ function explain(e: unknown): Error {
 async function read<S extends z.ZodType>(file: File, schema: S, task: string): Promise<z.infer<S>> {
   if (!aiKey()) throw new Error('لم يُدخل مفتاح الذكاء الاصطناعي في الإعدادات.')
   const messages: Anthropic.MessageParam[] = [{ role: 'user', content: [await fileBlock(file), { type: 'text', text: task }] }]
-  const base = { model: MODEL, max_tokens: 16000, system: SYSTEM, messages, thinking: { type: 'adaptive' as const } }
+  const base = { model: model(), max_tokens: 16000, system: SYSTEM, messages, thinking: { type: 'adaptive' as const } }
   const finish = (r: { stop_reason: string | null; parsed_output: z.infer<S> | null }) => {
     if (r.stop_reason === 'refusal') throw new Error('امتنعت الخدمة عن قراءة هذا الملف.')
     if (r.stop_reason === 'max_tokens') throw new Error('الملف أطول من أن يُقرأ دفعة واحدة. قسّمه إلى ملفات أصغر.')
@@ -89,22 +93,62 @@ async function read<S extends z.ZodType>(file: File, schema: S, task: string): P
 
 /** Confirms the key works without spending tokens. */
 export async function testKey(): Promise<string> {
-  try { const m = await client().models.retrieve(MODEL); return `المفتاح يعمل. النموذج: ${m.display_name}.` } catch (e) { throw explain(e) }
+  try { const m = await client().models.retrieve(model()); return `المفتاح يعمل. النموذج: ${m.display_name}.` } catch (e) { throw explain(e) }
 }
 
 const iso = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? s : undefined), text = (s: string) => s.trim() || undefined
 const digits = (s: string) => (/^\d{1,6}$/.test(s.trim()) ? s.trim() : undefined)
 
-export const readDocument = (file: File) => read(file, DocSchema, `هذا كتاب وارد إلى الدائرة. استخرج بياناته.
-kind: ${Object.entries(KIND).map(([k, v]) => `${k} = ${v}`).join('، ')}. اختر letter إن لم يكن من الأنواع الأخرى.
+const DOC_TASK = `هذا كتاب وارد إلى الدائرة من محكمة أو جهة رسمية. اقرأه كله أولاً، ثم استخرج بياناته.
+
+النوع والجهة
+kind: ${Object.entries(KIND).map(([k, v]) => `${k} = ${v}`).join('، ')}. اختر letter إن لم يكن من الأنواع الأخرى. الكتاب الذي يطلب «مشروحات» الدائرة هو annotation ولو ذُكر فيه اعتراض.
 source: ${Object.entries(SOURCE).map(([k, v]) => `${k} = ${v}`).join('، ')}. sourceName: اسم الجهة كما هو مكتوب.
-number: رقم الاعتراض أو الدعوى أو الطلب أو الكتاب كما هو مكتوب (مثل 45/2026). date: تاريخ الكتاب. nextHearing: موعد الجلسة القادمة المعيَّنة إن ذُكر.
-subject: الموضوع في سطر واحد. parties: المعترض أو المستدعي والمعترض عليه. locality: البلدة. blockNo و parcelNo: رقم الحوض ورقم القطعة بالأرقام فقط.`)
+number: رقم الاعتراض أو الدعوى أو الطلب أو الكتاب كما هو مكتوب (مثل 45/2026).
+
+التواريخ — في الكتاب الواحد عدة تواريخ بمعانٍ مختلفة، والخلط بينها هو أكثر الأخطاء ضرراً:
+- date: تاريخ تحرير الكتاب نفسه (في رأسه أو عند التوقيع: «التاريخ»، «تحريراً في»).
+- heldOn: تاريخ جلسة عُقدت فعلاً ويخبر عنها الكتاب. علامتها صيغة الماضي: «في الجلسة المنعقدة بتاريخ…»، «قررت المحكمة في جلسة يوم…»، «بتاريخ … تقرر». هذا ليس موعداً قادماً.
+- nextHearing: موعد الجلسة القادمة التي لم تُعقد بعد. علامتها: «الجلسة المقررة بتاريخ…»، «موعد الجلسة القادمة»، «المعيَّنة ليوم…»، «تأجيل الدعوى إلى…»، «رفع الجلسة ليوم…».
+- replyBy: آخر موعد صريح لتسليم الرد إن حدّده الكتاب بتاريخ («خلال مدة أقصاها حتى تاريخ…»). اتركه فارغاً إن لم يُذكر تاريخ صريح؛ لا تحسبه أنت.
+- beforeHearing: true إن طلب الكتاب تزويد المحكمة بالرد أو المشروحات «قبل موعد الجلسة» أو قبل التاريخ المقرر.
+مثال: «قررت المحكمة في جلستها المنعقدة بتاريخ 3/11/2026 مخاطبتكم لتزويدنا بمشروحاتكم قبل موعد الجلسة المقرر بتاريخ 24/11/2026» ← heldOn = 2026-11-03، nextHearing = 2026-11-24، beforeHearing = true، replyBy فارغ.
+إن ذُكرت جلسة واحدة فقط فحدّد من صيغة الفعل وتاريخ الكتاب هل انعقدت أم ستنعقد؛ وإن لم يتبيّن فاترك الخانتين فارغتين واذكر ذلك في doubts.
+
+المضمون
+requested: ما المطلوب من الدائرة في سطر واحد (مثل: تزويد المحكمة بمشروحات حول القطعة 23 حوض 11).
+subject: الموضوع في سطر واحد. parties: المعترض أو المستدعي والمعترض عليه بأسمائهم كما وردت.
+locality: البلدة. blockNo و parcelNo: رقم الحوض ورقم القطعة بالأرقام فقط؛ إن ذُكر أكثر من قطعة فالأولى، واذكر الباقي في requested.
+
+التحقق
+evidence: لكل خانة ملأتها من date و heldOn و nextHearing و replyBy و number، انقل الجملة التي أخذتها منها حرفياً من الكتاب (حتى 20 كلمة).
+doubts: ما لم تتبيّنه أو تردّدت فيه (ختم يغطي رقماً، خط يد غير واضح، تاريخان محتملان)، أو نص فارغ.`
+
+/** Reads a court paper; with double reading on, a second pass re-checks every extracted field against the scan. */
+export async function readDocument(file: File, onStep: (m: string) => void = () => {}): Promise<AiDoc> {
+  const first = await read(file, DocSchema, DOC_TASK)
+  if (!aiDouble()) return first
+  onStep('مراجعة القراءة مرة ثانية…')
+  const { text: _text, ...fields } = first
+  try {
+    const second = await read(file, DocSchema, `${DOC_TASK}
+
+هذه قراءة أولى للكتاب نفسه أجراها قارئ آخر:
+${JSON.stringify(fields, null, 1)}
+
+مهمتك مراجعتها خانةً خانة مقابل صورة الكتاب، لا تأكيدها. أعد قراءة كل تاريخ ورقم رقماً رقماً من الصورة، وتحقق خصوصاً من: أن heldOn جلسة مضت و nextHearing جلسة قادمة ولم يُبدَّل أحدهما بالآخر، أن اليوم والشهر لم يُعكسا، وأن رقم الحوض ورقم القطعة لم يُبدَّلا. صحّح ما تجده خطأ، وأفرغ ما لا تسنده الصورة. أعد الخانات كلها بصيغتها النهائية، واجعل text نصاً فارغاً (النص منقول سابقاً). اذكر في doubts كل خانة غيّرتها ولماذا.`)
+    return { ...second, text: first.text }
+  } catch { return first } // The first reading stands if the review cannot be completed.
+}
 
 /** Only values that pass a format check reach the record; the rest stay for the user to fill. */
-export function docFromAi(a: AiDoc): Partial<Doc> {
-  return { text: a.text, kind: a.kind as DocKind, source: a.source as DocSource, sourceName: text(a.sourceName), number: text(a.number), date: iso(a.date), nextHearing: iso(a.nextHearing),
-    subject: text(a.subject), parties: text(a.parties), locality: text(a.locality), blockNo: digits(a.blockNo), parcelNo: digits(a.parcelNo) }
+export function docFromAi(a: AiDoc): Partial<Doc> & { heldOn?: string; replyBy?: string; beforeHearing?: boolean } {
+  let heldOn = iso(a.heldOn), nextHearing = iso(a.nextHearing)
+  if (heldOn && nextHearing && heldOn >= nextHearing) heldOn = undefined // a held session cannot be after the coming one
+  const LABEL = { date: 'تاريخ الكتاب', heldOn: 'الجلسة المنعقدة', nextHearing: 'الجلسة القادمة', replyBy: 'آخر موعد للرد', number: 'الرقم' }
+  const evidence = [...a.evidence.filter(e => e.quote.trim()).map(e => `${LABEL[e.field]}: «${e.quote.trim()}»`), a.doubts.trim() ? `غير مؤكد: ${a.doubts.trim()}` : ''].filter(Boolean).join('\n')
+  return { text: a.text, kind: a.kind as DocKind, source: a.source as DocSource, sourceName: text(a.sourceName), number: text(a.number), date: iso(a.date), heldOn, nextHearing, replyBy: iso(a.replyBy), beforeHearing: a.beforeHearing || undefined,
+    requested: text(a.requested), subject: text(a.subject), parties: text(a.parties), locality: text(a.locality), blockNo: digits(a.blockNo), parcelNo: digits(a.parcelNo), evidence: evidence || undefined }
 }
 
 export const readReport = (file: File, offices: string[], indicators: Indicator[]) => read(file, ReportSchema, `هذا تقرير شهري لأحد مكاتب التسوية.

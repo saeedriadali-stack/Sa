@@ -3,6 +3,10 @@ import type { DocKind, DocSource } from './types'
 export interface Extracted {
   kind?: DocKind; source?: DocSource; sourceName?: string; number?: string; date?: string; nextHearing?: string
   subject?: string; locality?: string; blockNo?: string; parcelNo?: string
+  /** The date of the session already held, which the paper reports on. */
+  heldOn?: string
+  /** The paper wants the reply in hand before the coming session. */
+  beforeHearing?: boolean
 }
 
 export const normalize = (text: string) => fold(clean(text))
@@ -69,12 +73,17 @@ export function extract(raw: string): Extracted {
 
   const dates = findDates(t)
   const near = (re: RegExp) => { const m = re.exec(t); if (!m) return undefined; return dates.find(d => d.at >= m.index && d.at - m.index < 140)?.iso }
-  out.nextHearing = near(/جلس[ةه]|موعد|الموافق/)
-  out.date = near(/التاريخ|تاريخ|حرر|تحريرا/) ?? dates.find(d => d.iso !== out.nextHearing)?.iso ?? (dates.length === 1 ? undefined : dates[0]?.iso)
-  if (out.nextHearing && out.date && out.nextHearing <= out.date) {
-    const later = dates.map(d => d.iso).filter(d => d > out.date!).sort()[0]
-    out.nextHearing = later
-  }
+  /** The first date within `reach` characters after any match of `re`, skipping dates already taken. */
+  const after = (re: RegExp, reach = 90, taken: (string | undefined)[] = []) => { for (const m of t.matchAll(new RegExp(re.source, 'g'))) { const end = m.index + m[0].length; const d = dates.find(d => d.at >= end - 1 && d.at - end < reach && !taken.includes(d.iso)); if (d) return d.iso } return undefined }
+  // A session that was HELD is reported in the past ("المنعقدة بتاريخ"); the one still TO COME is "المقررة / القادمة / موعد الجلسة / تأجيل إلى".
+  out.heldOn = after(/(?:المنعقد[ةه]?|التي (?:عقدت|انعقدت)|المنعقده|عقدت (?:الجلس[ةه] )?|في جلس[ةه] (?:يوم )?(?![^\n]{0,25}(?:القادم|المقرر|المعين|المحدد)))/, 60)
+  out.nextHearing = after(/(?:موعد الجلس[ةه]|الجلس[ةه] القادم[ةه]|الجلس[ةه] المقبل[ةه]|(?:الجلس[ةه] )?(?:المقرر[ةه]?|المعين[ةه]?|المحدد[ةه]?)|تاجيل[^\n]{0,40}?(?:الي|ليوم|لتاريخ|لجلس[ةه])|رفع الجلس[ةه][^\n]{0,20}?(?:الي|ليوم)|لجلس[ةه] (?:يوم )?|ليوم)/, 90, [out.heldOn])
+  out.date = after(/(?<![ء-ي])(?:التاريخ|حرر|تحريرا)(?![ء-ي])/, 60) ?? dates.find(d => d.iso !== out.nextHearing && d.iso !== out.heldOn)?.iso
+  // With no wording to go by, a "session" date later than the paper's own date is the coming one.
+  if (!out.nextHearing) { const loose = after(/جلس[ةه]|موعد/, 140, [out.heldOn, out.date]); if (loose && (!out.date || loose > out.date)) out.nextHearing = loose }
+  if (out.nextHearing && out.date && out.nextHearing <= out.date) out.nextHearing = dates.map(d => d.iso).filter(d => d > out.date! && d !== out.heldOn).sort()[0]
+  if (out.heldOn && out.nextHearing && out.heldOn >= out.nextHearing) delete out.heldOn
+  if (/قبل (?:موعد |تاريخ )?(?:ال)?جلس[ةه]|قبل الموعد/.test(t)) out.beforeHearing = true
 
   out.blockNo = /حوض\s*(?:رقم)?\s*[:.]?\s*[()]?\s*(\d{1,5})/.exec(t)?.[1]
   out.parcelNo = /قطع[ةه]\s*(?:رقم)?\s*[:.]?\s*[()]?\s*(\d{1,5})/.exec(t)?.[1]
