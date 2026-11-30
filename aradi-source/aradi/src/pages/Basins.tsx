@@ -1,4 +1,6 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { registryRepo } from '../auth'
+import { fetchAuthority, itemKey, type AuthorityFile } from '../lib/authority'
 import { aiOn } from '../lib/aikey'
 import { addDays, dueText, today } from '../lib/archive'
 import { POSTING, POSTING_ORDER, SOURCE_OF, filterPostings, isOpen, objectionEnds, parsePost, postingStats, postingsCsv } from '../lib/office'
@@ -19,6 +21,19 @@ export default function Basins() {
   const file = useRef<HTMLInputElement>(null); const [rightsOnly, setRightsOnly] = useState(true)
   /** Keeps what the user asked for: tables of rights only, unless they untick it. Says how many other rows were left out. */
   const keep = (rows: Draft[]) => { const kept = rightsOnly ? rows.filter(r => r.kind === 'rights') : rows; return { kept, left: rows.length - kept.length } }
+  // The Land Authority's own list, collected for everyone twice a day and read here on opening the page.
+  const [pla, setPla] = useState<{ file?: AuthorityFile; error?: string; busy?: boolean }>({}); const [since, setSince] = useState<'30' | 'year' | 'all'>('year')
+  const loadPla = () => { if (!registryRepo()) return; setPla(p => ({ ...p, busy: true, error: undefined })); fetchAuthority(registryRepo()).then(file => setPla({ file }), e => setPla({ error: e instanceof Error ? e.message : String(e) })) }
+  useEffect(loadPla, [])
+  const plaFresh = useMemo(() => {
+    const have = new Set(db.postings.filter(p => p.kind === 'rights').map(p => itemKey(p)))
+    const from = since === '30' ? addDays(now, -30) : since === 'year' ? now.slice(0, 4) + '-01-01' : ''
+    return (pla.file?.items ?? []).filter(i => i.postedAt >= from && !have.has(itemKey(i)))
+  }, [pla.file, db.postings, since, now])
+  const addPla = () => {
+    update(d => { d.postings.push(...plaFresh.map(i => ({ id: uid(), locality: i.village, blockNo: i.blockNo, blockName: i.blockName, quarterNo: i.quarterNo, quarter: i.quarter, kind: 'rights' as const, postedAt: i.postedAt, source: 'authority' as const, link: i.pdf, notes: i.extra }))) })
+    setNote(`أُضيف ${plaFresh.length} جدول حقوق من موقع سلطة الأراضي.`)
+  }
   const shown = useMemo(() => filterPostings(db.postings, f), [db.postings, f])
   const stats = useMemo(() => postingStats(shown, days, now), [shown, days, now])
   const towns = [...new Set([...db.postings.map(p => p.locality), ...db.settings.localities])].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ar'))
@@ -65,7 +80,23 @@ export default function Basins() {
       </div>
     </div>
 
-    <Section title="إضافة من إعلان منشور" note="افتح صفحة الفيسبوك أو موقع الهيئة، انسخ المنشورات أو القائمة كلها (عدة إعلانات دفعة واحدة) والصقها هنا، أو ارفع صور الإعلانات. يفرز التطبيق إعلانات تعليق جداول الحقوق ويستخرج البلدة والحوض والحي والتواريخ لتراجعها قبل الحفظ. التطبيق لا يستطيع فتح فيسبوك أو الموقع وقراءتهما بنفسه.">
+    {registryRepo() && <Section title="📡 موقع سلطة الأراضي" note="يجمع التطبيق مرتين في اليوم ما تنشره سلطة الأراضي من جداول حقوق معلّقة لبلدات المحافظة: البلدة، رقم الحوض واسمه، الحي، تاريخ التعليق، وملف الجدول. الجديد منها يظهر هنا لتضيفه بضغطة.">
+      {pla.busy && <p className="reading" role="status"><span className="spin" aria-hidden />جلب بيانات سلطة الأراضي…</p>}
+      {pla.error && <p className="refuse" role="alert">{pla.error} <button className="btn small" onClick={loadPla}>أعد المحاولة</button></p>}
+      {pla.file && <>
+        <p className="ref">{pla.file.governorate ? `محافظة ${pla.file.governorate} — ` : ''}{pla.file.items.length} جدول حقوق منشور على الموقع{pla.file.fetchedAt ? `، آخر تغيير رُصد في ${pla.file.fetchedAt.slice(0, 10)}` : ''}.</p>
+        <div className="inline wrap noprint">
+          <label className="field narrow"><span>المدة</span><select value={since} onChange={e => setSince(e.target.value as typeof since)}><option value="30">آخر 30 يوماً</option><option value="year">هذه السنة</option><option value="all">كل ما على الموقع</option></select></label>
+          {plaFresh.length > 0 ? <button className="btn primary" onClick={addPla}>أضف {plaFresh.length} جدولاً غير موجود في قائمتك</button> : <span className="note">✅ قائمتك تضم كل ما نُشر في هذه المدة.</span>}
+          <button className="btn small" disabled={pla.busy} onClick={loadPla}>تحديث</button>
+        </div>
+        {plaFresh.length > 0 && <div className="scroll"><table className="shares"><thead><tr><th>البلدة</th><th>الحوض</th><th>الحي</th><th>تاريخ التعليق</th><th>الجدول</th></tr></thead><tbody>
+          {plaFresh.slice(0, 12).map((i, k) => <tr key={k}><td>{i.village}</td><td>{i.blockNo}{i.blockName ? ` — ${i.blockName}` : ''}</td><td>{i.quarterNo ?? '—'}{i.quarter ? ` — ${i.quarter}` : ''}</td><td>{i.postedAt}</td><td><a href={i.pdf} target="_blank" rel="noreferrer">فتح ↗</a></td></tr>)}
+        </tbody></table>{plaFresh.length > 12 && <p className="muted">… و{plaFresh.length - 12} أخرى.</p>}</div>}
+      </>}
+    </Section>}
+
+    <Section title="إضافة من إعلان منشور" note="افتح صفحة الفيسبوك أو موقع الهيئة، انسخ المنشورات أو القائمة كلها (عدة إعلانات دفعة واحدة) والصقها هنا، أو ارفع صور الإعلانات. يفرز التطبيق إعلانات تعليق جداول الحقوق ويستخرج البلدة والحوض والحي والتواريخ لتراجعها قبل الحفظ. موقع سلطة الأراضي يُقرأ تلقائياً في القسم أعلاه؛ أما فيسبوك فلا يسمح لأي تطبيق بقراءة منشوراته، فانسخها أنت.">
       <div className="inline wrap noprint">
         {db.settings.links.facebook ? <a className="btn small" href={db.settings.links.facebook} target="_blank" rel="noreferrer">فتح صفحة الفيسبوك ↗</a> : null}
         {db.settings.links.authority ? <a className="btn small" href={db.settings.links.authority} target="_blank" rel="noreferrer">فتح موقع الهيئة ↗</a> : null}
