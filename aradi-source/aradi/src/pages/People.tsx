@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { computeParcel, isDead } from '../lib/parcel'
+import { personUse, removePersons } from '../lib/people'
 import { uid } from '../lib/store'
 import type { Person } from '../lib/types'
 import { useStore } from '../state'
@@ -13,8 +14,15 @@ export default function People() {
       m.set(h.personId, [...(m.get(h.personId) ?? []), { href: '#/parcel/' + p.id, label: `${p.locality || 'قطعة'} ${p.blockNo}/${p.parcelNo}`, share: h.share }])
     return m
   }, [db])
-  const used = (id: string) => db.estates.some(e => e.personId === id || e.heirs.some(h => h.personId === id) || Object.values(e.cert ?? {}).some(c => c?.rows.some(r => r.personId === id)))
-    || db.parcels.some(p => p.owners.some(o => o.personId === id) || p.transfers.some(t => t.fromId === id || t.toId === id))
+  const remove = (p: Person) => {
+    const u = personUse(db, p.id); const takes = [u.estate ? 'تركته وورثتها' : '', u.heirOf ? `مكانه وارثاً في ${u.heirOf} تركة` : '', u.owns ? `ملكيته في ${u.owns} قطعة` : '', u.transfers ? `${u.transfers} انتقال ملكية` : ''].filter(Boolean)
+    if (takes.length && !confirm(`حذف «${p.name || 'بلا اسم'}» يحذف معه: ${takes.join('، ')}.\nستتغير نتائج الحصص في ما يخصه. هل تتابع؟`)) return
+    update(d => removePersons(d, [p.id]))
+  }
+  const removeAll = () => {
+    if (!confirm(`حذف جميع الأشخاص (${db.persons.length}) مع كل التركات (${db.estates.length}) والملاك وانتقالات الملكية؟\nتبقى القطع ببياناتها والأرشيف والتقارير. لا يمكن التراجع؛ خذ نسخة احتياطية من الإعدادات أولاً إن احتجت.`)) return
+    update(d => removePersons(d, d.persons.map(p => p.id)))
+  }
   const set = (id: string, fn: (p: Person) => void) => update(d => fn(d.persons.find(p => p.id === id)!))
   return <>
     <div className="pagehead"><h1>الأشخاص</h1><button className="btn primary" onClick={() => update(d => { d.persons.push({ id: uid(), name: '', gender: 'm' }) })}>＋ شخص</button></div>
@@ -29,8 +37,12 @@ export default function People() {
       <div className="inline wrap">
         {(holdings.get(p.id) ?? []).map((h, i) => <a key={i} className="chip" href={h.href}>{h.label} <FracView f={h.share} /></a>)}
         {isDead(db, p) && <a className="btn small" href={'#/estate/' + p.id}>{db.estates.some(e => e.personId === p.id) ? 'تركته' : 'احصر تركته'}</a>}
-        {!used(p.id) && <button className="btn small danger" onClick={() => update(d => { d.persons = d.persons.filter(x => x.id !== p.id) })}>حذف</button>}
+        <button className="btn small danger" aria-label={`حذف ${p.name || 'شخص بلا اسم'}`} onClick={() => remove(p)}>🗑 حذف</button>
       </div>
     </div>)}</div>
+    {db.persons.length > 0 && <div className="card dangerzone">
+      <p className="muted">انتهيت من حصر الإرث؟ يمكنك مسح جميع الأشخاص والتركات دفعة واحدة. القطع والأرشيف والتقارير تبقى.</p>
+      <button className="btn danger" onClick={removeAll}>🗑 حذف جميع الأشخاص ({db.persons.length})</button>
+    </div>}
   </>
 }
