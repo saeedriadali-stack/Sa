@@ -24,6 +24,7 @@ export default function Dashboard() {
     ['جلسات هذا الأسبوع', s.week.length, '📅', 'olive', '#/agenda'],
     ['تم الرد عليها', s.replied.length, '✅', 'ok', '#/archive/replied'],
     ['قطع الأراضي', db.parcels.length, '🗺️', 'plain', '#/parcels'],
+    ['حجوزات قائمة', db.seizures.filter(x => !x.lifted).length, '⛔', db.seizures.some(x => !x.lifted) ? 'warn' : 'plain', '#/seizures'],
   ]
   return <>
     <div className="hero">

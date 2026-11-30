@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { seizedPersons } from '../lib/seizure'
 import { blankDoc } from '../ingest'
 import { LAND, REGIME, REGISTRY, personName } from '../labels'
 import { KIND_ICON, STATUS, docTitle, dueText, sourceLabel, statusOf, today } from '../lib/archive'
@@ -153,12 +154,13 @@ export default function ParcelPage({ id }: { id: string }) {
 export function SharesTable({ db, p, r }: { db: Db; p: Parcel; r: ParcelResult }) {
   if (!r.holdings.length) return <p className="muted">أضف المالك الأصلي وحصته لتظهر الحصص.</p>
   const area = (f: Frac) => (p.area ? (toNumber(f) * p.area).toLocaleString('en', { maximumFractionDigits: 2 }) : '—')
+  const seized = seizedPersons(db)
   return <div className="scroll"><table className="shares">
     <thead><tr><th>المالك</th><th>الحصة</th><th>من أصل {String(r.base)}</th><th>النسبة</th><th>المساحة م²</th></tr></thead>
     <tbody>{r.holdings.map(h => {
-      const person = db.persons.find(x => x.id === h.personId)
+      const person = db.persons.find(x => x.id === h.personId); const held = seized.get(h.personId)
       return <tr key={h.personId} className={h.unsettled ? 'unsettled' : ''}>
-        <td>{h.unsettled && <span className="tag warn">تركة غير محصورة</span>} {person && isDead(db, person) ? <a href={'#/estate/' + h.personId}>{person.name}</a> : personName(db, h.personId)}</td>
+        <td>{h.unsettled && <span className="tag warn">تركة غير محصورة</span>} {held && <a className="pill late" href="#/seizures" title={`الحجز باسم: ${held.seizure.name}${held.seizure.number ? ` — كتاب ${held.seizure.number}` : ''}`}>⛔ حجز{held.level === 'likely' ? ' (محتمل)' : ''}</a>} {person && isDead(db, person) ? <a href={'#/estate/' + h.personId}>{person.name}</a> : personName(db, h.personId)}</td>
         <td><FracView f={h.share} /></td><td>{sharesOf(h.share, r.base)}</td><td>{percent(h.share)}</td><td>{area(h.share)}</td>
       </tr>
     })}</tbody>
