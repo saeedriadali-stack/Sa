@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { biometricAsked, biometricAvailable, biometricOn, biometricVerify, markBiometricAsked, setBiometric } from './lib/biometric'
 import { today } from './lib/archive'
 import { OFFLINE_DAYS, checkActivation, checkPass, deriveDevKey, issue, makePass, makeRequest, mergeList, standing, verifyList, type DevKey, type Grant, type PassHash, type RequestInfo, type RevocationState } from './lib/license'
 import { uid } from './lib/store'
@@ -107,7 +108,7 @@ export function Gate({ children }: { children: ReactNode }) {
     ? <Unlock title="دخول المطوّر" label="كلمة سر المطوّر" check={unlock} onForgot={undefined} />
     : !saved.pass
       ? <SetPassword name={state.grant.name} onSet={async pw => { put({ ...saved, pass: await makePass(pw), activatedAt: saved.activatedAt ?? new Date().toISOString() }); open() }} />
-      : <Unlock title={`مرحباً ${state.grant.name}`} label="كلمة السر" check={async pw => { const ok = await checkPass(pw, saved.pass!); if (ok) open(); return ok }} onForgot={forgot} />
+      : <Unlock title={`مرحباً ${state.grant.name}`} label="كلمة السر" check={async (pw, hold) => { const ok = await checkPass(pw, saved.pass!); if (ok && !hold) open(); return ok }} onForgot={forgot} onBiometric={open} />
   return <Ctx.Provider value={{ grant: state.grant, isDeveloper, device: saved.device, devKey, unlock, signOut, lock, profile: { office: saved.request?.office || undefined, phone: saved.request?.phone || undefined } }}>{children}</Ctx.Provider>
 }
 
@@ -130,14 +131,25 @@ function SetPassword({ name, onSet }: { name: string; onSet(pw: string): Promise
     </form></Shell>
 }
 
-function Unlock({ title, label, check, onForgot }: { title: string; label: string; check(pw: string): Promise<boolean>; onForgot?: () => void }) {
+function Unlock({ title, label, check, onForgot, onBiometric }: { title: string; label: string; check(pw: string, hold?: boolean): Promise<boolean>; onForgot?: () => void; onBiometric?: () => void }) {
   const [pw, setPw] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false)
-  const submit = async (e: React.FormEvent) => { e.preventDefault(); setBusy(true); setError(''); const ok = await check(pw).catch(() => false); setBusy(false); if (!ok) { setError('كلمة السر غير صحيحة.'); setPw('') } }
+  const [finger, setFinger] = useState(false)
+  const byFinger = async () => { if (await biometricVerify()) onBiometric?.(); else setError('لم يتم التحقق بالبصمة. أدخل كلمة السر.') }
+  // On a phone where the user chose it, the fingerprint prompt comes up by itself; the password stays as the way in if it fails.
+  useEffect(() => { if (!onBiometric) return; let live = true; void biometricAvailable().then(ok => { if (!live || !ok) return; setFinger(true); if (biometricOn()) void byFinger() }); return () => { live = false } }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); setBusy(true); setError('')
+    // Offered once, right after a correct password, so the fingerprint only ever stands in for a password the person knows.
+    const offer = !!onBiometric && finger && !biometricOn() && !biometricAsked()
+    if (offer) { markBiometricAsked(); if (await check(pw, true).catch(() => false)) { if (confirm('هل تريد الدخول ببصمة الإصبع في المرات القادمة بدل كلمة السر؟ يمكنك تغيير ذلك من الإعدادات.')) setBiometric(true); onBiometric!(); return } setBusy(false); setError('كلمة السر غير صحيحة.'); setPw(''); return }
+    const ok = await check(pw).catch(() => false); setBusy(false); if (!ok) { setError('كلمة السر غير صحيحة.'); setPw('') }
+  }
   return <Shell><h1>{title}</h1>
     <form onSubmit={submit} className="gateform">
       <label className="field"><span>{label}</span><input type="password" autoFocus autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} required /></label>
       {error && <p className="refuse" role="alert">{error}</p>}
       <button className="btn primary" disabled={busy}>{busy ? 'جارٍ التحقق…' : 'دخول'}</button>
+      {finger && biometricOn() && <button type="button" className="btn" onClick={byFinger}>👆 الدخول بالبصمة</button>}
       {onForgot && <button type="button" className="btn small" onClick={() => { if (confirm('لا يمكن استرجاع كلمة السر. المتابعة تُلغي تفعيل هذا الجهاز وتطلب موافقة المطوّر من جديد؛ بياناتك تبقى محفوظة. متابعة؟')) onForgot() }}>نسيت كلمة السر</button>}
     </form></Shell>
 }

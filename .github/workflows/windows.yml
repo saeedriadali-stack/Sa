@@ -64,3 +64,16 @@ jobs:
           gh release view aradi-windows >/dev/null 2>&1 || gh release create aradi-windows --title "أراضي — برنامج الويندوز" --notes "$BODY"
           gh release upload aradi-windows aradi-setup.exe aradi-portable.exe --clobber
           gh release edit aradi-windows --notes "$BODY"
+      # Installed copies look here to learn that a newer download exists; written last, so a failed build is never announced.
+      - name: Record the published build
+        working-directory: aradi-source/aradi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s dist/version.json
+          for try in 1 2 3 4; do
+            sha=$(gh api "repos/${{ github.repository }}/contents/aradi-users/build-windows.json?ref=main" --jq .sha 2>/dev/null) || sha=""
+            if gh api -X PUT "repos/${{ github.repository }}/contents/aradi-users/build-windows.json" -f message="Record the published windows build" -f branch=main -f content="$(base64 -w0 dist/version.json)" ${sha:+-f sha=$sha} >/dev/null; then exit 0; fi
+            sleep $((try * 5))
+          done
+          echo "::error::Could not record the published build."; exit 1

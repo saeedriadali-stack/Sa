@@ -40,3 +40,16 @@ test('the developer clears one device or everyone, for one build only', () => {
   expect(approveFor(a, 'cccccccccccc', 'dev9')).toEqual({ build: 'cccccccccccc', all: false, devices: ['dev9'] })
   expect(parseApprovals(JSON.stringify(a))).toEqual(a); expect(parseApprovals('<html>')).toBeUndefined(); expect(parseApprovals('{"devices":[1]}')).toBeUndefined()
 })
+
+import { settled, stampUrl } from '../src/lib/update'
+test('each kind of copy asks about its own download', () => {
+  expect(stampUrl('Owner/Repo', 'android')).toBe('https://raw.githubusercontent.com/Owner/Repo/main/aradi-users/build-android.json')
+  expect(stampUrl('Owner/Repo', 'windows')).toBe('https://raw.githubusercontent.com/Owner/Repo/main/aradi-users/build-windows.json')
+  expect(stampUrl('Owner/Repo', 'file')).toBe('https://owner.github.io/Repo/aradi/version.json')
+  expect(stampUrl('', 'android')).toBe('')
+})
+test('a build is announced only after it has been out for a day', () => {
+  expect(settled('2026-12-01T08:00:00Z', T0 + 5 * H)).toBe(false)
+  expect(settled('2026-12-01T08:00:00Z', T0 + 24 * H)).toBe(true)
+  expect(settled(undefined, T0)).toBe(true); expect(settled('not a date', T0)).toBe(true)
+})
