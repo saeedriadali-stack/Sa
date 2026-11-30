@@ -92,3 +92,57 @@ export async function checkActivation(pub: string, code: string, device: string,
   if (grant.expires && grant.expires < today) return { ok: false, reason: `انتهت صلاحية التفعيل في ${grant.expires}. اطلب تجديده من المطوّر.` }
   return { ok: true, grant }
 }
+
+// ---------- stopping users after approval ----------
+/** The developer's signed list of devices that may no longer use the app. Newer lists replace older ones. */
+export interface RevocationList { issued: string; revoked: string[] }
+const PREFIX_REV = 'ARADI-REV-'
+
+export async function signList(key: DevKey, list: RevocationList): Promise<string> {
+  const body = enc.encode(JSON.stringify(list))
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key.privateKey, body))
+  return `${PREFIX_REV}${b64u(body)}.${b64u(sig)}`
+}
+/** The list, only if the developer's key signed it; anything else (tampered, another developer's, garbage) is null. */
+export async function verifyList(pub: string, text: string): Promise<RevocationList | null> {
+  try {
+    const c = clean(text); if (!c.startsWith(PREFIX_REV)) return null
+    const [body, sig] = c.slice(PREFIX_REV.length).split('.'); const [x, y] = pub.split('.')
+    if (!body || !sig || !x || !y) return null
+    const key = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x, y }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify'])
+    const bytes = unb64u(body)
+    if (!(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, unb64u(sig), bytes))) return null
+    const l = JSON.parse(dec.decode(bytes))
+    return typeof l?.issued === 'string' && Array.isArray(l.revoked) && l.revoked.every((d: unknown) => typeof d === 'string') ? { issued: l.issued, revoked: l.revoked } : null
+  } catch { return null }
+}
+
+/** What this device last learned about the list. `checkedAt` is the last time the published list was actually reached. */
+export interface RevocationState { issued: string; revoked: string[]; checkedAt: string }
+/** Days a device may run without reaching the published list before it must go online once. */
+export const OFFLINE_DAYS = 14
+export type Standing = 'ok' | 'revoked' | 'stale'
+export function standing(state: RevocationState | null, device: string, today: string, activatedAt: string): Standing {
+  if (state?.revoked.includes(device)) return 'revoked'
+  const last = state?.checkedAt ?? activatedAt
+  const days = Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(last.slice(0, 10) + 'T00:00:00Z')) / 86400000)
+  return days > OFFLINE_DAYS ? 'stale' : 'ok'
+}
+/** A fetched list replaces the stored one unless it is older (someone replaying a list from before a user was stopped). */
+export function mergeList(prev: RevocationState | null, fetched: RevocationList | null, now: string): RevocationState {
+  if (fetched && (!prev || fetched.issued >= prev.issued)) return { issued: fetched.issued, revoked: fetched.revoked, checkedAt: now }
+  return { issued: prev?.issued ?? '', revoked: prev?.revoked ?? [], checkedAt: now }
+}
+
+// ---------- the user's own password, checked on this device ----------
+export interface PassHash { salt: string; hash: string }
+async function pbkdf(password: string, salt: Uint8Array<ArrayBuffer>): Promise<string> {
+  const material = await crypto.subtle.importKey('raw', enc.encode(password.normalize('NFKC')), 'PBKDF2', false, ['deriveBits'])
+  return b64u(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 150_000 }, material, 256)))
+}
+export async function makePass(password: string): Promise<PassHash> {
+  const salt = crypto.getRandomValues(new Uint8Array(16)); return { salt: b64u(salt), hash: await pbkdf(password, salt) }
+}
+export async function checkPass(password: string, p: PassHash): Promise<boolean> {
+  try { return (await pbkdf(password, unb64u(p.salt))) === p.hash } catch { return false }
+}

@@ -1,14 +1,37 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { today } from './lib/archive'
-import { checkActivation, deriveDevKey, issue, makeRequest, type DevKey, type Grant, type RequestInfo } from './lib/license'
+import { OFFLINE_DAYS, checkActivation, checkPass, deriveDevKey, issue, makePass, makeRequest, mergeList, standing, verifyList, type DevKey, type Grant, type PassHash, type RequestInfo, type RevocationState } from './lib/license'
 import { uid } from './lib/store'
 import { download } from './ui'
 
 const KEY = 'aradi-auth-v1'
-interface Saved { device: string; request?: RequestInfo; code?: string }
+interface Saved { device: string; request?: RequestInfo; code?: string; pass?: PassHash; activatedAt?: string }
 const meta = (name: string) => document.querySelector(`meta[name="${name}"]`)?.getAttribute('content')?.trim() ?? ''
 export const devPub = () => meta('aradi-dev-key')
 export const devName = () => meta('aradi-dev-name')
+/** "owner/repo" where the developer publishes the signed stop list; empty when this copy has none. */
+export const registryRepo = () => { const r = meta('aradi-registry'); return /^[\w.-]+\/[\w.-]+$/.test(r) ? r : '' }
+export const STOP_LIST_PATH = 'aradi-users/revoked.txt'
+
+const REV = 'aradi-revocation-v1'
+const loadRev = (): RevocationState | null => { try { const v = JSON.parse(localStorage.getItem(REV) ?? 'null'); return v && Array.isArray(v.revoked) ? v : null } catch { return null } }
+/** Ask the developer's published list whether this device was stopped. Offline or unreachable keeps what was last known. */
+async function refreshStopList(pub: string): Promise<RevocationState | null> {
+  const repo = registryRepo(); if (!repo) return null
+  const prev = loadRev()
+  try {
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 6000)
+    const res = await fetch(`https://raw.githubusercontent.com/${repo}/main/${STOP_LIST_PATH}?t=${Date.now()}`, { cache: 'no-store', signal: ctl.signal }); clearTimeout(timer)
+    // No file yet means nobody was ever stopped; any other failure tells us nothing.
+    if (res.status !== 404 && !res.ok) return prev
+    const next = mergeList(prev, res.status === 404 ? null : await verifyList(pub, await res.text()), new Date().toISOString())
+    try { localStorage.setItem(REV, JSON.stringify(next)) } catch { /* storage blocked */ }
+    return next
+  } catch { return prev }
+}
+const UNLOCKED = 'aradi-unlocked'
+const isUnlocked = (device: string) => { try { return sessionStorage.getItem(UNLOCKED) === device } catch { return false } }
+const setUnlocked = (device: string) => { try { if (device) sessionStorage.setItem(UNLOCKED, device); else sessionStorage.removeItem(UNLOCKED) } catch { /* storage blocked */ } }
 /** Where users send their request code; an email address when the developer chose to publish one. */
 export const devContact = () => { const c = meta('aradi-dev-contact'); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) ? c : '' }
 
@@ -18,7 +41,7 @@ function load(): Saved {
 }
 function save(s: Saved) { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* storage blocked: registration will not persist */ } }
 
-interface Auth { grant: Grant; isDeveloper: boolean; device: string; devKey: DevKey | null; unlock(password: string): Promise<boolean>; signOut(): void }
+interface Auth { grant: Grant; isDeveloper: boolean; device: string; devKey: DevKey | null; unlock(password: string): Promise<boolean>; signOut(): void; lock(): void }
 const Ctx = createContext<Auth>(null!)
 export const useAuth = () => useContext(Ctx)
 
@@ -35,8 +58,11 @@ export function Gate({ children }: { children: ReactNode }) {
   const pub = devPub()
   const [saved, setSaved] = useState<Saved>(load)
   const [state, setState] = useState<{ grant?: Grant; reason?: string; checking: boolean }>({ checking: !!pub })
+  const [rev, setRev] = useState<{ state: RevocationState | null; done: boolean }>({ state: loadRev(), done: !registryRepo() })
   const [devKey, setDevKey] = useState<DevKey | null>(null)
+  const [unlocked, setOpen] = useState(() => isUnlocked(saved.device))
   const put = (s: Saved) => { save(s); setSaved(s) }
+  const open = () => { setUnlocked(saved.device); setOpen(true) }
 
   useEffect(() => {
     if (!pub) return
@@ -45,6 +71,8 @@ export function Gate({ children }: { children: ReactNode }) {
     checkActivation(pub, saved.code, saved.device, today()).then(r => { if (live) setState(r.ok ? { grant: r.grant, checking: false } : { reason: r.reason, checking: false }) })
     return () => { live = false }
   }, [pub, saved.code, saved.device])
+  const recheck = () => { setRev(r => ({ ...r, done: false })); refreshStopList(pub).then(state => setRev({ state, done: true })) }
+  useEffect(() => { if (pub && registryRepo()) recheck() }, [pub]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!pub) return <DevSetup />
   if (state.checking) return <Shell><p className="muted">جارٍ التحقق من التفعيل…</p></Shell>
@@ -54,11 +82,59 @@ export function Gate({ children }: { children: ReactNode }) {
     setDevKey(key)
     // The developer's own device is activated the same way as anyone's: by a code only the password can sign.
     put({ ...saved, code: await issue(key, { device: saved.device, name: devName() || 'المطوّر', issued: today(), role: 'developer' }) })
+    open()
     return true
   }
   if (!state.grant) return <Welcome saved={saved} put={put} reason={state.reason} unlock={unlock} />
-  const signOut = () => { setDevKey(null); put({ device: saved.device, request: saved.request }) }
-  return <Ctx.Provider value={{ grant: state.grant, isDeveloper: state.grant.role === 'developer', device: saved.device, devKey, unlock, signOut }}>{children}</Ctx.Provider>
+  const isDeveloper = state.grant.role === 'developer'
+  const signOut = () => { setDevKey(null); setUnlocked(''); setOpen(false); put({ device: saved.device, request: saved.request }) }
+  const lock = () => { setDevKey(null); setUnlocked(''); setOpen(false) }
+  /** A forgotten password cannot be reset on the device: it becomes a new device that the developer must approve again. */
+  const forgot = () => { setUnlocked(''); setOpen(false); put({ device: uid() + uid(), request: saved.request ? { ...saved.request, device: '' } : undefined }) }
+
+  if (!isDeveloper && registryRepo()) {
+    if (!rev.done) return <Shell><p className="muted">جارٍ التحقق من صلاحية الحساب…</p></Shell>
+    const st = standing(rev.state, saved.device, today(), saved.activatedAt ?? state.grant.issued)
+    if (st === 'revoked') return <Shell><h1>الحساب موقوف</h1><p className="refuse" role="alert">أوقف المطوّر{devName() ? ` (${devName()})` : ''} استعمال هذا الحساب على هذا الجهاز.</p><p className="muted">بياناتك ما زالت محفوظة على الجهاز. راجع المطوّر لإعادة التفعيل، ثم اضغط «أعد التحقق».</p><button className="btn primary" onClick={recheck}>أعد التحقق</button></Shell>
+    if (st === 'stale') return <Shell><h1>يلزم اتصال بالإنترنت</h1><p className="todo">مرّ أكثر من {OFFLINE_DAYS} يوماً دون التحقق من صلاحية الحساب. اتصل بالإنترنت مرة واحدة ثم اضغط «أعد التحقق».</p><button className="btn primary" onClick={recheck}>أعد التحقق</button></Shell>
+  }
+  if (!unlocked) return isDeveloper
+    ? <Unlock title="دخول المطوّر" label="كلمة سر المطوّر" check={unlock} onForgot={undefined} />
+    : !saved.pass
+      ? <SetPassword name={state.grant.name} onSet={async pw => { put({ ...saved, pass: await makePass(pw), activatedAt: saved.activatedAt ?? new Date().toISOString() }); open() }} />
+      : <Unlock title={`مرحباً ${state.grant.name}`} label="كلمة السر" check={async pw => { const ok = await checkPass(pw, saved.pass!); if (ok) open(); return ok }} onForgot={forgot} />
+  return <Ctx.Provider value={{ grant: state.grant, isDeveloper, device: saved.device, devKey, unlock, signOut, lock }}>{children}</Ctx.Provider>
+}
+
+/** First entry after the developer's approval: the user picks the password asked for on every later entry. */
+function SetPassword({ name, onSet }: { name: string; onSet(pw: string): Promise<void> }) {
+  const [p1, setP1] = useState(''); const [p2, setP2] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false)
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); setError('')
+    if (p1.length < 6) { setError('كلمة السر قصيرة: ستة أحرف على الأقل.'); return }
+    if (p1 !== p2) { setError('كلمتا السر غير متطابقتين.'); return }
+    setBusy(true); await onSet(p1).catch(err => setError(err instanceof Error ? err.message : String(err))); setBusy(false)
+  }
+  return <Shell><h1>تم تفعيل حسابك يا {name}</h1>
+    <form onSubmit={submit} className="gateform">
+      <p className="muted">اختر كلمة سر تدخل بها إلى التطبيق في كل مرة على هذا الجهاز.</p>
+      <label className="field"><span>كلمة السر</span><input type="password" autoComplete="new-password" value={p1} onChange={e => setP1(e.target.value)} required /></label>
+      <label className="field"><span>أعد كتابتها</span><input type="password" autoComplete="new-password" value={p2} onChange={e => setP2(e.target.value)} required /></label>
+      {error && <p className="refuse" role="alert">{error}</p>}
+      <button className="btn primary" disabled={busy}>{busy ? 'جارٍ الحفظ…' : 'حفظ والدخول'}</button>
+    </form></Shell>
+}
+
+function Unlock({ title, label, check, onForgot }: { title: string; label: string; check(pw: string): Promise<boolean>; onForgot?: () => void }) {
+  const [pw, setPw] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false)
+  const submit = async (e: React.FormEvent) => { e.preventDefault(); setBusy(true); setError(''); const ok = await check(pw).catch(() => false); setBusy(false); if (!ok) { setError('كلمة السر غير صحيحة.'); setPw('') } }
+  return <Shell><h1>{title}</h1>
+    <form onSubmit={submit} className="gateform">
+      <label className="field"><span>{label}</span><input type="password" autoFocus autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} required /></label>
+      {error && <p className="refuse" role="alert">{error}</p>}
+      <button className="btn primary" disabled={busy}>{busy ? 'جارٍ التحقق…' : 'دخول'}</button>
+      {onForgot && <button type="button" className="btn small" onClick={() => { if (confirm('لا يمكن استرجاع كلمة السر. المتابعة تُلغي تفعيل هذا الجهاز وتطلب موافقة المطوّر من جديد؛ بياناتك تبقى محفوظة. متابعة؟')) onForgot() }}>نسيت كلمة السر</button>}
+    </form></Shell>
 }
 
 function Shell({ children }: { children: ReactNode }) {
@@ -76,7 +152,8 @@ function Welcome({ saved, put, reason, unlock }: { saved: Saved; put(s: Saved): 
   const [copied, setCopied] = useState(false)
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
-  const request = saved.request ? makeRequest(saved.request) : ''
+  const pending = saved.request && saved.request.device === saved.device ? saved.request : undefined
+  const request = pending ? makeRequest(pending) : ''
   const register = (e: React.FormEvent) => { e.preventDefault(); if (!form.name.trim()) return; put({ device: saved.device, request: { ...form, name: form.name.trim(), device: saved.device, date: today() } }); setError('') }
   const activate = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true)
@@ -99,7 +176,7 @@ function Welcome({ saved, put, reason, unlock }: { saved: Saved; put(s: Saved): 
       <p className="muted">للمطوّر{devName() ? ` (${devName()})` : ''} فقط.</p>
       <label className="field"><span>كلمة سر المطوّر</span><input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required /></label>
       <button className="btn primary" disabled={busy}>{busy ? 'جارٍ التحقق…' : 'دخول'}</button>
-    </form> : !saved.request ? <form onSubmit={register} className="gateform">
+    </form> : !pending ? <form onSubmit={register} className="gateform">
       <p className="muted">استعمال التطبيق يحتاج تسجيلاً يوافق عليه المطوّر{devName() ? ` (${devName()})` : ''}.</p>
       <label className="field"><span>الاسم الكامل</span><input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} required /></label>
       <label className="field"><span>جهة العمل</span><input value={form.office} onChange={e => setForm({ ...form, office: e.target.value })} /></label>
@@ -110,7 +187,7 @@ function Welcome({ saved, put, reason, unlock }: { saved: Saved; put(s: Saved): 
       <textarea className="codebox" readOnly dir="ltr" rows={4} aria-label="رمز الطلب" value={request} onFocus={e => e.target.select()} />
       <div className="inline wrap">
         <button type="button" className="btn" onClick={() => { navigator.clipboard?.writeText(request).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }, () => {}) }}>{copied ? 'نُسخ ✓' : 'نسخ الرمز'}</button>
-        {devContact() && <a className="btn" href={`mailto:${devContact()}?subject=${encodeURIComponent('طلب تسجيل في تطبيق أراضي — ' + saved.request.name)}&body=${encodeURIComponent(request)}`}>✉️ أرسله بالبريد</a>}
+        {devContact() && <a className="btn" href={`mailto:${devContact()}?subject=${encodeURIComponent('طلب تسجيل في تطبيق أراضي — ' + pending.name)}&body=${encodeURIComponent(request)}`}>✉️ أرسله بالبريد</a>}
         <button type="button" className="btn small" onClick={() => put({ device: saved.device })}>تعديل بياناتي</button>
       </div>
       <form onSubmit={activate}>

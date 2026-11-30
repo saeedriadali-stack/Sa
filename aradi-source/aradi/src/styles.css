@@ -291,3 +291,7 @@ table.grid input.num { width: 5.5rem; }
 .officebox textarea { width: 100%; margin-top: .4rem; }
 .pagehead .tabs { margin: 0; }
 @media print { .tiles .tile { break-inside: avoid; } table.edit input, table.edit select, textarea { border: 0; background: transparent; } }
+.lockbtn { margin-inline-start: auto; font: inherit; cursor: pointer; background: transparent; border: 0; color: inherit; font-size: 1.05rem; padding: .1rem .4rem; border-radius: 8px; }
+.lockbtn:hover { background: color-mix(in srgb, var(--brand-ink) 20%, transparent); }
+.top .who { margin-inline-start: 0; }
+details summary { cursor: pointer; margin-top: .4rem; }

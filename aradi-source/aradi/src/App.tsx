@@ -29,6 +29,7 @@ export default function App() {
     <header className="top">
       <a className="brand" href="#/"><span className="mark" aria-hidden>◱</span> أراضي</a>
       <nav>{NAV.map(([k, label]) => <a key={k} href={'#/' + k} className={tab === k ? 'on' : ''}>{label}</a>)}{auth.isDeveloper && <a href="#/developer" className={tab === 'developer' ? 'on' : ''}>🛡️ المطوّر</a>}</nav>
+      <button className="lockbtn" onClick={auth.lock} aria-label="قفل التطبيق" title="قفل التطبيق">🔒</button>
       <span className="who" title={auth.grant.expires ? `التفعيل ينتهي في ${auth.grant.expires}` : undefined}>{auth.isDeveloper ? '🛡️' : '👤'} {auth.grant.name}</span>
     </header>
     <main>
