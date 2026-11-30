@@ -35,6 +35,9 @@ const UNLOCKED = 'aradi-unlocked'
 const isUnlocked = (device: string) => { try { return sessionStorage.getItem(UNLOCKED) === device } catch { return false } }
 const setUnlocked = (device: string) => { try { if (device) sessionStorage.setItem(UNLOCKED, device); else sessionStorage.removeItem(UNLOCKED) } catch { /* storage blocked */ } }
 /** Where users send their request code; an email address when the developer chose to publish one. */
+/** The developer's WhatsApp number, digits with the country code; empty when this copy has none. */
+export const devWhatsapp = () => { const n = meta('aradi-dev-whatsapp'); return /^\d{8,15}$/.test(n) ? n : '' }
+const waShown = () => devWhatsapp().replace(/^(\d{3})(\d{3})(\d{3})(\d+)$/, '+$1 $2 $3 $4')
 export const devContact = () => { const c = meta('aradi-dev-contact'); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) ? c : '' }
 
 function load(): Saved {
@@ -179,16 +182,17 @@ function Welcome({ saved, put, reason, unlock }: { saved: Saved; put(s: Saved): 
       <label className="field"><span>كلمة سر المطوّر</span><input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required /></label>
       <button className="btn primary" disabled={busy}>{busy ? 'جارٍ التحقق…' : 'دخول'}</button>
     </form> : !pending ? <form onSubmit={register} className="gateform">
-      <p className="muted">استعمال التطبيق يحتاج تسجيلاً يوافق عليه المطوّر{devName() ? ` (${devName()})` : ''}.</p>
+      <p className="muted">استعمال التطبيق يحتاج تسجيلاً يوافق عليه المطوّر{devName() ? ` (${devName()})` : ''}{devWhatsapp() ? <>، واتساب <span dir="ltr">{waShown()}</span></> : ''}.</p>
       <label className="field"><span>الاسم الكامل</span><input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} required /></label>
       <label className="field"><span>جهة العمل</span><input value={form.office} onChange={e => setForm({ ...form, office: e.target.value })} /></label>
       <label className="field"><span>رقم الهاتف</span><input type="tel" dir="ltr" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /></label>
       <button className="btn primary">تسجيل</button>
     </form> : <div className="gateform">
-      <p><b>١.</b> أرسل رمز الطلب هذا إلى المطوّر{devName() ? ` (${devName()})` : ''}{devContact() ? <> على <span dir="ltr">{devContact()}</span></> : ''}:</p>
+      <p><b>١.</b> أرسل رمز الطلب هذا إلى المطوّر{devName() ? ` (${devName()})` : ''}{devWhatsapp() ? <> على واتساب <b dir="ltr">{waShown()}</b></> : ''}{devContact() ? <> {devWhatsapp() ? 'أو' : 'على'} <span dir="ltr">{devContact()}</span></> : ''}:</p>
       <textarea className="codebox" readOnly dir="ltr" rows={4} aria-label="رمز الطلب" value={request} onFocus={e => e.target.select()} />
       <div className="inline wrap">
         <button type="button" className="btn" onClick={() => { navigator.clipboard?.writeText(request).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }, () => {}) }}>{copied ? 'نُسخ ✓' : 'نسخ الرمز'}</button>
+        {devWhatsapp() && <a className="btn primary" target="_blank" rel="noreferrer" href={`https://wa.me/${devWhatsapp()}?text=${encodeURIComponent(`طلب تسجيل في تطبيق أراضي — ${pending.name}\n\n${request}`)}`}>🟢 أرسله بالواتساب</a>}
         {devContact() && <a className="btn" href={`mailto:${devContact()}?subject=${encodeURIComponent('طلب تسجيل في تطبيق أراضي — ' + pending.name)}&body=${encodeURIComponent(request)}`}>✉️ أرسله بالبريد</a>}
         <button type="button" className="btn small" onClick={() => put({ device: saved.device })}>تعديل بياناتي</button>
       </div>
