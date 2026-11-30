@@ -1,0 +1,10 @@
+name = "saydaliyati-ai"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+# The only website allowed to call this service.
+ALLOWED_ORIGIN = "https://saeedriadali-stack.github.io"
+
+# The API key is a secret, never written here. Set it once with:
+#   npx wrangler secret put ANTHROPIC_API_KEY

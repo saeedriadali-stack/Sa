@@ -12,6 +12,10 @@ export function Symptoms() {
       <Back />
       <h1>بماذا تشعر؟</h1>
       <p className="lead">اختر العَرَض لترى ما يناسبه من أدوية بدون وصفة، ومتى يجب أن تراجع الطبيب. هذا القسم لا يشخّص الأمراض.</p>
+      <a className="symptom-door ai-door" href="#/assistant">
+        <span><strong>اكتب أعراضك بكلماتك</strong><span>المساعد الصحي الذكي يقترح احتمالات تناقشها مع الطبيب.</span></span>
+        <span className="door-go" aria-hidden="true">‹</span>
+      </a>
       {visible.length === 0 && (
         <div className="empty">
           <p><strong>هذا القسم يُراجَع الآن.</strong></p>

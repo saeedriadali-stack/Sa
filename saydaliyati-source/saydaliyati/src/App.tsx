@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useUser } from './lib/auth'
 import { useRoute } from './lib/router'
 import { Shell } from './ui'
 import { Home } from './pages/Home'
@@ -9,11 +10,15 @@ import { Editor } from './pages/Editor'
 import { Saved } from './pages/Saved'
 import { Shop } from './pages/Shop'
 import { Account } from './pages/Account'
+import { Assistant } from './pages/Assistant'
 
 export function App() {
   const { parts, query } = useRoute()
   const [page, id] = parts
   useEffect(() => { window.scrollTo(0, 0) }, [page, id])
+  const user = useUser()
+  // The app is for signed-in people: until someone signs in, every address shows the sign-in screen.
+  if (!user) return <Shell home={false} page="account"><Account gate /></Shell>
 
   let view
   if (!page) view = <Home />
@@ -25,6 +30,7 @@ export function App() {
   else if (page === 'symptom' && id) view = <SymptomPage id={id} />
   else if (page === 'editor') view = <Editor />
   else if (page === 'saved') view = <Saved />
+  else if (page === 'assistant') view = <Assistant />
   else if (page === 'account') view = <Account />
   else if (page === 'shop') view = <Shop tab={id} />
   else view = <Home />

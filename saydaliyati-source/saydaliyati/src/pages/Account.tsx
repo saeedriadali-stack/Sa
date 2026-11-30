@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { login, logout, register, useUser } from '../lib/auth'
 import { Back } from '../ui'
 
-export function Account() {
+export function Account({ gate }: { gate?: boolean }) {
   const user = useUser()
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [d, setD] = useState({ username: '', name: '', password: '', devCode: '' })
@@ -37,8 +37,9 @@ export function Account() {
   }
   return (
     <>
-      <Back />
+      {!gate && <Back />}
       <h1>{mode === 'login' ? 'تسجيل الدخول' : 'حساب جديد'}</h1>
+      {gate && <p className="lead">سجّل الدخول باسم المستخدم وكلمة المرور لتستخدم صيدليتي. إن لم يكن لك حساب على هذا الجهاز فأنشئ واحداً.</p>}
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={mode === 'login'} onClick={() => { setMode('login'); setError('') }}>عندي حساب</button>
         <button role="tab" aria-selected={mode === 'register'} onClick={() => { setMode('register'); setError('') }}>حساب جديد</button>
