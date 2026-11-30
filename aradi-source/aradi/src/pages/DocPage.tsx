@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { defaultDue } from '../ingest'
+import { defaultDue, splitByHand } from '../ingest'
 import { aiOn } from '../lib/aikey'
 import { KIND, KIND_ICON, KIND_ORDER, SOURCE, SOURCE_ORDER, STATUS, docTitle, dueText, holdHearing, nextSerial, sourceLabel, statusOf, today } from '../lib/archive'
 import { extract } from '../lib/extract'
@@ -83,6 +83,18 @@ export default function DocPage({ id }: { id: string }) {
     if (f.kind && d.kind === 'letter') setKind(f.kind)
     setNote(got ? 'مُلئت الحقول الفارغة مما وُجد في النص. راجعها.' : 'لم يُعثر في النص على بيانات يمكن استخراجها.')
   }
+  const splitFile = async (fileId: string, name: string) => {
+    const blob = await getFile(fileId); if (!blob) { setBusy(''); alert('الملف غير موجود على هذا الجهاز.'); return }
+    const ranges = prompt('اكتب صفحات كل كتاب مع مرفقاته، مفصولة بفواصل.\nمثال: 1-3, 4-6, 7-10', ''); if (!ranges?.trim()) return
+    try {
+      setBusy('فصل الملف…')
+      const made = await splitByHand(db, new File([blob], name, { type: 'application/pdf' }), ranges, m => setBusy(m))
+      const emptied = d.files.length === 1
+      await deleteFile(fileId).catch(() => {})
+      update(x => { x.docs.push(...made.map(m => m.doc)); if (emptied) x.docs = x.docs.filter(o => o.id !== d.id); else { const me = x.docs.find(o => o.id === d.id); if (me) me.files = me.files.filter(y => y.id !== fileId) } })
+      alert(`فُصل الملف إلى ${made.length} كتب، كلٌّ في سجل مستقل.${emptied ? ' حُذف السجل الأصلي لأنه لم يبقَ فيه ملف.' : ''}`); go('archive')
+    } catch (e) { alert(e instanceof Error ? e.message : String(e)) } finally { setBusy('') }
+  }
   const remove = async () => {
     if (!confirm('حذف هذا الكتاب وملفاته من الأرشيف نهائياً؟')) return
     for (const f of d.files) await deleteFile(f.id).catch(() => {})
@@ -153,6 +165,7 @@ export default function DocPage({ id }: { id: string }) {
         <button className="btn small" disabled={!!busy} onClick={() => reread(f.id, d.files.length === 1)}>قراءة النص</button>
         {aiOn() && <button className="btn small primary" disabled={!!busy} onClick={() => readWithAi(f.id)}>✨ قراءة بالذكاء الاصطناعي</button>}
         {f.type === 'application/pdf' && <button className="btn small" disabled={!!busy} title="إن ظهر نص الملف مشوَّهاً، يُقرأ كصورة" onClick={() => reread(f.id, d.files.length === 1, true)}>قراءة كصورة</button>}
+        {f.type === 'application/pdf' && <button className="btn small" disabled={!!busy} title="الملف يضم أكثر من كتاب؟ حدّد صفحات كل كتاب ليصير كلٌّ في سجل مستقل" onClick={() => splitFile(f.id, f.name)}>✂️ افصل إلى كتب</button>}
         <button className="btn small danger" aria-label={`حذف ${f.name}`} onClick={async () => { if (confirm('حذف هذا الملف؟')) { await deleteFile(f.id).catch(() => {}); set(x => { x.files = x.files.filter(y => y.id !== f.id) }) } }}>✕</button>
       </li>)}</ul>
       {busy && <p className="reading" role="status"><span className="spin" aria-hidden />{busy}</p>}

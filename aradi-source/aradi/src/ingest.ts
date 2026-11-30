@@ -31,14 +31,18 @@ export function replyDeadline(doc: Doc, hint: { replyBy?: string; beforeHearing?
 export async function ingestAll(db: Db, file: File, onProgress: (m: string, f?: number) => void): Promise<{ doc: Doc; problem?: string }[]> {
   const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
   let parts: File[] = [file]; let plan: import('./lib/pdfsplit').LetterPlan[] | null = null; let splitProblem: string | undefined
-  if (aiOn() && isPdf) try {
-    const { pageCount, planLetters, splitPdf } = await import('./lib/pdfsplit'); const pages = await pageCount(file)
-    if (pages > 1) {
-      onProgress('البحث عن حدود الكتب في الملف…')
-      const ai = await import('./lib/ai'); plan = planLetters(await ai.splitLetters(file, pages), pages)
-      if (plan && plan.length > 1) parts = await splitPdf(file, plan); else plan = null
+  const BY_HAND = 'إن كان فيه أكثر من كتاب فافصله بزر «✂️ افصل إلى كتب» بجانب الملف وحدّد صفحات كل كتاب.'
+  if (isPdf) try {
+    const { pageCount, planLetters, lettersFromPages, splitPdf } = await import('./lib/pdfsplit'); const pages = await pageCount(file)
+    if (pages > 1 && !aiOn()) splitProblem = `الملف من ${pages} صفحة وأُرشف كتاباً واحداً؛ فصل الكتب تلقائياً يحتاج تفعيل الذكاء الاصطناعي من الإعدادات. ${BY_HAND}`
+    else if (pages > 1) {
+      onProgress(`تصنيف صفحات الملف (${pages}) لمعرفة حدود الكتب…`)
+      const ai = await import('./lib/ai'); const labels = lettersFromPages(await ai.splitLetters(file, pages), pages)
+      plan = labels && planLetters(labels, pages)
+      if (plan && plan.length > 1) parts = await splitPdf(file, plan)
+      else { splitProblem = plan ? `رأى الذكاء الاصطناعي أن الملف (${pages} صفحة) كتاب واحد مع مرفقاته. ${BY_HAND}` : `لم يصنّف الذكاء الاصطناعي كل صفحات الملف (${pages})، فأُرشف كتاباً واحداً حتى لا يُقطع خطأً. ${BY_HAND}`; plan = null }
     }
-  } catch (e) { plan = null; parts = [file]; splitProblem = `تعذّر فصل الكتب (${e instanceof Error ? e.message : String(e)})، فأُرشف الملف كتاباً واحداً.` }
+  } catch (e) { plan = null; parts = [file]; splitProblem = `تعذّر فصل الكتب (${e instanceof Error ? e.message : String(e)})، فأُرشف الملف كتاباً واحداً. ${BY_HAND}` }
   const out: { doc: Doc; problem?: string }[] = []; let current = db
   for (const [i, part] of parts.entries()) {
     const prefix = parts.length > 1 ? `كتاب ${i + 1} من ${parts.length}: ` : ''
@@ -49,6 +53,21 @@ export async function ingestAll(db: Db, file: File, onProgress: (m: string, f?: 
         twin ? `في الأرشيف كتاب آخر بالرقم نفسه ${twin.number} (${twin.date ?? twin.receivedAt}).` : ''].filter(Boolean).join(' ')
     }
     if (i === 0 && splitProblem) r.problem = [splitProblem, r.problem].filter(Boolean).join(' ')
+    out.push(r); current = { ...current, docs: [...current.docs, r.doc] }
+  }
+  return out
+}
+
+/** Cuts a stored PDF into the page ranges the user gives and archives each as its own record, read like any upload. */
+export async function splitByHand(db: Db, file: File, ranges: string, onProgress: (m: string, f?: number) => void): Promise<{ doc: Doc; problem?: string }[]> {
+  const { pageCount, parseRanges, splitPdf } = await import('./lib/pdfsplit'); const pages = await pageCount(file)
+  const plan = parseRanges(ranges, pages)
+  if (!plan) throw new Error(`لم أفهم الصفحات. اكتبها هكذا: 1-3, 4-6, 7 — تبدأ من 1، بلا تداخل، ولا تتجاوز ${pages}.`)
+  if (plan.length < 2) throw new Error('حدّد كتابين على الأقل، مثل: 1-3, 4-6.')
+  const out: { doc: Doc; problem?: string }[] = []; let current = db
+  for (const [i, part] of (await splitPdf(file, plan)).entries()) {
+    const r = await ingest(current, part, (m, f) => onProgress(`كتاب ${i + 1} من ${plan.length}: ${m}`, f)); const l = plan[i]
+    r.doc.notes = `مفصول يدوياً من الملف «${file.name}»: ${l.lastPage > l.firstPage ? `الصفحات ${l.firstPage}–${l.lastPage}` : `الصفحة ${l.firstPage}`}.`
     out.push(r); current = { ...current, docs: [...current.docs, r.doc] }
   }
   return out
