@@ -18,8 +18,10 @@ test('a reply about an office report is matched to known offices and rows only',
 })
 
 test('a reply about an announcement drops rows without a block number', () => {
-  expect(postsFromAi({ text: '', rows: [{ locality: ' عزون ', blockNo: '5', blockName: '', kind: 'rights', postedAt: '2026-11-12' }, { locality: 'حجة', blockNo: '', blockName: 'x', kind: 'claims', postedAt: '' }, { locality: 'حجة', blockNo: '7', blockName: 'المرج', kind: 'claims', postedAt: 'أمس' }] }, '2026-11-29'))
-    .toEqual([{ locality: 'عزون', blockNo: '5', blockName: undefined, kind: 'rights', postedAt: '2026-11-12' }, { locality: 'حجة', blockNo: '7', blockName: 'المرج', kind: 'claims', postedAt: '2026-11-29' }])
+  const row = (x: object) => ({ locality: 'حجة', blockNo: '', blockName: '', quarterNo: '', quarter: '', kind: 'claims' as const, postedAt: '', endsAt: '', ...x })
+  expect(postsFromAi({ text: '', rows: [row({ locality: ' عزون ', blockNo: '5', kind: 'rights', postedAt: '2026-11-12', quarterNo: '2', quarter: ' الحارة الشرقية ', endsAt: '2026-12-12' }), row({ blockName: 'x' }), row({ blockNo: '7', blockName: 'المرج', postedAt: 'أمس', endsAt: '2026-01-01', quarterNo: 'الثاني' })] }, '2026-11-29'))
+    .toEqual([{ locality: 'عزون', blockNo: '5', blockName: undefined, quarterNo: '2', quarter: 'الحارة الشرقية', kind: 'rights', postedAt: '2026-11-12', endsAt: '2026-12-12' },
+      { locality: 'حجة', blockNo: '7', blockName: 'المرج', quarterNo: undefined, quarter: undefined, kind: 'claims', postedAt: '2026-11-29', endsAt: undefined }]) // an end date before the posting is a misreading
 })
 
 test('a held session and the coming one are kept apart, with the sentences they came from', () => {

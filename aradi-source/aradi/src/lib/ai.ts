@@ -22,7 +22,7 @@ const DocSchema = z.object({
   evidence: z.array(z.object({ field: z.enum(['date', 'heldOn', 'nextHearing', 'replyBy', 'number']), quote: z.string() })), doubts: z.string(),
 })
 const ReportSchema = z.object({ text: z.string(), office: z.string(), month: z.string(), values: z.array(z.object({ id: z.string(), value: z.number() })), notes: z.string() })
-const PostSchema = z.object({ text: z.string(), rows: z.array(z.object({ locality: z.string(), blockNo: z.string(), blockName: z.string(), kind: z.enum(['rights', 'claims', 'announcement', 'other']), postedAt: z.string() })) })
+const PostSchema = z.object({ text: z.string(), rows: z.array(z.object({ locality: z.string(), blockNo: z.string(), blockName: z.string(), quarterNo: z.string(), quarter: z.string(), kind: z.enum(['rights', 'claims', 'announcement', 'other']), postedAt: z.string(), endsAt: z.string() })) })
 const SeizureSchema = z.object({ text: z.string(), number: z.string(), date: z.string(), source: z.string(), people: z.array(z.object({ name: z.string(), idNo: z.string(), amount: z.string() })) })
 export type AiSeizure = z.infer<typeof SeizureSchema>
 const SplitSchema = z.object({ pages: z.array(z.object({ page: z.number(), firstLine: z.string(), role: z.enum(['start', 'continuation', 'attachment']), caseNumber: z.string() })) })
@@ -70,9 +70,9 @@ function explain(e: unknown): Error {
   return e instanceof Error ? e : new Error(String(e))
 }
 
-async function read<S extends z.ZodType>(file: File, schema: S, task: string): Promise<z.infer<S>> {
+async function read<S extends z.ZodType>(file: File | string, schema: S, task: string): Promise<z.infer<S>> {
   if (!aiKey()) throw new Error('لم يُدخل مفتاح الذكاء الاصطناعي في الإعدادات.')
-  const messages: Anthropic.MessageParam[] = [{ role: 'user', content: [await fileBlock(file), { type: 'text', text: task }] }]
+  const messages: Anthropic.MessageParam[] = [{ role: 'user', content: [typeof file === 'string' ? { type: 'text' as const, text: `<النص>\n${file}\n</النص>` } : await fileBlock(file), { type: 'text', text: task }] }]
   const base = { model: model(), max_tokens: 16000, system: SYSTEM, messages, thinking: { type: 'adaptive' as const } }
   const finish = (r: { stop_reason: string | null; parsed_output: z.infer<S> | null }) => {
     if (r.stop_reason === 'refusal') throw new Error('امتنعت الخدمة عن قراءة هذا الملف.')
@@ -165,13 +165,20 @@ export function reportFromAi(a: AiReport, offices: string[], indicators: Indicat
   return { text: a.text, office: offices.find(o => o === a.office.trim()), month: /^\d{4}-(0[1-9]|1[0-2])$/.test(a.month) ? a.month : undefined, values, notes: text(a.notes) }
 }
 
-export const readPosting = (file: File, localities: string[]) => read(file, PostSchema, `هذا إعلان عن تعليق جداول أو عن أعمال تسوية. أعد سطراً لكل حوض مذكور.
-locality: البلدة، ويفضَّل مطابقتها لإحدى هذه إن كانت هي المقصودة: ${localities.join('، ')}.
-blockNo: رقم الحوض بالأرقام فقط. blockName: اسم الحوض إن ذُكر. postedAt: تاريخ التعليق أو تاريخ الإعلان.
-kind: ${Object.entries(POSTING).map(([k, v]) => `${k} = ${v}`).join('، ')}.`)
+/** Reads one announcement or many: a photo, a PDF, or text copied from the department's Facebook page or the authority's website. */
+export const readPosting = (source: File | string, localities: string[]) => read(source, PostSchema, `هذه إعلانات عن أعمال تسوية الأراضي: منشور أو عدة منشورات منسوخة من صفحة الدائرة على فيسبوك، أو نص منسوخ من موقع هيئة تسوية الأراضي بقوائمه وجداوله، أو صورة إعلان. قد يضم النص إعلانات عديدة وكلاماً لا علاقة له (تعليقات، تهانٍ، أخبار)؛ تجاهل ما ليس إعلان تسوية.
+
+أعد سطراً لكل حوض ورد في إعلان، ولا تدمج حوضين في سطر. إن ذكر إعلان واحد عدة أحواض فلكل حوض سطره بتاريخ الإعلان نفسه.
+locality: البلدة أو القرية. بلدات المحافظة المطلوبة هي: ${localities.join('، ')}. إن كانت البلدة إحداها فاكتبها مطابقة حرفياً للقائمة. تجاهل تماماً أحواض البلدات التي ليست في هذه القائمة (محافظات أخرى).
+blockNo: رقم الحوض بالأرقام فقط. blockName: اسم الحوض إن ذُكر.
+quarterNo: رقم الحي بالأرقام فقط إن ذُكر، و quarter: اسم الحي إن ذُكر؛ وإلا نص فارغ.
+kind: ${Object.entries(POSTING).map(([k, v]) => `${k} = ${v}`).join('، ')}. «تعليق جدول الحقوق» هو rights.
+postedAt: تاريخ تعليق الجدول إن نُصّ عليه، وإلا تاريخ نشر الإعلان. endsAt: آخر يوم لتقديم الاعتراضات إن ذُكر تاريخاً صريحاً، وإلا نص فارغ؛ لا تحسبه.
+في خانة text ضع ملخصاً من سطر لكل إعلان استخرجت منه (البلدة، الأحواض، التاريخ).`)
 
 export function postsFromAi(a: AiPost, fallbackDate: string): Omit<Posting, 'id' | 'source'>[] {
-  return a.rows.flatMap(r => { const blockNo = digits(r.blockNo); return blockNo ? [{ locality: r.locality.trim(), blockNo, blockName: text(r.blockName), kind: r.kind as PostingKind, postedAt: iso(r.postedAt) ?? fallbackDate }] : [] })
+  return a.rows.flatMap(r => { const blockNo = digits(r.blockNo); const postedAt = iso(r.postedAt) ?? fallbackDate; const endsAt = iso(r.endsAt)
+    return blockNo ? [{ locality: r.locality.trim(), blockNo, blockName: text(r.blockName), quarterNo: digits(r.quarterNo), quarter: text(r.quarter), kind: r.kind as PostingKind, postedAt, endsAt: endsAt && endsAt > postedAt ? endsAt : undefined }] : [] })
 }
 
 export const readSeizure = (file: File) => read(file, SeizureSchema, `هذا كتاب حجز (تحفظي أو تنفيذي) على أموال أو أملاك شخص أو أكثر، أو كتاب رفع حجز.

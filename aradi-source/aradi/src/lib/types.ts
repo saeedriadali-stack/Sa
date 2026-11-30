@@ -61,6 +61,10 @@ export type PostingKind = 'rights' | 'claims' | 'announcement' | 'other'
 export interface Posting {
   id: string; locality: string; blockNo: string; blockName?: string; kind: PostingKind
   postedAt: string; source: 'facebook' | 'authority' | 'manual'; link?: string; notes?: string
+  /** The quarter (حي) the table covers, when the announcement names one. */
+  quarter?: string; quarterNo?: string
+  /** The last day for objections as the announcement states it; without it the usual allowance is counted from `postedAt`. */
+  endsAt?: string
 }
 /** One office's figures for one month; `values` is keyed by indicator id. */
 export interface MonthlyReport { id: string; office: string; month: string; values: Record<string, number>; notes?: string; files: DocFile[]; text?: string }

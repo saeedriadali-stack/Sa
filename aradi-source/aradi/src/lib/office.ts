@@ -8,7 +8,7 @@ export const POSTING_ORDER = Object.keys(POSTING) as PostingKind[]
 export const SOURCE_OF: Record<Posting['source'], string> = { facebook: 'صفحة الفيسبوك', authority: 'موقع الهيئة', manual: 'إدخال يدوي' }
 
 const fold = (s: string) => normalize(s).replace(/ة/g, 'ه').trim()
-export const objectionEnds = (p: Posting, days: number) => addDays(p.postedAt, days)
+export const objectionEnds = (p: Posting, days: number) => p.endsAt ?? addDays(p.postedAt, days)
 /** Still inside the objection period on `now`. */
 export const isOpen = (p: Posting, days: number, now = today()) => p.kind !== 'announcement' && p.kind !== 'other' && daysBetween(now, objectionEnds(p, days)) >= 0
 
@@ -39,7 +39,14 @@ export function parsePost(raw: string, localities: string[], now = today()): Omi
   const guess = /(?:اراضي|قريه|بلده|مدينه)\s+(?!محافظه)([ء-ي]{2,})/.exec(t)
   const locality = known[0] && known[0].rank < 2 ? known[0].l : guess ? shown.slice(guess.index + guess[0].lastIndexOf(guess[1]), guess.index + guess[0].length) : known[0]?.l ?? ''
   const kind: PostingKind = /جدول(?:ي)? الحقوق|جداول الحقوق/.test(t) ? 'rights' : /جدول(?:ي)? الادعاءات|جداول الادعاءات/.test(t) ? 'claims' : /اعلان تسويه|امر تسويه|بدء اعمال التسويه/.test(t) ? 'announcement' : 'other'
-  const postedAt = findDates(t)[0]?.iso ?? now
+  const dates = findDates(t)
+  // "تنتهي مدة الاعتراض بتاريخ…" is the end of the period, not the day the table went up.
+  const endAt = /(?:تنتهي|ينتهي|انتهاء|اخر موعد|حتي تاريخ|لغايه|ولغايه)[^\n]{0,40}?(?=\d)/.exec(t); const end = endAt && dates.find(d => d.at >= endAt.index && d.at - endAt.index < 80)
+  const postedAt = dates.find(d => d !== end)?.iso ?? now
+  const endsAt = end && end.iso > postedAt ? end.iso : undefined
+  // "الحي رقم (2) المسمى الحارة الشرقية", "حي 3"
+  const q = /(?<![ء-ي])(?:ال)?حي\s*(?:رقم)?\s*[:(]?\s*(\d{1,4})\s*\)?(?:\s*(?:المسمي|المسماه|المعروف ب|[-–])\s*\(?([ء-ي ]{3,30}?)\)?(?=\s*(?:من|في|،|,|\.|\n|$)))?/.exec(t)
+  const quarterNo = q?.[1], quarter = q?.[2] ? shown.slice(q.index + q[0].lastIndexOf(q[2]), q.index + q[0].lastIndexOf(q[2]) + q[2].length).trim() : undefined
   const rows = new Map<string, string | undefined>()
   // "حوض رقم (5) المسمى خلة الدالية", "الأحواض رقم 3، 4 و 7", "حوض 12"
   for (const m of t.matchAll(/(?:ال)?(?:حوض|احواض)(?:\s*(?:ذات|ذوات))?\s*(?:رقم|الارقام|ارقام)?\s*[:(]?\s*((?:\d{1,5}\s*[،,و\-\s)(]*)+)(?:\s*(?:المسمي|المسماه|المعروف ب|[-–])\s*\(?([ء-ي ]{3,30}?)\)?(?=\s*(?:من|في|،|,|\.|$)))?/g)) {
@@ -47,7 +54,7 @@ export function parsePost(raw: string, localities: string[], now = today()): Omi
     const name = m[2] && numbers.length === 1 ? shown.slice(m.index + m[0].lastIndexOf(m[2]), m.index + m[0].lastIndexOf(m[2]) + m[2].length).trim() : undefined
     for (const n of numbers) if (!rows.has(n)) rows.set(n, name)
   }
-  return [...rows].map(([blockNo, blockName]) => ({ locality, blockNo, blockName, kind, postedAt }))
+  return [...rows].map(([blockNo, blockName]) => ({ locality, blockNo, blockName, kind, postedAt, ...(quarterNo ? { quarterNo } : {}), ...(quarter ? { quarter } : {}), ...(endsAt ? { endsAt } : {}) }))
 }
 
 // ---------- monthly reports ----------
@@ -112,8 +119,8 @@ const cell = (v: unknown) => { const s = v === undefined || v === null ? '' : St
 const csv = (rows: unknown[][]) => '﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n')
 export const monthCsv = (db: Db, month: string) => csv([['البند', ...db.settings.offices, 'المجموع'], ...monthTable(db, month).map(r => [r.ind.label, ...r.cells.map(c => c ?? ''), r.total])])
 export const yearCsv = (db: Db, year: string, office = '') => csv([['البند', ...MONTH_NAME, 'المجموع'], ...yearTable(db, year, office).map(r => [r.ind.label, ...r.months.map(c => c ?? ''), r.total])])
-export const postingsCsv = (list: Posting[], days: number) => csv([['البلدة', 'رقم الحوض', 'اسم الحوض', 'النوع', 'تاريخ التعليق', 'نهاية مدة الاعتراض', 'المصدر', 'الرابط', 'ملاحظات'],
-  ...list.map(p => [p.locality, p.blockNo, p.blockName, POSTING[p.kind], p.postedAt, objectionEnds(p, days), SOURCE_OF[p.source], p.link, p.notes])])
+export const postingsCsv = (list: Posting[], days: number) => csv([['البلدة', 'رقم الحوض', 'اسم الحوض', 'رقم الحي', 'اسم الحي', 'النوع', 'تاريخ التعليق', 'نهاية مدة الاعتراض', 'المصدر', 'الرابط', 'ملاحظات'],
+  ...list.map(p => [p.locality, p.blockNo, p.blockName, p.quarterNo, p.quarter, POSTING[p.kind], p.postedAt, objectionEnds(p, days), SOURCE_OF[p.source], p.link, p.notes])])
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 /** The department's monthly report as a document Word opens and edits (HTML in a .doc file). */
