@@ -12,6 +12,33 @@ export const objectionEnds = (p: Posting, days: number) => p.endsAt ?? addDays(p
 /** Still inside the objection period on `now`. */
 export const isOpen = (p: Posting, days: number, now = today()) => p.kind !== 'announcement' && p.kind !== 'other' && daysBetween(now, objectionEnds(p, days)) >= 0
 
+type Table = Pick<Posting, 'locality' | 'blockNo' | 'quarterNo' | 'kind' | 'postedAt'> & Partial<Pick<Posting, 'source' | 'link'>>
+const town = (s: string) => fold(s).replace(/\s+/g, ' ')
+/**
+ * The same posted table told twice, e.g. once from the authority's site and once from a Facebook post: same town, block and kind,
+ * the same quarter (or one telling leaves the quarter out), and posting days no more than two weeks apart, since a post often
+ * goes up a few days after the table does. Entries from the authority's site are never folded into each other this way.
+ */
+export function sameTable(a: Table, b: Table): boolean {
+  // Two entries both taken from the authority's site are two tables there (a re-posting, or separate parcels of one block) unless they are the very same file.
+  if (a.source === 'authority' && b.source === 'authority') return a.link !== undefined && a.link === b.link
+  return a.kind === b.kind && a.blockNo.trim() !== '' && a.blockNo.trim() === b.blockNo.trim() && town(a.locality) === town(b.locality)
+    && (!a.quarterNo || !b.quarterNo || a.quarterNo === b.quarterNo) && Math.abs(daysBetween(a.postedAt, b.postedAt)) <= 14
+}
+const RANK: Record<Posting['source'], number> = { authority: 0, facebook: 1, manual: 2 }
+/** One record out of two tellings: the authority's is kept as the base, and whatever it lacks is taken from the other. */
+export function mergeTable(a: Posting, b: Posting): Posting {
+  const [keep, other] = RANK[a.source] <= RANK[b.source] ? [a, b] : [b, a]
+  return { ...keep, blockName: keep.blockName ?? other.blockName, quarterNo: keep.quarterNo ?? other.quarterNo, quarter: keep.quarter ?? other.quarter, endsAt: keep.endsAt ?? other.endsAt, link: keep.link ?? other.link,
+    notes: [keep.notes, other.notes].filter((n, i, all) => n && all.indexOf(n) === i).join(' — ') || undefined }
+}
+/** The register with each table kept once; `merged` is how many repeats were folded in. */
+export function dedupePostings(list: Posting[]): { list: Posting[]; merged: number } {
+  const out: Posting[] = []; let merged = 0
+  for (const p of list) { const i = out.findIndex(o => sameTable(o, p)); if (i < 0) out.push(p); else { out[i] = mergeTable(out[i], p); merged++ } }
+  return { list: out, merged }
+}
+
 export interface PostingFilter { locality?: string; kind?: PostingKind | ''; from?: string; to?: string }
 export function filterPostings(list: Posting[], f: PostingFilter): Posting[] {
   return list.filter(p => (!f.locality || p.locality === f.locality) && (!f.kind || p.kind === f.kind) && (!f.from || p.postedAt >= f.from) && (!f.to || p.postedAt <= f.to))
