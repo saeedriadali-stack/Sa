@@ -24,6 +24,36 @@ export function replyDeadline(doc: Doc, hint: { replyBy?: string; beforeHearing?
   return eve && (!doc.replyDue || eve < doc.replyDue) ? eve : doc.replyDue
 }
 
+/**
+ * Archives a file that may hold several letters scanned together. With the AI on, a PDF of more than one page is first
+ * divided into its letters, each kept with its own attachments as its own file and record; anything else is one record.
+ */
+export async function ingestAll(db: Db, file: File, onProgress: (m: string, f?: number) => void): Promise<{ doc: Doc; problem?: string }[]> {
+  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
+  let parts: File[] = [file]; let plan: import('./lib/pdfsplit').LetterPlan[] | null = null; let splitProblem: string | undefined
+  if (aiOn() && isPdf) try {
+    const { pageCount, planLetters, splitPdf } = await import('./lib/pdfsplit'); const pages = await pageCount(file)
+    if (pages > 1) {
+      onProgress('البحث عن حدود الكتب في الملف…')
+      const ai = await import('./lib/ai'); plan = planLetters(await ai.splitLetters(file, pages), pages)
+      if (plan && plan.length > 1) parts = await splitPdf(file, plan); else plan = null
+    }
+  } catch (e) { plan = null; parts = [file]; splitProblem = `تعذّر فصل الكتب (${e instanceof Error ? e.message : String(e)})، فأُرشف الملف كتاباً واحداً.` }
+  const out: { doc: Doc; problem?: string }[] = []; let current = db
+  for (const [i, part] of parts.entries()) {
+    const prefix = parts.length > 1 ? `كتاب ${i + 1} من ${parts.length}: ` : ''
+    const r = await ingest(current, part, (m, f) => onProgress(prefix + m, f))
+    if (plan) {
+      const l = plan[i]; const twin = current.docs.find(d => d.number && d.number === r.doc.number && d.source === r.doc.source)
+      r.doc.notes = [`مفصول من الملف «${file.name}»: ${l.lastPage > l.firstPage ? `الصفحات ${l.firstPage}–${l.lastPage}` : `الصفحة ${l.firstPage}`}.`, l.attachmentsFrom ? `مرفقاته من الصفحة ${l.attachmentsFrom - l.firstPage + 1} في ملفه (${l.lastPage - l.attachmentsFrom + 1} صفحة).` : 'بلا مرفقات.',
+        twin ? `في الأرشيف كتاب آخر بالرقم نفسه ${twin.number} (${twin.date ?? twin.receivedAt}).` : ''].filter(Boolean).join(' ')
+    }
+    if (i === 0 && splitProblem) r.problem = [splitProblem, r.problem].filter(Boolean).join(' ')
+    out.push(r); current = { ...current, docs: [...current.docs, r.doc] }
+  }
+  return out
+}
+
 /** Store the file, read it, and turn what was read into a draft record. A file that cannot be read is still archived. */
 export async function ingest(db: Db, file: File, onProgress: (m: string, f?: number) => void): Promise<{ doc: Doc; problem?: string }> {
   const fileId = uid()

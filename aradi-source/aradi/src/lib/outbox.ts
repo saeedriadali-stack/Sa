@@ -2,8 +2,10 @@
 // to the developer's inbox (a small Google Apps Script of theirs) whenever the device is online.
 import { getFile } from './files'
 
-export type SuggestionKind = 'idea' | 'problem' | 'edit'
-export const SUGGESTION: Record<SuggestionKind, string> = { idea: 'اقتراح', problem: 'مشكلة', edit: 'طلب تعديل' }
+export type SuggestionKind = 'idea' | 'problem' | 'edit' | 'update'
+export const SUGGESTION: Record<SuggestionKind, string> = { idea: 'اقتراح', problem: 'مشكلة', edit: 'طلب تعديل', update: 'طلب تحديث' }
+/** The kinds a user picks from; a request for an update is raised by the update notice, not written by hand. */
+export const WRITABLE: SuggestionKind[] = ['idea', 'problem', 'edit']
 export interface Suggestion {
   id: string; kind: SuggestionKind; text: string; where?: string; createdAt: string
   audioId?: string; audioMime?: string; seconds?: number

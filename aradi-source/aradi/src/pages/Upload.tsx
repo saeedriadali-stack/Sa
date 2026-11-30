@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ingest } from '../ingest'
+import { ingestAll } from '../ingest'
 import { go, useStore } from '../state'
 
 /** Drop zone / button that archives one or more files; a single file opens its record for review. */
@@ -11,17 +11,20 @@ export default function Upload({ compact }: { compact?: boolean }) {
   const [error, setError] = useState('')
   const take = async (list: FileList | File[] | null) => {
     const files = [...(list ?? [])]; if (!files.length || busy) return
-    setError(''); let current = db; let last = ''; const problems: string[] = []
+    setError(''); let current = db; let last = ''; let made = 0; const problems: string[] = []
     try {
       for (const [i, file] of files.entries()) {
         const prefix = files.length > 1 ? `(${i + 1} من ${files.length}) ` : ''
         setBusy({ message: prefix + 'حفظ الملف…' })
-        const { doc, problem } = await ingest(current, file, (m, f) => setBusy({ message: prefix + m, fraction: f }))
-        if (problem) { problems.push(`${file.name}: ${problem}`); sessionStorage.setItem('aradi-note-' + doc.id, problem) }
-        current = { ...current, docs: [...current.docs, doc] }
-        update(d => { d.docs.push(doc) }); last = doc.id
+        const got = await ingestAll(current, file, (m, f) => setBusy({ message: prefix + m, fraction: f }))
+        if (got.length > 1) problems.push(`${file.name}: فُصل إلى ${got.length} كتب، كل كتاب مع مرفقاته في سجل وملف مستقلين. راجع حدود كل كتاب.`)
+        for (const { doc, problem } of got) {
+          if (problem) { problems.push(`${file.name}: ${problem}`); sessionStorage.setItem('aradi-note-' + doc.id, problem) }
+          current = { ...current, docs: [...current.docs, doc] }
+          update(d => { d.docs.push(doc) }); last = doc.id; made++
+        }
       }
-      if (files.length === 1) go('doc/' + last); else if (problems.length) setError(problems.join('\n'))
+      if (made === 1) go('doc/' + last); else { if (problems.length) setError(problems.join('\n')); if (made > 1) go('archive') }
     } catch (e) { setError('تعذّرت الأرشفة: ' + (e instanceof Error ? e.message : String(e))) }
     finally { setBusy(null); if (input.current) input.current.value = '' }
   }

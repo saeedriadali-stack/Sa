@@ -25,6 +25,7 @@ const ReportSchema = z.object({ text: z.string(), office: z.string(), month: z.s
 const PostSchema = z.object({ text: z.string(), rows: z.array(z.object({ locality: z.string(), blockNo: z.string(), blockName: z.string(), kind: z.enum(['rights', 'claims', 'announcement', 'other']), postedAt: z.string() })) })
 const SeizureSchema = z.object({ text: z.string(), number: z.string(), date: z.string(), source: z.string(), people: z.array(z.object({ name: z.string(), idNo: z.string(), amount: z.string() })) })
 export type AiSeizure = z.infer<typeof SeizureSchema>
+const SplitSchema = z.object({ letters: z.array(z.object({ firstPage: z.number(), lastPage: z.number(), attachmentsFrom: z.number(), title: z.string() })) })
 export type AiDoc = z.infer<typeof DocSchema>
 export type AiReport = z.infer<typeof ReportSchema>
 export type AiPost = z.infer<typeof PostSchema>
@@ -181,3 +182,15 @@ export function seizuresFromAi(a: AiSeizure) {
   return { text: a.text, number: text(a.number), date: iso(a.date), source: text(a.source),
     people: a.people.flatMap(p => (p.name.trim().split(/\s+/).length >= 2 ? [{ name: p.name.trim(), idNo: /^\d{7,10}$/.test(p.idNo.trim()) ? p.idNo.trim() : undefined, amount: text(p.amount) }] : [])) }
 }
+
+/** Where each letter starts and ends in a scan that holds several of them, with the pages of its attachments. */
+export const splitLetters = async (file: File, pages: number) => (await read(file, SplitSchema, `هذا ملف PDF من ${pages} صفحة مُسح ضوئياً دفعة واحدة، وقد يضم أكثر من كتاب (مشروحات، اعتراضات، قرارات، طلبات مستعجلة)، كل كتاب تتبعه مرفقاته إن وُجدت. مهمتك تحديد حدود كل كتاب، لا استخراج بياناته.
+
+تصفّح الصفحات كلها بالترتيب. الكتاب الجديد يبدأ بصفحة فيها ترويسة جهة ورقم وتاريخ ومخاطَب («السيد مدير دائرة التسوية المحترم») وينتهي بتوقيع وختم. ما يليه حتى بداية الكتاب التالي مرفقاته: لوائح، صور قيود وسندات، مخططات، قرارات سابقة، هويات، وكالات، محاضر. الصفحة الثانية من الكتاب نفسه (تتمة النص أو التوقيع) جزء منه وليست كتاباً جديداً ولا مرفقاً. كتابان عن قضيتين أو رقمين مختلفين كتابان منفصلان ولو كانا من المحكمة نفسها وفي اليوم نفسه. صورة كتاب قديم مرفقة بكتاب جديد يشير إليها هي مرفق له لا كتاب مستقل.
+
+أعد سطراً لكل كتاب بترتيب وروده:
+firstPage: رقم أول صفحة منه (العدّ من 1 حسب ترتيب صفحات الملف لا الأرقام المطبوعة عليها).
+lastPage: رقم آخر صفحة تتبعه، شاملة مرفقاته.
+attachmentsFrom: رقم أول صفحة من مرفقاته، أو 0 إن لم تكن له مرفقات.
+title: وصفه في سطر (النوع والجهة والرقم إن ظهر).
+كل صفحة من 1 إلى ${pages} يجب أن تقع في كتاب واحد بالضبط، بلا تداخل ولا فجوات. إن كان الملف كله كتاباً واحداً فأعد سطراً واحداً من 1 إلى ${pages}. إن لم تتبيّن هل الصفحة بداية كتاب جديد أم مرفق، فألحقها بالكتاب الذي قبلها.`)).letters
