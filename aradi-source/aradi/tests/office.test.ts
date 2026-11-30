@@ -59,3 +59,25 @@ test('an announcement gives the quarter and the last day for objections when it 
   expect(objectionEnds({ ...rows[0], id: 'x', source: 'manual', endsAt: undefined }, 14)).toBe('2026-11-24')
   expect(parsePost('تعليق جدول الحقوق للحوض رقم 7 من أراضي حجة بتاريخ 1/11/2026', ['عزون', 'حجة'], '2026-11-30')[0]).toEqual({ locality: 'حجة', blockNo: '7', blockName: undefined, kind: 'rights', postedAt: '2026-11-01' })
 })
+
+import { dedupePostings, mergeTable, sameTable } from '../src/lib/office'
+const P = (x: Partial<Posting>): Posting => ({ id: 'x', locality: 'عزون', blockNo: '24', kind: 'rights', postedAt: '2026-11-12', source: 'authority', ...x })
+test('a table told by the site and by a Facebook post is one table', () => {
+  expect(sameTable(P({ quarterNo: '2' }), P({ source: 'facebook', postedAt: '2026-11-15', locality: ' عزون' }))).toBe(true) // the post leaves the quarter out, three days later
+  expect(sameTable(P({ quarterNo: '2', source: 'facebook' }), P({ quarterNo: '3' }))).toBe(false)
+  expect(sameTable(P({ link: 'a.pdf' }), P({ link: 'b.pdf', postedAt: '2026-11-13' }))).toBe(false) // two files on the site are two tables
+  expect(sameTable(P({ link: 'a.pdf' }), P({ link: 'a.pdf' }))).toBe(true)
+  expect(sameTable(P({ source: 'manual' }), P({ postedAt: '2026-12-20' }))).toBe(false) // a later posting of the same block is another table
+  expect(sameTable(P({ source: 'manual' }), P({ locality: 'حجة' }))).toBe(false); expect(sameTable(P({ source: 'manual' }), P({ kind: 'claims' }))).toBe(false)
+  expect(sameTable(P({ blockNo: '', source: 'manual' }), P({ blockNo: '', source: 'manual' }))).toBe(false) // empty rows being typed are not each other
+  expect(sameTable(P({ locality: 'فلامية', source: 'facebook' }), P({ locality: 'فلاميه' }))).toBe(true)
+})
+
+test('of two tellings the authority one is kept and completed from the other', () => {
+  const site = P({ id: 's', quarterNo: '2', link: 'https://docs/x.pdf' }), post = P({ id: 'f', source: 'facebook', postedAt: '2026-11-14', blockName: 'خلة الدالية', endsAt: '2026-12-14', link: 'https://fb/post', notes: 'من المنشور' })
+  const want = { ...site, blockName: 'خلة الدالية', endsAt: '2026-12-14', notes: 'من المنشور' }
+  expect(mergeTable(site, post)).toEqual(want); expect(mergeTable(post, site)).toEqual(want)
+  const r = dedupePostings([post, P({ id: 'o', blockNo: '9' }), site, P({ id: 'm', source: 'manual' })])
+  expect(r.merged).toBe(2); expect(r.list.map(p => [p.id, p.blockNo])).toEqual([['s', '24'], ['o', '9']])
+  expect(dedupePostings([site, P({ id: 'q3', quarterNo: '3' }), P({ id: 'again', quarterNo: '2', link: 'https://docs/y.pdf' })]).merged).toBe(0)
+})

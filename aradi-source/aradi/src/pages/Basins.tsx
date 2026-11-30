@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { registryRepo } from '../auth'
-import { fetchAuthority, itemKey, type AuthorityFile } from '../lib/authority'
+import { fetchAuthority, type AuthorityFile } from '../lib/authority'
 import { aiOn } from '../lib/aikey'
 import { addDays, dueText, today } from '../lib/archive'
-import { POSTING, POSTING_ORDER, SOURCE_OF, filterPostings, isOpen, objectionEnds, parsePost, postingStats, postingsCsv } from '../lib/office'
+import { POSTING, POSTING_ORDER, SOURCE_OF, dedupePostings, filterPostings, isOpen, mergeTable, sameTable, objectionEnds, parsePost, postingStats, postingsCsv } from '../lib/office'
 import { uid } from '../lib/store'
 import type { Posting, PostingKind } from '../lib/types'
 import { printPage } from '../native'
@@ -25,15 +25,17 @@ export default function Basins() {
   const [pla, setPla] = useState<{ file?: AuthorityFile; error?: string; busy?: boolean }>({}); const [since, setSince] = useState<'30' | 'year' | 'all'>('year')
   const loadPla = () => { if (!registryRepo()) return; setPla(p => ({ ...p, busy: true, error: undefined })); fetchAuthority(registryRepo()).then(file => setPla({ file }), e => setPla({ error: e instanceof Error ? e.message : String(e) })) }
   useEffect(loadPla, [])
-  const plaFresh = useMemo(() => {
-    const have = new Set(db.postings.filter(p => p.kind === 'rights').map(p => itemKey(p)))
-    const from = since === '30' ? addDays(now, -30) : since === 'year' ? now.slice(0, 4) + '-01-01' : ''
-    return (pla.file?.items ?? []).filter(i => i.postedAt >= from && !have.has(itemKey(i)))
-  }, [pla.file, db.postings, since, now])
+  const plaFrom = since === '30' ? addDays(now, -30) : since === 'year' ? now.slice(0, 4) + '-01-01' : ''
+  const asPosting = (i: AuthorityFile['items'][number]): Posting => ({ id: uid(), locality: i.village, blockNo: i.blockNo, blockName: i.blockName, quarterNo: i.quarterNo, quarter: i.quarter, kind: 'rights', postedAt: i.postedAt, source: 'authority', link: i.pdf, notes: i.extra })
+  // A table already in the register from a Facebook post or typed by hand is the same table: it is completed, not added twice.
+  const plaFresh = useMemo(() => (pla.file?.items ?? []).filter(i => i.postedAt >= plaFrom).map(asPosting).filter(n => !db.postings.some(p => p.source === 'authority' && sameTable(p, n) && (p.quarterNo ?? '') === (n.quarterNo ?? ''))), [pla.file, db.postings, plaFrom]) // eslint-disable-line react-hooks/exhaustive-deps
+  const plaNew = plaFresh.filter(n => !db.postings.some(p => sameTable(p, n))), plaTwin = plaFresh.length - plaNew.length
   const addPla = () => {
-    update(d => { d.postings.push(...plaFresh.map(i => ({ id: uid(), locality: i.village, blockNo: i.blockNo, blockName: i.blockName, quarterNo: i.quarterNo, quarter: i.quarter, kind: 'rights' as const, postedAt: i.postedAt, source: 'authority' as const, link: i.pdf, notes: i.extra }))) })
-    setNote(`أُضيف ${plaFresh.length} جدول حقوق من موقع سلطة الأراضي.`)
+    update(d => { for (const n of plaFresh) { const at = d.postings.findIndex(p => sameTable(p, n)); if (at < 0) d.postings.push(n); else d.postings[at] = { ...mergeTable(d.postings[at], n), id: d.postings[at].id } } })
+    setNote(`أُضيف ${plaNew.length} جدول حقوق من موقع سلطة الأراضي${plaTwin ? `، ودُمج ${plaTwin} مع ما كان عندك من الفيسبوك أو الإدخال اليدوي` : ''}.`)
   }
+  const repeats = useMemo(() => dedupePostings(db.postings).merged, [db.postings])
+  const mergeRepeats = () => { update(d => { d.postings = dedupePostings(d.postings).list }); setNote(`دُمج ${repeats} سطر مكرر؛ بقي لكل حوض سطر واحد.`) }
   const shown = useMemo(() => filterPostings(db.postings, f), [db.postings, f])
   const stats = useMemo(() => postingStats(shown, days, now), [shown, days, now])
   const towns = [...new Set([...db.postings.map(p => p.locality), ...db.settings.localities])].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ar'))
@@ -67,7 +69,7 @@ export default function Basins() {
       show(all, `قُرئ ${picked.length} ملف:`, true); if (problems.length) setNote(n => [n, ...problems].join(' '))
     } finally { setBusy(''); if (file.current) file.current.value = '' }
   }
-  const dupe = (d: Draft) => db.postings.some(p => p.locality === d.locality && p.blockNo === d.blockNo && (p.quarterNo ?? '') === (d.quarterNo ?? '') && p.kind === d.kind && p.postedAt === d.postedAt)
+  const dupe = (d: Draft) => db.postings.some(p => sameTable(p, d))
   const addDrafts = () => { const fresh = (drafts ?? []).filter(d => !dupe(d)); update(d => { d.postings.push(...fresh.map(x => ({ ...x, id: uid() }))) }); setNote(`أُضيف ${fresh.length} سطر${(drafts?.length ?? 0) > fresh.length ? '، وتُجوهل المكرر' : ''}.`); setDrafts(null); setPaste('') }
   const range = (from: string, to: string) => setF({ ...f, from, to })
   const max = Math.max(1, ...stats.byLocality.map(([, n]) => n))
@@ -87,11 +89,11 @@ export default function Basins() {
         <p className="ref">{pla.file.governorate ? `محافظة ${pla.file.governorate} — ` : ''}{pla.file.items.length} جدول حقوق منشور على الموقع{pla.file.fetchedAt ? `، آخر تغيير رُصد في ${pla.file.fetchedAt.slice(0, 10)}` : ''}.</p>
         <div className="inline wrap noprint">
           <label className="field narrow"><span>المدة</span><select value={since} onChange={e => setSince(e.target.value as typeof since)}><option value="30">آخر 30 يوماً</option><option value="year">هذه السنة</option><option value="all">كل ما على الموقع</option></select></label>
-          {plaFresh.length > 0 ? <button className="btn primary" onClick={addPla}>أضف {plaFresh.length} جدولاً غير موجود في قائمتك</button> : <span className="note">✅ قائمتك تضم كل ما نُشر في هذه المدة.</span>}
+          {plaFresh.length > 0 ? <button className="btn primary" onClick={addPla}>أضف {plaNew.length} جدولاً غير موجود في قائمتك{plaTwin ? ` وأكمل ${plaTwin} موجوداً` : ''}</button> : <span className="note">✅ قائمتك تضم كل ما نُشر في هذه المدة.</span>}
           <button className="btn small" disabled={pla.busy} onClick={loadPla}>تحديث</button>
         </div>
         {plaFresh.length > 0 && <div className="scroll"><table className="shares"><thead><tr><th>البلدة</th><th>الحوض</th><th>الحي</th><th>تاريخ التعليق</th><th>الجدول</th></tr></thead><tbody>
-          {plaFresh.slice(0, 12).map((i, k) => <tr key={k}><td>{i.village}</td><td>{i.blockNo}{i.blockName ? ` — ${i.blockName}` : ''}</td><td>{i.quarterNo ?? '—'}{i.quarter ? ` — ${i.quarter}` : ''}</td><td>{i.postedAt}</td><td><a href={i.pdf} target="_blank" rel="noreferrer">فتح ↗</a></td></tr>)}
+          {plaFresh.slice(0, 12).map((i, k) => <tr key={k}><td>{i.locality}</td><td>{i.blockNo}{i.blockName ? ` — ${i.blockName}` : ''}</td><td>{i.quarterNo ?? '—'}{i.quarter ? ` — ${i.quarter}` : ''}</td><td>{i.postedAt}</td><td>{i.link && <a href={i.link} target="_blank" rel="noreferrer">فتح ↗</a>}</td></tr>)}
         </tbody></table>{plaFresh.length > 12 && <p className="muted">… و{plaFresh.length - 12} أخرى.</p>}</div>}
       </>}
     </Section>}
@@ -154,9 +156,10 @@ export default function Basins() {
       {stats.byLocality.length > 0 && <div className="bars">{stats.byLocality.map(([town, n]) => <div key={town} className="bar"><span>{town}</span><div><i style={{ width: `${(n / max) * 100}%` }} /></div><b>{n}</b></div>)}</div>}
     </Section>
 
-    <Section title={`القائمة (${shown.length})`} note={`مدة الاعتراض ${days} يوماً من تاريخ التعليق (تُغيَّر من الإعدادات).`}>
+    <Section title={`القائمة (${shown.length})`} note={`مدة الاعتراض ${days} يوماً من تاريخ التعليق (تُغيَّر من الإعدادات). للإضافة اليدوية اضغط «＋ حوض» أعلى الصفحة واملأ السطر.`} actions={<button className="btn small primary noprint" onClick={() => update(d => { d.postings.push({ id: uid(), locality: f.locality, blockNo: '', kind: 'rights', postedAt: now, source: 'manual' }) })}>＋ حوض يدوياً</button>}>
       {!db.postings.length && <p className="muted">القائمة فارغة. أضف من إعلان منشور أو من «＋ حوض».</p>}
       {db.postings.length > 0 && !shown.length && <p className="muted">لا شيء في هذه التصفية.</p>}
+      {repeats > 0 && <p className="todo noprint" role="status">في القائمة {repeats} سطر مكرر (الحوض نفسه من الموقع ومن الفيسبوك أو الإدخال اليدوي). <button className="btn small primary" onClick={mergeRepeats}>ادمج المكرر</button></p>}
       <datalist id="towns">{towns.map(t => <option key={t} value={t} />)}</datalist>
       <div className="scroll"><table className="edit basins"><thead><tr><th>البلدة</th><th>الحوض</th><th>اسمه</th><th>رقم الحي</th><th>اسم الحي</th><th>النوع</th><th>تاريخ التعليق</th><th>ينتهي الاعتراض</th><th>المصدر</th><th>ملاحظات</th><th></th></tr></thead><tbody>
         {shown.map(p => { const open = isOpen(p, days, now), ends = objectionEnds(p, days); return <tr key={p.id}>
