@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { registryRepo } from '../auth'
 import { doubtNote, fetchAuthority, type AuthorityFile } from '../lib/authority'
+import { FB_PROBLEM, fetchFbPosts, rowsFromPosts, type FbFile } from '../lib/fbposts'
 import { aiOn } from '../lib/aikey'
 import { addDays, dueText, today } from '../lib/archive'
 import { POSTING, POSTING_ORDER, SOURCE_OF, dedupePostings, filterPostings, isOpen, mergeTable, sameTable, objectionEnds, parsePost, postingStats, postingsCsv } from '../lib/office'
@@ -37,6 +38,15 @@ export default function Basins() {
     update(d => { for (const n of plaFresh) { const at = d.postings.findIndex(p => sameTable(p, n)); if (at < 0) d.postings.push(n); else d.postings[at] = { ...mergeTable(d.postings[at], n), id: d.postings[at].id } } })
     setNote(`أُضيف ${plaNew.length} جدول حقوق من موقع سلطة الأراضي${plaTwin ? `، ودُمج ${plaTwin} مع ما كان عندك من الفيسبوك أو الإدخال اليدوي` : ''}.`)
   }
+  // The department's Facebook page, read through Facebook's API by a twice-daily job that uses the page admin's token.
+  const [fb, setFb] = useState<{ file?: FbFile; error?: string; busy?: boolean }>({})
+  const loadFb = () => { if (!registryRepo()) return; setFb(p => ({ ...p, busy: true, error: undefined })); fetchFbPosts(registryRepo()).then(file => setFb({ file }), e => setFb({ error: e instanceof Error ? e.message : String(e) })) }
+  useEffect(loadFb, [])
+  const fbRead = useMemo(() => rowsFromPosts(fb.file?.posts ?? [], db.settings.localities), [fb.file, db.settings.localities])
+  const fbRows = useMemo(() => fbRead.rows.filter(r => !rightsOnly || r.kind === 'rights'), [fbRead, rightsOnly])
+  // A table already known, from the site or from an earlier post, is the same table and is not added again.
+  const fbNew = useMemo(() => fbRows.filter((r, i) => !db.postings.some(p => sameTable(p, r)) && fbRows.findIndex(o => sameTable(o, r)) === i), [fbRows, db.postings])
+  const addFb = () => { update(d => { d.postings.push(...fbNew.map(r => ({ ...r, id: uid() }))) }); setNote(`أُضيف ${fbNew.length} حوضاً من منشورات صفحة الفيسبوك.`) }
   const repeats = useMemo(() => dedupePostings(db.postings).merged, [db.postings])
   const mergeRepeats = () => { update(d => { d.postings = dedupePostings(d.postings).list }); setNote(`دُمج ${repeats} سطر مكرر؛ بقي لكل حوض سطر واحد.`) }
   const shown = useMemo(() => filterPostings(db.postings, f), [db.postings, f])
@@ -103,7 +113,26 @@ export default function Basins() {
       </>}
     </Section>}
 
-    <Section title="إضافة من إعلان منشور" note="افتح صفحة الفيسبوك أو موقع الهيئة، انسخ المنشورات أو القائمة كلها (عدة إعلانات دفعة واحدة) والصقها هنا، أو ارفع صور الإعلانات. يفرز التطبيق إعلانات تعليق جداول الحقوق ويستخرج البلدة والحوض والحي والتواريخ لتراجعها قبل الحفظ. موقع سلطة الأراضي يُقرأ تلقائياً في القسم أعلاه؛ أما فيسبوك فلا يسمح لأي تطبيق بقراءة منشوراته، فانسخها أنت.">
+    {registryRepo() && <Section title="📘 صفحة الفيسبوك" note="تُقرأ منشورات صفحة الدائرة مرتين في اليوم عبر الربط الرسمي مع فيسبوك (برمز مدير الصفحة). إعلانات تعليق الجداول التي يذكر نصها رقم الحوض تظهر هنا لتضيفها؛ وما كان موجوداً من موقع السلطة لا يتكرر.">
+      {fb.busy && <p className="reading" role="status"><span className="spin" aria-hidden />جلب منشورات الصفحة…</p>}
+      {fb.error && <p className="todo" role="status">{fb.error} <button className="btn small" onClick={loadFb}>أعد المحاولة</button></p>}
+      {fb.file?.problem && <p className="refuse" role="alert">{FB_PROBLEM[fb.file.problem] ?? 'تعذّرت قراءة الصفحة.'}</p>}
+      {fb.file && !fb.file.problem && <>
+        <p className="ref">{fb.file.page ? `${fb.file.page} — ` : ''}{fb.file.posts.length} منشوراً في آخر سنة{fb.file.fetchedAt ? `، آخر جديد رُصد في ${fb.file.fetchedAt.slice(0, 10)}` : ''}. فيها {fbRows.length} حوضاً معلناً.</p>
+        <div className="inline wrap noprint">
+          {fbNew.length > 0 ? <button className="btn primary" onClick={addFb}>أضف {fbNew.length} حوضاً غير موجود في قائمتك</button> : <span className="note">✅ لا جديد في المنشورات غير ما في قائمتك.</span>}
+          <button className="btn small" disabled={fb.busy} onClick={loadFb}>تحديث</button>
+        </div>
+        {fbNew.length > 0 && <div className="scroll"><table className="shares"><thead><tr><th>البلدة</th><th>الحوض</th><th>الحي</th><th>تاريخ التعليق</th><th>المنشور</th></tr></thead><tbody>
+          {fbNew.slice(0, 12).map((r, k) => <tr key={k}><td>{r.locality || '—'}</td><td>{r.blockNo}{r.blockName ? ` — ${r.blockName}` : ''}</td><td>{r.quarterNo ?? '—'}{r.quarter ? ` — ${r.quarter}` : ''}</td><td>{r.postedAt}</td><td>{r.link && <a href={r.link} target="_blank" rel="noreferrer">فتح ↗</a>}</td></tr>)}
+        </tbody></table>{fbNew.length > 12 && <p className="muted">… و{fbNew.length - 12} أخرى.</p>}</div>}
+        {fbRead.unread.length > 0 && <details><summary>{fbRead.unread.length} منشوراً عن الجداول لم يذكر نصه رقم الحوض (الإعلان صورة غالباً)</summary>
+          <ul className="rows">{fbRead.unread.slice(0, 20).map(p => <li key={p.id}><div className="srow"><span className="rmain"><b>{p.createdAt}</b><small>{p.message.slice(0, 140) || 'منشور بصورة فقط'}</small></span><a className="btn small" href={p.url} target="_blank" rel="noreferrer">افتح المنشور ↗</a></div></li>)}</ul>
+          <p className="muted">افتح المنشور، احفظ صورته، ثم ارفعها في «إضافة من إعلان منشور» أدناه ليقرأها التطبيق.</p></details>}
+      </>}
+    </Section>}
+
+    <Section title="إضافة من إعلان منشور" note="افتح صفحة الفيسبوك أو موقع الهيئة، انسخ المنشورات أو القائمة كلها (عدة إعلانات دفعة واحدة) والصقها هنا، أو ارفع صور الإعلانات. يفرز التطبيق إعلانات تعليق جداول الحقوق ويستخرج البلدة والحوض والحي والتواريخ لتراجعها قبل الحفظ. موقع سلطة الأراضي يُقرأ تلقائياً في القسم أعلاه؛ ومنشورات صفحة الفيسبوك تُقرأ عبر الربط الرسمي في القسم أعلاه.">
       <div className="inline wrap noprint">
         {db.settings.links.facebook ? <a className="btn small" href={db.settings.links.facebook} target="_blank" rel="noreferrer">فتح صفحة الفيسبوك ↗</a> : null}
         {db.settings.links.authority ? <a className="btn small" href={db.settings.links.authority} target="_blank" rel="noreferrer">فتح موقع الهيئة ↗</a> : null}
