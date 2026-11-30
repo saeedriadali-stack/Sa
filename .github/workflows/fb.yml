@@ -1,0 +1,44 @@
+name: Facebook page posts
+
+# Reads the department's own Facebook page twice a day through Facebook's official Graph API, into a file the Aradi app
+# reads. It needs the repository secret FB_PAGE_TOKEN: a Page access token created by the page's admin. Without the secret
+# the job does nothing harmful: it only records that no token is set.
+on:
+  schedule:
+    - cron: '41 4,12 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['aradi-source/aradi/scripts/fb-posts.mjs', '.github/workflows/fb.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fb-posts
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the page
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: node aradi-source/aradi/scripts/fb-posts.mjs "$RUNNER_TEMP/fb-posts.json" aradi-users/fb-posts.json
+      - name: Save the file when it has new content
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f aradi-users/fb-posts.json ] && cmp -s "$RUNNER_TEMP/fb-posts.json" aradi-users/fb-posts.json; then echo "Nothing new."; exit 0; fi
+          base64 -w0 "$RUNNER_TEMP/fb-posts.json" > "$RUNNER_TEMP/content.b64"
+          for try in 1 2 3 4; do
+            sha=$(gh api "repos/${{ github.repository }}/contents/aradi-users/fb-posts.json?ref=main" --jq .sha 2>/dev/null) || sha=""
+            if gh api -X PUT "repos/${{ github.repository }}/contents/aradi-users/fb-posts.json" -f message="Update the Facebook page posts" -f branch=main -F content=@"$RUNNER_TEMP/content.b64" ${sha:+-f sha=$sha} >/dev/null; then echo "Saved."; exit 0; fi
+            sleep $((try * 5))
+          done
+          echo "::error::Could not save the posts file."; exit 1
