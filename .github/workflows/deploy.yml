@@ -46,6 +46,8 @@ jobs:
             git push
           fi
       - run: npm run build
+        env:
+          VITE_AI_ENDPOINT: ${{ vars.AI_ENDPOINT }}
       # The Aradi app is published only once its developer's public key is committed; the blank master is never published.
       - name: Build the Aradi app
         if: hashFiles('aradi-source/aradi/developer.json') != ''

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { AI_ENDPOINT, AssistantError, analyze, looksLikeEmergency, type Analysis, type AssistantInput } from '../lib/ai'
 import { availabilityRank } from '../lib/alternatives'
 import { useData } from '../lib/store'
@@ -11,6 +11,13 @@ const URGENCY: Record<Analysis['urgency'], { title: string; tone: string }> = {
   self_care: { title: 'تكفي غالباً العناية المنزلية', tone: 'facts calm' },
 }
 const LIKELIHOOD = { high: 'الأرجح', medium: 'محتمل', low: 'أقل احتمالاً' } as const
+
+function useOnline(): boolean {
+  return useSyncExternalStore(
+    (l) => { window.addEventListener('online', l); window.addEventListener('offline', l); return () => { window.removeEventListener('online', l); window.removeEventListener('offline', l) } },
+    () => navigator.onLine,
+  )
+}
 
 function Emergency() {
   return (
@@ -78,6 +85,7 @@ export function Assistant() {
   const [result, setResult] = useState<Analysis | null>(null)
   const set = (k: keyof typeof d) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setD((x) => ({ ...x, [k]: e.target.value }))
   const urgent = looksLikeEmergency(d.symptoms)
+  const online = useOnline()
   const ready = AI_ENDPOINT !== ''
 
   const submit = async () => {
@@ -102,6 +110,10 @@ export function Assistant() {
 
       {!ready && <p className="note draft-note">المساعد لم يُفعَّل بعد. يعمل حين يربط صاحب التطبيق خدمة الذكاء الاصطناعي. إلى ذلك الحين استعمل قسم الأعراض أو اسأل الصيدلي.</p>}
 
+      {ready && !online && (
+        <p className="note draft-note" role="status">أنت غير متصل بالإنترنت، والمساعد يحتاج اتصالاً ليحلّل الأعراض. يعمل تلقائياً حين يعود الاتصال. إلى ذلك الحين استعمل <a href="#/symptoms">قائمة الأعراض</a> فهي تعمل بدون إنترنت.</p>
+      )}
+
       <form className="form" onSubmit={(e) => { e.preventDefault(); submit() }}>
         <label className="field"><span>بماذا تشعر؟ ومتى بدأ؟ وما الذي يزيده أو يخففه؟</span>
           <textarea id="ai-symptoms" rows={5} maxLength={1500} value={d.symptoms} onChange={set('symptoms')} placeholder="مثال: سعال جاف منذ ثلاثة أيام يزداد ليلاً، مع حرارة خفيفة وألم في الحلق" />
@@ -115,7 +127,7 @@ export function Assistant() {
         <label className="field"><span>أمراض مزمنة أو أدوية تأخذها دائماً (اختياري)</span><input id="ai-cond" type="text" value={d.conditions} onChange={set('conditions')} /></label>
         <p className="note">ما تكتبه يُرسَل إلى خدمة ذكاء اصطناعي لتحليله ولا يُحفظ في التطبيق. لا تكتب اسمك أو رقم هويتك.</p>
         {error && <p className="error" role="alert">{error}</p>}
-        <div className="actions"><button type="submit" className="primary big" disabled={!ready || busy}>{busy ? 'يحلّل الأعراض…' : 'حلّل الأعراض'}</button></div>
+        <div className="actions"><button type="submit" className="primary big" disabled={!ready || !online || busy}>{busy ? 'يحلّل الأعراض…' : online ? 'حلّل الأعراض' : 'يحتاج اتصالاً بالإنترنت'}</button></div>
       </form>
 
       {result && <Result a={result} age={d.age} />}
