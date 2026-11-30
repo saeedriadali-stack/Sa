@@ -14,7 +14,8 @@ function developerKey(): Plugin {
     transformIndexHtml(html) {
       const file = new URL('./developer.json', import.meta.url)
       if (!existsSync(file)) return html
-      const { pub, name, contact, registry, inbox } = JSON.parse(readFileSync(file, 'utf8')) as { pub: string; name?: string; contact?: string; registry?: string; inbox?: string }
+      const { pub, name, contact, registry, inbox, whatsapp } = JSON.parse(readFileSync(file, 'utf8')) as { pub: string; name?: string; contact?: string; registry?: string; inbox?: string; whatsapp?: string }
+      if (whatsapp && !/^\d{8,15}$/.test(whatsapp)) throw new Error('developer.json: "whatsapp" must be digits only, with the country code')
       if (inbox && !/^https:\/\/[\w.-]+\/\S+$/.test(inbox)) throw new Error('developer.json: "inbox" must be an https URL')
       if (registry && !/^[\w.-]+\/[\w.-]+$/.test(registry)) throw new Error('developer.json: "registry" must look like owner/repo')
       if (!/^[\w-]{40,}\.[\w-]{40,}$/.test(pub)) throw new Error('developer.json: "pub" is not a valid developer key')
@@ -22,6 +23,7 @@ function developerKey(): Plugin {
       return html.replace('name="aradi-dev-key" content=""', `name="aradi-dev-key" content="${esc(pub)}"`)
         .replace('name="aradi-dev-name" content=""', `name="aradi-dev-name" content="${esc(name ?? '')}"`)
         .replace('name="aradi-dev-contact" content=""', `name="aradi-dev-contact" content="${esc(contact ?? '')}"`)
+        .replace('name="aradi-dev-whatsapp" content=""', `name="aradi-dev-whatsapp" content="${esc(whatsapp ?? '')}"`)
         .replace('name="aradi-registry" content=""', `name="aradi-registry" content="${esc(registry ?? '')}"`)
         .replace('name="aradi-inbox" content=""', `name="aradi-inbox" content="${esc(inbox ?? '')}"`)
     },
