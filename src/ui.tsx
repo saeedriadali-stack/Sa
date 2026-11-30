@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { useUser } from './lib/auth'
+import { applyUpdate, useUpdateReady } from './lib/updates'
 import { useData, useFlag, useIdList } from './lib/store'
 import { COUNTRY, FORMS, type Product } from './lib/types'
 
@@ -47,27 +48,35 @@ export function Shell({ home, page, children }: { home: boolean; page?: string; 
   const [pharmacist, setPharmacist] = useFlag('pharmacist')
   const saved = useIdList('saved')
   const user = useUser()
+  const updateReady = useUpdateReady()
   const tab = !page ? 'home' : page.startsWith('symptom') || page === 'assistant' ? 'symptoms' : page === 'saved' ? 'saved' : page === 'search' ? 'search' : page === 'shop' ? 'shop' : ''
   return (
     <>
       <header className="bar">
         <div className="wrap bar-in">
           <a className="brand" href="#/" aria-label="صيدليتي — الرئيسية"><Logo /><span>صيدليتي</span></a>
-          <label className="switch" title="عرض مختصر للعمل في الصيدلية: بدائل أولاً وتصفية بالشكل والتوفر">
+          {user && <label className="switch" title="عرض مختصر للعمل في الصيدلية: بدائل أولاً وتصفية بالشكل والتوفر">
             <input type="checkbox" role="switch" checked={pharmacist} onChange={(e) => setPharmacist(e.target.checked)} />
             <span className="track" aria-hidden="true" />
             <span>وضع الصيدلي</span>
-          </label>
+          </label>}
           <a className="me" href="#/account" aria-label={user ? `حسابي: ${user.name}` : 'تسجيل الدخول'}><Icon name="user" filled={!!user} />{user?.role === 'developer' && <b>مطوّر</b>}</a>
         </div>
       </header>
       <main key={page ?? 'home'} className={home ? 'view' : 'view wrap page'}>{children}</main>
       <footer className="wrap foot">
+        <p>آخر تحديث للتطبيق: <bdi dir="ltr">{new Date(__BUILD_TIME__).toLocaleDateString('en-GB')}</bdi>. التحديثات تصلك تلقائياً.</p>
         <p className="credit">إعداد الدكتورة الصيدلانية أسماء عبد الله علي</p>
         <p>المعلومات هنا للتثقيف، ولا تغني عن استشارة الطبيب أو الصيدلي.</p>
         <p>{user?.role === 'developer' ? <a href="#/editor">المحرر: إضافة الأدوية وتعديلها واعتمادها</a> : <a href="#/account">{user ? 'حسابي' : 'تسجيل الدخول أو حساب جديد'}</a>}</p>
       </footer>
-      <nav className={pharmacist ? 'tabbar five' : 'tabbar'} aria-label="التنقل الرئيسي">
+      {updateReady && (
+        <div className="update-bar" role="status">
+          <span>تحديث جديد جاهز.</span>
+          <button className="primary" onClick={applyUpdate}>حدّث الآن</button>
+        </div>
+      )}
+      {user && <nav className={pharmacist ? 'tabbar five' : 'tabbar'} aria-label="التنقل الرئيسي">
         <a href="#/" aria-current={tab === 'home' ? 'page' : undefined}><Icon name="home" filled={tab === 'home'} /><span>الرئيسية</span></a>
         <a href="#/search" aria-current={tab === 'search' ? 'page' : undefined}><Icon name="search" /><span>بحث</span></a>
         <a href="#/symptoms" aria-current={tab === 'symptoms' ? 'page' : undefined}><Icon name="cardio" filled={tab === 'symptoms'} /><span>الأعراض</span></a>
@@ -76,7 +85,7 @@ export function Shell({ home, page, children }: { home: boolean; page?: string; 
           {saved.ids.length > 0 && <b className="pip">{saved.ids.length}</b>}
         </a>
         {pharmacist && <a href="#/shop" aria-current={tab === 'shop' ? 'page' : undefined}><Icon name="shop" /><span>الإدارة</span></a>}
-      </nav>
+      </nav>}
     </>
   )
 }

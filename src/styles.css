@@ -165,6 +165,11 @@ button:disabled { opacity: .5; cursor: default; }
 .credit { color: var(--ink); font-size: .95rem; font-weight: 500; }
 .foot { color: var(--muted); font-size: .82rem; padding-block: 28px 36px; margin-block-start: 28px; border-block-start: 1px solid var(--line); display: grid; gap: 4px; }
 
+/* update bar */
+.update-bar { position: fixed; inset-inline: 12px; inset-block-end: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px 10px 16px; border-radius: 14px; background: var(--ink); color: var(--paper); box-shadow: 0 10px 28px rgb(0 0 0 / .3); animation: drop .2s ease-out; }
+.update-bar button { background: var(--amber); border-color: var(--amber); color: #2B1B00; }
+
 /* AI assistant */
 .ai-door { margin-block: 4px 16px; border-inline-start: 6px solid var(--green-2); }
 .assistant-head { display: flex; align-items: center; gap: 12px; margin-block: 6px 4px; }

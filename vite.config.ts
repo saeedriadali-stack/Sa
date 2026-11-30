@@ -6,6 +6,8 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 // `--mode single` builds one self-contained HTML file (for previews); the default build is the installable PWA.
 export default defineConfig(({ mode }) => ({
   base: './',
+  define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
+  resolve: mode === 'single' ? { alias: { 'virtual:pwa-register': new URL('./src/lib/pwa-stub.ts', import.meta.url).pathname } } : {},
   build: { outDir: mode === 'single' ? 'dist-single' : 'dist' },
   plugins: [
     react(),
@@ -13,9 +15,9 @@ export default defineConfig(({ mode }) => ({
       ? [viteSingleFile()]
       : [
           VitePWA({
-            registerType: 'autoUpdate',
+            registerType: 'prompt',
             includeAssets: ['icon.svg'],
-            workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+            workbox: { cleanupOutdatedCaches: true, globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
             manifest: {
               name: 'صيدليتي — دليل الأدوية',
               short_name: 'صيدليتي',

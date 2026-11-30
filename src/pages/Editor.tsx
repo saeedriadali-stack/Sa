@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useUser } from '../lib/auth'
-import { discardEdits, exportEdits, saveItem, useData, useFlag, type Data } from '../lib/store'
+import { PublishError, publishEdits } from '../lib/publish'
+import { discardEdits, exportEdits, saveItem, storage, useData, useFlag, type Data } from '../lib/store'
 import { AREAS, COUNTRY, FORMS, type Ingredient, type Item, type Kind, type Product, type Symptom } from '../lib/types'
 import { Back, Latin } from '../ui'
 
@@ -162,6 +163,9 @@ function EditorInner({ by }: { by: string }) {
   const [limit, setLimit] = useState(40)
   const [confirming, setConfirming] = useState(false)
   const [sent, setSent] = useState('')
+  const [token, setToken] = useState(() => storage.get('saydaliyati.publishToken') ?? '')
+  const [publishing, setPublishing] = useState(false)
+  const [problem, setProblem] = useState('')
   // Opening the editor turns on review mode, so drafts become visible across the app on this device.
   useEffect(() => { setReview(true) }, [])  // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -186,6 +190,15 @@ function EditorInner({ by }: { by: string }) {
       setSent('فُتحت نافذة الإرسال. اختر المبرمج وأرسل.')
     } catch (e) { if ((e as Error).name !== 'AbortError') copy() }
   }
+  const publish = async () => {
+    setPublishing(true); setProblem(''); setSent('')
+    try {
+      await publishEdits(token, exportEdits(by), by)
+      storage.set('saydaliyati.publishToken', token.trim())
+      setSent('نُشرت التعديلات. تصل للجميع خلال دقيقتين تقريباً، ويظهر لهم شريط «تحديث جديد جاهز».')
+    } catch (e) { setProblem(e instanceof PublishError ? e.message : 'حدث خطأ غير متوقع. تعديلاتك ما زالت محفوظة على هذا الجهاز.') }
+    setPublishing(false)
+  }
   const download = () => {
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([exportEdits(by)], { type: 'application/json' }))
@@ -205,7 +218,8 @@ function EditorInner({ by }: { by: string }) {
       <section className="export">
         <p><strong>{data.pending === 0 ? 'لا تعديلات بانتظار التصدير.' : `${data.pending} تعديل محفوظ على هذا الجهاز لم يُنشر بعد.`}</strong></p>
         <div className="actions">
-          <button className="primary" disabled={data.pending === 0} onClick={send}>أرسل التعديلات للمبرمج</button>
+          <button className="primary" disabled={data.pending === 0 || publishing || !token.trim()} onClick={publish}>{publishing ? 'ينشر…' : 'انشر التعديلات الآن'}</button>
+          <button disabled={data.pending === 0} onClick={send}>أرسل التعديلات للمبرمج</button>
           <button disabled={data.pending === 0} onClick={download}>نزّل ملفاً</button>
           {confirming
             ? <><button onClick={() => { discardEdits(); setConfirming(false) }}>نعم، احذفها نهائياً</button><button onClick={() => setConfirming(false)}>تراجع</button></>
@@ -219,8 +233,15 @@ function EditorInner({ by }: { by: string }) {
             <button onClick={copy}>انسخ</button>
           </details>
         )}
+        {problem && <p className="error" role="alert">{problem}</p>}
         {sent && <p className="ok" role="status">{sent}</p>}
-        <p className="note">المبرمج يرفع الملف إلى المجلد <Latin>data/incoming</Latin>، فتُنشر التعديلات للجميع.</p>
+        <details open={!token.trim()}>
+          <summary>رمز النشر المباشر</summary>
+          <label className="field"><span>رمز وصول GitHub بصلاحية الكتابة على مستودع التطبيق. يُحفظ على هذا الجهاز فقط بعد أول نشر ناجح.</span>
+            <input id="publish-token" type="password" dir="ltr" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} />
+          </label>
+        </details>
+        <p className="note">بدون رمز النشر: أرسل الملف للمبرمج ليرفعه إلى المجلد <Latin>data/incoming</Latin>.</p>
       </section>
 
       <div className="tabs" role="tablist">
