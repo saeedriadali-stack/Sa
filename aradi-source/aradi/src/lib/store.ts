@@ -4,7 +4,7 @@ import { DEFAULT_SETTINGS, type Db, type Parcel } from './types'
 
 const KEY = 'aradi-db-v1'
 const settings = (x?: Partial<Db['settings']>): Db['settings'] => ({ ...DEFAULT_SETTINGS, ...x, office: { ...DEFAULT_SETTINGS.office, ...x?.office }, replyDays: { ...DEFAULT_SETTINGS.replyDays, ...x?.replyDays }, links: { ...DEFAULT_SETTINGS.links, ...x?.links } })
-export const emptyDb = (): Db => ({ version: 1, persons: [], estates: [], parcels: [], docs: [], postings: [], reports: [], monthNotes: {}, settings: settings() })
+export const emptyDb = (): Db => ({ version: 1, persons: [], estates: [], parcels: [], docs: [], postings: [], reports: [], seizures: [], monthNotes: {}, settings: settings() })
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)
 
 export const exportJson = (db: Db, files?: Record<string, string>) => JSON.stringify({ app: 'aradi', exportedAt: new Date().toISOString(), ...db, ...(files ? { files } : {}) }, null, 2)
@@ -31,6 +31,7 @@ export function importJson(text: string): Db {
     docs: Array.isArray(o.docs) ? o.docs.filter(d => d && typeof d.id === 'string').map(d => ({ ...d, files: d.files ?? [] })) : [],
     postings: Array.isArray(o.postings) ? o.postings.filter(x => x && typeof x.id === 'string') : [],
     reports: Array.isArray(o.reports) ? o.reports.filter(x => x && typeof x.id === 'string').map(x => ({ ...x, values: x.values ?? {}, files: x.files ?? [] })) : [],
+    seizures: Array.isArray(o.seizures) ? o.seizures.filter(x => x && typeof x.id === 'string' && typeof x.name === 'string').map(x => ({ ...x, files: x.files ?? [] })) : [],
     monthNotes: o.monthNotes && typeof o.monthNotes === 'object' ? o.monthNotes : {},
     settings: settings(o.settings),
   }

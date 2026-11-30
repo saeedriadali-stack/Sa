@@ -1,4 +1,7 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -33,14 +36,26 @@ function developerKey(): Plugin {
 // Default build: one self-contained HTML file that opens straight from disk.
 // `--mode web`: an installable app (PWA) for hosting at a URL; it installs on Android and desktop and works offline.
 // `--mode app`: plain files for the Android wrapper (Capacitor), which serves them from inside the APK.
+/** A stamp of the app's source: the same for every build of one commit, different after any change. Installed copies compare it with the published one. */
+function buildStamp(): string {
+  const h = createHash('sha1'); const root = fileURLToPath(new URL('.', import.meta.url))
+  const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap(e => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]))
+  for (const f of [...walk(join(root, 'src')), ...['index.html', 'package.json', 'developer.json'].map(n => join(root, n)).filter(existsSync)]) { h.update(relative(root, f).replace(/\\/g, '/')); h.update(readFileSync(f).toString('latin1').replace(/\r/g, '')) } // line endings differ between the Linux and Windows builders
+  return h.digest('hex').slice(0, 12)
+}
+const BUILD = buildStamp()
+/** Publishes the stamp beside the web app, where installed copies look for it. */
+const versionFile = (): Plugin => ({ name: 'aradi-version', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build: BUILD, at: new Date().toISOString() }) }) } })
+
 export default defineConfig(({ mode }) => ({
   base: './',
+  define: { __BUILD__: JSON.stringify(BUILD) },
   assetsInclude: ['**/*.gz'],
   build: { outDir: mode === 'web' ? 'dist-web' : mode === 'app' ? 'dist-app' : 'dist' },
   plugins: [
     react(), developerKey(),
     ...(mode === 'web'
-      ? [VitePWA({
+      ? [versionFile(), VitePWA({
           registerType: 'autoUpdate',
           includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png'],
           workbox: { globPatterns: ['**/*.{js,css,html,svg,png}'], maximumFileSizeToCacheInBytes: 30 * 1024 * 1024 },

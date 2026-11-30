@@ -13,11 +13,13 @@ import People from './pages/People'
 import Register from './pages/Register'
 import Report from './pages/Report'
 import Reports from './pages/Reports'
+import Seizures from './pages/Seizures'
 import Settings from './pages/Settings'
 import Suggest, { useOutboxDelivery } from './pages/Suggest'
 import { useRoute } from './state'
+import UpdateNotice from './Update'
 
-const NAV = [['', '🏠 الرئيسية'], ['archive', '🗂️ الأرشيف'], ['agenda', '📅 المواعيد'], ['basins', '📋 الأحواض'], ['reports', '📊 التقارير'], ['parcels', '🗺️ القطع والإرث'], ['people', '👥 الأشخاص'], ['suggest', '📮 اقتراحات'], ['settings', '⚙️ الإعدادات']] as const
+const NAV = [['', '🏠 الرئيسية'], ['archive', '🗂️ الأرشيف'], ['agenda', '📅 المواعيد'], ['basins', '📋 الأحواض'], ['reports', '📊 التقارير'], ['seizures', '⛔ الحجوزات'], ['parcels', '🗺️ القطع والإرث'], ['people', '👥 الأشخاص'], ['suggest', '📮 اقتراحات'], ['settings', '⚙️ الإعدادات']] as const
 
 export default function App() {
   const [page = '', id] = useRoute()
@@ -34,6 +36,7 @@ export default function App() {
       <button className="lockbtn" onClick={auth.lock} aria-label="قفل التطبيق" title="قفل التطبيق">🔒</button>
       <span className="who" title={auth.grant.expires ? `التفعيل ينتهي في ${auth.grant.expires}` : undefined}>{auth.isDeveloper ? '🛡️' : '👤'} {auth.grant.name}</span>
     </header>
+    <UpdateNotice />
     <main>
       {page === 'parcel' && id ? <ParcelPage id={id} />
         : page === 'estate' && id ? <EstatePage personId={id} />
@@ -45,6 +48,7 @@ export default function App() {
         : page === 'reports' ? <Reports />
         : page === 'developer' ? <Developer />
         : page === 'suggest' ? <Suggest />
+        : page === 'seizures' ? <Seizures />
         : page === 'archive' ? <Archive key={id ?? ''} preset={id} />
         : page === 'doc' && id ? <DocPage id={id} />
         : <Dashboard />}

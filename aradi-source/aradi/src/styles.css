@@ -306,3 +306,8 @@ details summary { cursor: pointer; margin-top: .4rem; }
 .srow .rmain { flex: 1 1 12rem; }
 audio { max-width: 100%; height: 2.4rem; }
 .dangerzone { margin-top: 1.2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; border-color: #e3b5b0; }
+.updatebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; padding: .6rem 1rem; background: #fff4d6; border-bottom: 1px solid #e6cf8f; color: #5a3d00; }
+.seizealert { margin-top: .8rem; padding: .8rem 1rem; border: 2px solid #c0392b; border-radius: 14px; background: #fdecea; }
+.seizealert h3 { color: #a3271b; margin: 0 0 .4rem; font-size: 1.05rem; }
+.srow.lifted .rmain b { text-decoration: line-through; opacity: .65; }
+a.pill { text-decoration: none; }

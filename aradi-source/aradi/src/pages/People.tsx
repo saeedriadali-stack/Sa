@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { computeParcel, isDead } from '../lib/parcel'
 import { personUse, removePersons } from '../lib/people'
+import { seizedPersons } from '../lib/seizure'
 import { uid } from '../lib/store'
 import type { Person } from '../lib/types'
 import { useStore } from '../state'
@@ -14,6 +15,7 @@ export default function People() {
       m.set(h.personId, [...(m.get(h.personId) ?? []), { href: '#/parcel/' + p.id, label: `${p.locality || 'قطعة'} ${p.blockNo}/${p.parcelNo}`, share: h.share }])
     return m
   }, [db])
+  const seized = useMemo(() => seizedPersons(db), [db])
   const remove = (p: Person) => {
     const u = personUse(db, p.id); const takes = [u.estate ? 'تركته وورثتها' : '', u.heirOf ? `مكانه وارثاً في ${u.heirOf} تركة` : '', u.owns ? `ملكيته في ${u.owns} قطعة` : '', u.transfers ? `${u.transfers} انتقال ملكية` : ''].filter(Boolean)
     if (takes.length && !confirm(`حذف «${p.name || 'بلا اسم'}» يحذف معه: ${takes.join('، ')}.\nستتغير نتائج الحصص في ما يخصه. هل تتابع؟`)) return
@@ -35,6 +37,7 @@ export default function People() {
         <label className="field check narrow"><input type="checkbox" checked={isDead(db, p)} disabled={!!p.deathDate || db.estates.some(e => e.personId === p.id)} onChange={e => set(p.id, x => { x.deceased = e.target.checked })} /><span>متوفى</span></label>
       </div>
       <div className="inline wrap">
+        {seized.has(p.id) && <a className="pill late" href="#/seizures" title={`الحجز باسم: ${seized.get(p.id)!.seizure.name}`}>⛔ عليه حجز{seized.get(p.id)!.level === 'likely' ? ' (محتمل)' : ''}</a>}
         {(holdings.get(p.id) ?? []).map((h, i) => <a key={i} className="chip" href={h.href}>{h.label} <FracView f={h.share} /></a>)}
         {isDead(db, p) && <a className="btn small" href={'#/estate/' + p.id}>{db.estates.some(e => e.personId === p.id) ? 'تركته' : 'احصر تركته'}</a>}
         <button className="btn small danger" aria-label={`حذف ${p.name || 'شخص بلا اسم'}`} onClick={() => remove(p)}>🗑 حذف</button>

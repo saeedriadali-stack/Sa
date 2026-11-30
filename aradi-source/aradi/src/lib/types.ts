@@ -60,6 +60,8 @@ export interface Posting {
 }
 /** One office's figures for one month; `values` is keyed by indicator id. */
 export interface MonthlyReport { id: string; office: string; month: string; values: Record<string, number>; notes?: string; files: DocFile[]; text?: string }
+/** One person named in a seizure order (حجز) on their property. A letter naming several people is several of these sharing its file. */
+export interface Seizure { id: string; name: string; idNo?: string; number?: string; date?: string; source?: string; amount?: string; notes?: string; lifted?: boolean; liftedAt?: string; files: DocFile[]; text?: string; addedAt: string }
 export interface Indicator { id: string; label: string }
 
 export interface Office { name: string; authority: string; signatory: string; title: string }
@@ -80,7 +82,7 @@ export interface Settings {
 }
 export interface Db {
   version: 1; persons: Person[]; estates: Estate[]; parcels: Parcel[]; docs: Doc[]
-  postings: Posting[]; reports: MonthlyReport[]
+  postings: Posting[]; reports: MonthlyReport[]; seizures: Seizure[]
   /** The department's own remarks for a month, keyed "YYYY-MM". */
   monthNotes: Record<string, string>
   settings: Settings
