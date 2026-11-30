@@ -5,7 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
 /**
- * `developer.json` ({ "pub": "...", "name": "...", "contact": "email", "registry": "owner/repo" }) holds the developer's PUBLIC key; when present it is written
+ * `developer.json` ({ "pub": "...", "name": "...", "contact": "email", "registry": "owner/repo", "inbox": "https://…" }) holds the developer's PUBLIC key; when present it is written
  * into the page so the build is that developer's copy. Without it the build is the blank master file.
  */
 function developerKey(): Plugin {
@@ -14,7 +14,8 @@ function developerKey(): Plugin {
     transformIndexHtml(html) {
       const file = new URL('./developer.json', import.meta.url)
       if (!existsSync(file)) return html
-      const { pub, name, contact, registry } = JSON.parse(readFileSync(file, 'utf8')) as { pub: string; name?: string; contact?: string; registry?: string }
+      const { pub, name, contact, registry, inbox } = JSON.parse(readFileSync(file, 'utf8')) as { pub: string; name?: string; contact?: string; registry?: string; inbox?: string }
+      if (inbox && !/^https:\/\/[\w.-]+\/\S+$/.test(inbox)) throw new Error('developer.json: "inbox" must be an https URL')
       if (registry && !/^[\w.-]+\/[\w.-]+$/.test(registry)) throw new Error('developer.json: "registry" must look like owner/repo')
       if (!/^[\w-]{40,}\.[\w-]{40,}$/.test(pub)) throw new Error('developer.json: "pub" is not a valid developer key')
       const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
@@ -22,6 +23,7 @@ function developerKey(): Plugin {
         .replace('name="aradi-dev-name" content=""', `name="aradi-dev-name" content="${esc(name ?? '')}"`)
         .replace('name="aradi-dev-contact" content=""', `name="aradi-dev-contact" content="${esc(contact ?? '')}"`)
         .replace('name="aradi-registry" content=""', `name="aradi-registry" content="${esc(registry ?? '')}"`)
+        .replace('name="aradi-inbox" content=""', `name="aradi-inbox" content="${esc(inbox ?? '')}"`)
     },
   }
 }

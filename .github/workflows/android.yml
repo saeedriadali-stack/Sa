@@ -42,6 +42,11 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+      # Voice suggestions record through the microphone; the generated project does not ask for it by default.
+      - name: Microphone permission
+        run: |
+          sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          grep -c RECORD_AUDIO android/app/src/main/AndroidManifest.xml
       - name: App icon
         run: npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#7a3f1d' --iconBackgroundColorDark '#7a3f1d' --splashBackgroundColor '#7a3f1d' --splashBackgroundColorDark '#7a3f1d' || echo "::warning::Icon generation failed; the default icon is used."
       - name: Version

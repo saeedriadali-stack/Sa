@@ -12,6 +12,8 @@ export const devName = () => meta('aradi-dev-name')
 /** "owner/repo" where the developer publishes the signed stop list; empty when this copy has none. */
 export const registryRepo = () => { const r = meta('aradi-registry'); return /^[\w.-]+\/[\w.-]+$/.test(r) ? r : '' }
 export const STOP_LIST_PATH = 'aradi-users/revoked.txt'
+/** The developer's inbox for users' suggestions (their own Google Apps Script); empty when this copy has none. */
+export const inboxUrl = () => { const u = meta('aradi-inbox'); return /^https:\/\//.test(u) ? u : '' }
 
 const REV = 'aradi-revocation-v1'
 const loadRev = (): RevocationState | null => { try { const v = JSON.parse(localStorage.getItem(REV) ?? 'null'); return v && Array.isArray(v.revoked) ? v : null } catch { return null } }
@@ -41,7 +43,7 @@ function load(): Saved {
 }
 function save(s: Saved) { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* storage blocked: registration will not persist */ } }
 
-interface Auth { grant: Grant; isDeveloper: boolean; device: string; devKey: DevKey | null; unlock(password: string): Promise<boolean>; signOut(): void; lock(): void }
+interface Auth { grant: Grant; isDeveloper: boolean; device: string; devKey: DevKey | null; unlock(password: string): Promise<boolean>; signOut(): void; lock(): void; profile: { office?: string; phone?: string } }
 const Ctx = createContext<Auth>(null!)
 export const useAuth = () => useContext(Ctx)
 
@@ -103,7 +105,7 @@ export function Gate({ children }: { children: ReactNode }) {
     : !saved.pass
       ? <SetPassword name={state.grant.name} onSet={async pw => { put({ ...saved, pass: await makePass(pw), activatedAt: saved.activatedAt ?? new Date().toISOString() }); open() }} />
       : <Unlock title={`مرحباً ${state.grant.name}`} label="كلمة السر" check={async pw => { const ok = await checkPass(pw, saved.pass!); if (ok) open(); return ok }} onForgot={forgot} />
-  return <Ctx.Provider value={{ grant: state.grant, isDeveloper, device: saved.device, devKey, unlock, signOut, lock }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ grant: state.grant, isDeveloper, device: saved.device, devKey, unlock, signOut, lock, profile: { office: saved.request?.office || undefined, phone: saved.request?.phone || undefined } }}>{children}</Ctx.Provider>
 }
 
 /** First entry after the developer's approval: the user picks the password asked for on every later entry. */

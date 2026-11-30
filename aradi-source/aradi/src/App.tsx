@@ -14,13 +14,15 @@ import Register from './pages/Register'
 import Report from './pages/Report'
 import Reports from './pages/Reports'
 import Settings from './pages/Settings'
+import Suggest, { useOutboxDelivery } from './pages/Suggest'
 import { useRoute } from './state'
 
-const NAV = [['', '🏠 الرئيسية'], ['archive', '🗂️ الأرشيف'], ['agenda', '📅 المواعيد'], ['basins', '📋 الأحواض'], ['reports', '📊 التقارير'], ['parcels', '🗺️ القطع والإرث'], ['people', '👥 الأشخاص'], ['settings', '⚙️ الإعدادات']] as const
+const NAV = [['', '🏠 الرئيسية'], ['archive', '🗂️ الأرشيف'], ['agenda', '📅 المواعيد'], ['basins', '📋 الأحواض'], ['reports', '📊 التقارير'], ['parcels', '🗺️ القطع والإرث'], ['people', '👥 الأشخاص'], ['suggest', '📮 اقتراحات'], ['settings', '⚙️ الإعدادات']] as const
 
 export default function App() {
   const [page = '', id] = useRoute()
   const auth = useAuth()
+  useOutboxDelivery()
   if (page === 'report' && id) return <Report id={id} />
   if (page === 'reply' && id) return <ReplyPrint id={id} />
   if (page === 'register') return <Register />
@@ -42,6 +44,7 @@ export default function App() {
         : page === 'basins' ? <Basins />
         : page === 'reports' ? <Reports />
         : page === 'developer' ? <Developer />
+        : page === 'suggest' ? <Suggest />
         : page === 'archive' ? <Archive key={id ?? ''} preset={id} />
         : page === 'doc' && id ? <DocPage id={id} />
         : <Dashboard />}
