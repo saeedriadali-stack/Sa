@@ -17,7 +17,8 @@ export default defineConfig(({ mode }) => ({
           VitePWA({
             registerType: 'prompt',
             includeAssets: ['icon.svg'],
-            workbox: { cleanupOutdatedCaches: true, globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+            // Another app is published under /aradi/ on the same site; this app's offline worker must not answer for its pages.
+            workbox: { cleanupOutdatedCaches: true, navigateFallbackDenylist: [/\/aradi(\/|$)/], globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
             manifest: {
               name: 'صيدليتي — دليل الأدوية',
               short_name: 'صيدليتي',
