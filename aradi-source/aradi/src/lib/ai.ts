@@ -19,6 +19,8 @@ const DocSchema = z.object({
 })
 const ReportSchema = z.object({ text: z.string(), office: z.string(), month: z.string(), values: z.array(z.object({ id: z.string(), value: z.number() })), notes: z.string() })
 const PostSchema = z.object({ text: z.string(), rows: z.array(z.object({ locality: z.string(), blockNo: z.string(), blockName: z.string(), kind: z.enum(['rights', 'claims', 'announcement', 'other']), postedAt: z.string() })) })
+const SeizureSchema = z.object({ text: z.string(), number: z.string(), date: z.string(), source: z.string(), people: z.array(z.object({ name: z.string(), idNo: z.string(), amount: z.string() })) })
+export type AiSeizure = z.infer<typeof SeizureSchema>
 export type AiDoc = z.infer<typeof DocSchema>
 export type AiReport = z.infer<typeof ReportSchema>
 export type AiPost = z.infer<typeof PostSchema>
@@ -125,4 +127,13 @@ kind: ${Object.entries(POSTING).map(([k, v]) => `${k} = ${v}`).join('، ')}.`)
 
 export function postsFromAi(a: AiPost, fallbackDate: string): Omit<Posting, 'id' | 'source'>[] {
   return a.rows.flatMap(r => { const blockNo = digits(r.blockNo); return blockNo ? [{ locality: r.locality.trim(), blockNo, blockName: text(r.blockName), kind: r.kind as PostingKind, postedAt: iso(r.postedAt) ?? fallbackDate }] : [] })
+}
+
+export const readSeizure = (file: File) => read(file, SeizureSchema, `هذا كتاب حجز (تحفظي أو تنفيذي) على أموال أو أملاك شخص أو أكثر، أو كتاب رفع حجز.
+number: رقم الكتاب أو القضية التنفيذية كما هو مكتوب. date: تاريخ الكتاب. source: الجهة التي أصدرته كما هي مكتوبة (دائرة التنفيذ، المحكمة…).
+people: سطر لكل شخص وقع عليه الحجز فقط (المحجوز عليه / المحكوم عليه / المدين)، لا طالب الحجز ولا الموظفين. name: الاسم كاملاً كما هو مكتوب. idNo: رقم الهوية بالأرقام فقط إن ذُكر. amount: المبلغ المحجوز لأجله مع عملته إن ذُكر.`)
+
+export function seizuresFromAi(a: AiSeizure) {
+  return { text: a.text, number: text(a.number), date: iso(a.date), source: text(a.source),
+    people: a.people.flatMap(p => (p.name.trim().split(/\s+/).length >= 2 ? [{ name: p.name.trim(), idNo: /^\d{7,10}$/.test(p.idNo.trim()) ? p.idNo.trim() : undefined, amount: text(p.amount) }] : [])) }
 }
