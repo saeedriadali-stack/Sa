@@ -33,7 +33,7 @@ export default function DocPage({ id }: { id: string }) {
   if (!d) return <p className="muted">الكتاب غير موجود. <a href="#/archive">الأرشيف</a></p>
   const now = today(), st = statusOf(d, now)
   const set = (fn: (x: Doc) => void) => update(db2 => fn(db2.docs.find(x => x.id === id)!))
-  const text = (k: 'number' | 'outNumber' | 'subject' | 'parties' | 'locality' | 'blockNo' | 'parcelNo' | 'notes' | 'sourceName') =>
+  const text = (k: 'number' | 'outNumber' | 'subject' | 'parties' | 'locality' | 'blockNo' | 'parcelNo' | 'notes' | 'sourceName' | 'requested') =>
     ({ value: d[k] ?? '', onChange: (e: { target: { value: string } }) => set(x => { x[k] = e.target.value || undefined }) })
   const date = (k: 'date' | 'nextHearing' | 'replyDue' | 'repliedAt') =>
     ({ type: 'date', value: d[k] ?? '', onChange: (e: { target: { value: string } }) => set(x => { x[k] = e.target.value || undefined }) })
@@ -109,6 +109,8 @@ export default function DocPage({ id }: { id: string }) {
         <Field label="رقم كتاب الرد الصادر"><input dir="ltr" className="num wide" {...text('outNumber')} disabled={!d.replied} /></Field>
         <Field label="موعد الجلسة القادمة" hint={d.nextHearing && d.nextHearing < now ? 'هذا الموعد مضى — سجّل ما جرى فيها ثم حدد التالية' : undefined}><input {...date('nextHearing')} /></Field>
       </div>
+      <div className="form"><Field label="المطلوب من الدائرة" wide><input {...text('requested')} /></Field></div>
+      {d.evidence && <details className="evidence"><summary>من أين أُخذت التواريخ؟ (راجعها مقابل الكتاب)</summary><pre className="doctext">{d.evidence}</pre></details>}
       <h3>سجل الجلسات</h3>
       {!(d.hearings?.length) && <p className="muted">لا جلسات مسجّلة بعد.</p>}
       {(d.hearings ?? []).map((h, i) => <div key={i} className="inline wrap hearing">

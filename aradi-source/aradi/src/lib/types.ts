@@ -49,6 +49,10 @@ export interface Doc {
   outNumber?: string
   /** Sessions already held, oldest first; `nextHearing` is the one still to come. */
   hearings?: { date: string; note?: string }[]
+  /** What the paper asks the department to do, in a line. */
+  requested?: string
+  /** The sentences of the paper each date was taken from, for a quick check by eye. */
+  evidence?: string
   text?: string; files: DocFile[]; notes?: string
 }
 

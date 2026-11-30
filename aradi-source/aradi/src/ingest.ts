@@ -13,6 +13,17 @@ export function blankDoc(db: Db, x: Partial<Doc> = {}): Doc {
   return { id: uid(), source: 'settlement', replied: false, files: [], ...x, kind, receivedAt, needsReply, serial: nextSerial(db, kind), replyDue: needsReply ? defaultDue(db, kind, receivedAt) : undefined }
 }
 
+/**
+ * When the reply is due. A date the paper itself sets wins; a reply wanted before the coming session (always so for مشروحات)
+ * is due the day before it, if that is sooner than the usual allowance.
+ */
+export function replyDeadline(doc: Doc, hint: { replyBy?: string; beforeHearing?: boolean } = {}): string | undefined {
+  if (!doc.needsReply) return undefined
+  if (hint.replyBy) return hint.replyBy
+  const eve = doc.nextHearing && (hint.beforeHearing || doc.kind === 'annotation') ? addDays(doc.nextHearing, -1) : undefined
+  return eve && (!doc.replyDue || eve < doc.replyDue) ? eve : doc.replyDue
+}
+
 /** Store the file, read it, and turn what was read into a draft record. A file that cannot be read is still archived. */
 export async function ingest(db: Db, file: File, onProgress: (m: string, f?: number) => void): Promise<{ doc: Doc; problem?: string }> {
   const fileId = uid()
@@ -22,7 +33,7 @@ export async function ingest(db: Db, file: File, onProgress: (m: string, f?: num
     try {
       onProgress('القراءة بالذكاء الاصطناعي…')
       const ai = await import('./lib/ai')
-      fromAi = ai.docFromAi(await ai.readDocument(file)); text = fromAi.text ?? ''
+      fromAi = ai.docFromAi(await ai.readDocument(file, onProgress)); text = fromAi.text ?? ''
     } catch (e) { problem = `${e instanceof Error ? e.message : String(e)} قُرئ الملف على الجهاز بدلاً من ذلك.` }
   }
   if (!fromAi) try {
@@ -35,6 +46,8 @@ export async function ingest(db: Db, file: File, onProgress: (m: string, f?: num
   // What the AI did not find is left empty; the on-device rules only fill in when the AI was not used.
   const found = fromAi ? Object.fromEntries(Object.entries(fromAi).filter(([k, v]) => k !== 'text' && v !== undefined)) as Partial<Doc> : extract(text)
   const match = found.blockNo && found.parcelNo ? db.parcels.find(p => p.blockNo === found.blockNo && p.parcelNo === found.parcelNo) : undefined
-  const doc = blankDoc(db, { ...found, text, parcelId: match?.id, files: [{ id: fileId, name: file.name, type: file.type, size: file.size }] })
+  const { heldOn, beforeHearing, replyBy, ...fields } = found as Partial<Doc> & { heldOn?: string; beforeHearing?: boolean; replyBy?: string }
+  const doc = blankDoc(db, { ...fields, text, parcelId: match?.id, files: [{ id: fileId, name: file.name, type: file.type, size: file.size }], hearings: heldOn ? [{ date: heldOn, note: 'الجلسة المنعقدة المذكورة في الكتاب' }] : undefined })
+  doc.replyDue = replyDeadline(doc, { replyBy, beforeHearing })
   return { doc, problem }
 }

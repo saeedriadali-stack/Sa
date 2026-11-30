@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth'
-import { aiKey, aiOn, setAiKey, setAiOn } from '../lib/aikey'
+import { aiDouble, aiLevel, setAiDouble, setAiLevel, type AiLevel, aiKey, aiOn, setAiKey, setAiOn } from '../lib/aikey'
 import { KIND, KIND_ORDER, daysBetween, today } from '../lib/archive'
 import { clearFiles, dumpFiles, restoreFiles } from '../lib/files'
 import { backupFiles, emptyDb, exportJson, importJson } from '../lib/store'
@@ -113,7 +113,7 @@ function Install() {
 
 /** Optional: let Claude read uploaded scans instead of the on-device reader. */
 function AiSettings() {
-  const [key, setKey] = useState(aiKey); const [on, setOn] = useState(aiOn)
+  const [key, setKey] = useState(aiKey); const [on, setOn] = useState(aiOn); const [level, setLevel] = useState(aiLevel); const [double, setDouble] = useState(aiDouble)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null); const [busy, setBusy] = useState(false)
   const test = async () => {
     setBusy(true); setMsg(null); setAiKey(key)
@@ -130,6 +130,11 @@ function AiSettings() {
       <label className="field wide"><span>مفتاح Anthropic API</span><input type="password" dir="ltr" autoComplete="off" placeholder="sk-ant-…" value={key} onChange={e => { setKey(e.target.value); setAiKey(e.target.value); if (!e.target.value.trim()) { setAiOn(false); setOn(false) } }} /></label>
     </div>
     <label className="check"><input type="checkbox" checked={on} disabled={!key.trim()} onChange={e => { setAiOn(e.target.checked); setOn(e.target.checked) }} /><span>استعمل الذكاء الاصطناعي في قراءة الملفات المرفوعة</span></label>
+    <div className="form">
+      <label className="field wide"><span>قوة القراءة</span><select value={level} disabled={!on} onChange={e => { const l = e.target.value as AiLevel; setAiLevel(l); setLevel(l) }}>
+        <option value="standard">عادية — Claude Opus 5.5</option><option value="max">القصوى — Claude Fable 5.2 (أقوى نموذج، بنحو ضعف التكلفة وأبطأ)</option></select></label>
+    </div>
+    <label className="check"><input type="checkbox" checked={double} disabled={!on} onChange={e => { setAiDouble(e.target.checked); setDouble(e.target.checked) }} /><span>قراءة مزدوجة لكتب المحاكم: قراءة ثم مراجعة ثانية لكل تاريخ ورقم مقابل الصورة (أدق، بضعف التكلفة)</span></label>
     <div className="inline wrap"><button className="btn" disabled={!key.trim() || busy} onClick={test}>{busy ? 'جارٍ الاختبار…' : 'اختبر المفتاح'}</button>
       <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noreferrer">الحصول على مفتاح ↗</a></div>
     {msg && <p className={msg.ok ? 'note' : 'refuse'} role="status">{msg.text}</p>}

@@ -62,3 +62,22 @@ test('agenda, hearing log and register export', () => {
   const lines = docsCsv(db, '2026-11-15').split('\r\n')
   expect(lines).toHaveLength(4); expect(lines[1]).toContain('"حدود, وجيران"'); expect(lines[1]).toContain('بانتظار الرد')
 })
+
+import { replyDeadline } from '../src/ingest'
+test('the session held and the session to come are told apart by their wording', () => {
+  const r = extract('محكمة تسوية قلقيلية\nالتاريخ: 5/11/2026\nقررت المحكمة في جلستها المنعقدة بتاريخ 3/11/2026 مخاطبتكم لتزويدنا بمشروحاتكم حول القطعة رقم 23 من الحوض رقم 11 قبل موعد الجلسة المقرر بتاريخ 24/11/2026')
+  expect(r).toMatchObject({ kind: 'annotation', date: '2026-11-05', heldOn: '2026-11-03', nextHearing: '2026-11-24', beforeHearing: true })
+  expect(extract('الرقم 45/2026\nتقرر تأجيل الدعوى إلى يوم الأحد الموافق 6/12/2026\nتحريراً في 12/11/2026')).toMatchObject({ date: '2026-11-12', nextHearing: '2026-12-06' })
+  expect(extract('التاريخ 12/11/2026\nفي الجلسة المنعقدة بتاريخ 10/11/2026 تقرر رد الاعتراض')).toMatchObject({ date: '2026-11-12', heldOn: '2026-11-10' })
+  expect(extract('التاريخ 12/11/2026\nفي الجلسة المنعقدة بتاريخ 10/11/2026 تقرر رد الاعتراض').nextHearing).toBeUndefined()
+})
+
+test('annotations are due the day before the coming session', () => {
+  const d = (x: object) => ({ ...doc({ id: 'x', needsReply: true, replyDue: '2026-11-30', nextHearing: '2026-11-24' }), ...x })
+  expect(replyDeadline(d({ kind: 'annotation' }))).toBe('2026-11-23')
+  expect(replyDeadline(d({ kind: 'objection' }))).toBe('2026-11-30')
+  expect(replyDeadline(d({ kind: 'objection' }), { beforeHearing: true })).toBe('2026-11-23')
+  expect(replyDeadline(d({ kind: 'annotation', nextHearing: '2026-12-20' }))).toBe('2026-11-30') // the usual allowance is sooner
+  expect(replyDeadline(d({ kind: 'annotation' }), { replyBy: '2026-11-18' })).toBe('2026-11-18')
+  expect(replyDeadline(d({ kind: 'annotation', needsReply: false }))).toBeUndefined()
+})
