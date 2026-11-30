@@ -1,398 +1,352 @@
 {
  "source": "https://www.pla.pna.ps/ar/Work/8/%D9%82%D9%84%D9%82%D9%8A%D9%84%D9%8A%D8%A9",
  "governorate": "قلقيلية",
- "fetchedAt": "2026-11-30T20:16:09.122Z",
+ "fetchedAt": "2026-11-30T20:28:55.569Z",
  "items": [
+  {
+   "village": "حجة",
+   "blockNo": "15",
+   "postedAt": "2026-11-25",
+   "title": "جدول حقوق حجة حوض 15",
+   "pdf": "https://docs.pla.pna.ps/?file=305-1773307139.pdf"
+  },
   {
    "village": "عزون",
    "blockNo": "10",
    "quarterNo": "3",
-   "title": "جدول حقوق عزون حوض 10 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=58-1795511485.pdf",
    "postedAt": "2026-11-12",
-   "uploadedAt": "2026-11-24"
+   "title": "جدول حقوق عزون حوض 10 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=58-1795511485.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "24",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 24 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=704-1795511523.pdf",
    "postedAt": "2026-11-12",
-   "uploadedAt": "2026-11-24"
+   "title": "جدول حقوق عزون حوض 24 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=704-1795511523.pdf"
   },
   {
    "village": "صير",
    "blockNo": "12",
-   "title": "جدول حقوق صير حوض 12",
-   "pdf": "https://docs.pla.pna.ps/?file=920-1794827167.pdf",
    "postedAt": "2026-11-05",
-   "uploadedAt": "2026-11-16"
+   "title": "جدول حقوق صير حوض 12",
+   "pdf": "https://docs.pla.pna.ps/?file=920-1794827167.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "12",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 12 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=728-1794827557.pdf",
    "postedAt": "2026-11-05",
-   "uploadedAt": "2026-11-16"
+   "title": "جدول حقوق عزون حوض 12 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=728-1794827557.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "12",
    "quarterNo": "3",
-   "title": "جدول حقوق عزون حوض 12 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=406-1794827638.pdf",
    "postedAt": "2026-11-05",
-   "uploadedAt": "2026-11-16"
+   "title": "جدول حقوق عزون حوض 12 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=406-1794827638.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "10",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 10 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=274-1794127212.pdf",
    "postedAt": "2026-10-29",
-   "uploadedAt": "2026-11-08"
+   "title": "جدول حقوق عزون حوض 10 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=274-1794127212.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "23",
    "quarterNo": "5",
-   "title": "جدول حقوق عزون حوض 23 حي 5",
-   "pdf": "https://docs.pla.pna.ps/?file=357-1794824225.pdf",
    "postedAt": "2026-10-29",
-   "uploadedAt": "2026-11-16"
+   "title": "جدول حقوق عزون حوض 23 حي 5",
+   "pdf": "https://docs.pla.pna.ps/?file=357-1794824225.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "24",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 24 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=48-1794824263.pdf",
    "postedAt": "2026-10-29",
-   "uploadedAt": "2026-11-16"
+   "title": "جدول حقوق عزون حوض 24 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=48-1794824263.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "25",
    "quarterNo": "3",
-   "title": "جدول حقوق عزون حوض 25 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=878-1794824181.pdf",
    "postedAt": "2026-10-29",
-   "uploadedAt": "2026-11-16"
+   "title": "جدول حقوق عزون حوض 25 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=878-1794824181.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "40",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 40 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=751-1794824304.pdf",
    "postedAt": "2026-10-29",
-   "uploadedAt": "2026-11-16"
+   "title": "جدول حقوق عزون حوض 40 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=751-1794824304.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "40",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 40 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=963-1794824351.pdf",
    "postedAt": "2026-10-29",
-   "uploadedAt": "2026-11-16"
+   "title": "جدول حقوق عزون حوض 40 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=963-1794824351.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "7",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 7 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=942-1794823761.pdf",
    "postedAt": "2026-10-28",
-   "uploadedAt": "2026-11-16"
+   "title": "جدول حقوق كفر ثلث حوض 7 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=942-1794823761.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "17",
    "quarterNo": "4",
-   "title": "جدول حقوق كفر ثلث حوض 17 حي 4",
-   "pdf": "https://docs.pla.pna.ps/?file=342-1794823590.pdf",
    "postedAt": "2026-10-28",
-   "uploadedAt": "2026-11-16"
+   "title": "جدول حقوق كفر ثلث حوض 17 حي 4",
+   "pdf": "https://docs.pla.pna.ps/?file=342-1794823590.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "18",
    "quarterNo": "3",
-   "title": "جدول حقوق كفر ثلث حوض 18 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=207-1794823806.pdf",
    "postedAt": "2026-10-28",
-   "uploadedAt": "2026-11-16"
+   "title": "جدول حقوق كفر ثلث حوض 18 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=207-1794823806.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "18",
    "quarterNo": "4",
-   "title": "جدول حقوق كفر ثلث حوض 18حي 4",
-   "pdf": "https://docs.pla.pna.ps/?file=166-1794823874.pdf",
    "postedAt": "2026-10-28",
-   "uploadedAt": "2026-11-16"
+   "title": "جدول حقوق كفر ثلث حوض 18حي 4",
+   "pdf": "https://docs.pla.pna.ps/?file=166-1794823874.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "19",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 19 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=816-1794823720.pdf",
    "postedAt": "2026-10-28",
-   "uploadedAt": "2026-11-16"
+   "title": "جدول حقوق كفر ثلث حوض 19 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=816-1794823720.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "24",
    "quarterNo": "3",
-   "title": "جدول حقوق كفر ثلث حوض 24 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=321-1794824045.pdf",
    "postedAt": "2026-10-28",
-   "uploadedAt": "2026-11-16"
+   "title": "جدول حقوق كفر ثلث حوض 24 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=321-1794824045.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "35",
-   "title": "جدول حقوق عزون حوض 35",
-   "pdf": "https://docs.pla.pna.ps/?file=735-1794124779.pdf",
    "postedAt": "2026-10-15",
-   "uploadedAt": "2026-11-08"
+   "title": "جدول حقوق عزون حوض 35",
+   "pdf": "https://docs.pla.pna.ps/?file=735-1794124779.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "30",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 30 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=718-1792568701.pdf",
    "postedAt": "2026-10-11",
-   "uploadedAt": "2026-10-21"
+   "title": "جدول حقوق عزون حوض 30 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=718-1792568701.pdf"
   },
   {
    "village": "جينصافوط",
    "blockNo": "24",
    "quarterNo": "2",
-   "title": "جدول حقوق جينصافوط حوض 24 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=157-1789897306.pdf",
    "postedAt": "2026-09-07",
-   "uploadedAt": "2026-09-20"
+   "title": "جدول حقوق جينصافوط حوض 24 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=157-1789897306.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "20",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 20 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=876-1787563687.pdf",
    "postedAt": "2026-08-20",
-   "uploadedAt": "2026-08-24"
+   "title": "جدول حقوق عزون حوض 20 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=876-1787563687.pdf"
   },
   {
    "village": "جينصافوط",
    "blockNo": "33",
    "quarterNo": "1",
-   "title": "جدول حقوق جينصافوط حوض 33 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=566-1787563292.pdf",
    "postedAt": "2026-08-19",
-   "uploadedAt": "2026-08-24"
+   "title": "جدول حقوق جينصافوط حوض 33 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=566-1787563292.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "2",
    "quarterNo": "2",
+   "postedAt": "2026-08-12",
    "title": "جدول حقوق جيوس حوض 2 حي 2 -قطع 58+59",
    "pdf": "https://docs.pla.pna.ps/?file=286-1788337307.pdf",
-   "extra": "قطع 58+59",
-   "postedAt": "2026-08-12",
-   "uploadedAt": "2026-09-02"
+   "extra": "قطع 58+59"
   },
   {
    "village": "الفندق",
    "blockNo": "14",
-   "title": "جدول حقوق الفندق حوض 14",
-   "pdf": "https://docs.pla.pna.ps/?file=832-1787120858.pdf",
    "postedAt": "2026-08-11",
-   "uploadedAt": "2026-08-19"
+   "title": "جدول حقوق الفندق حوض 14",
+   "pdf": "https://docs.pla.pna.ps/?file=832-1787120858.pdf"
   },
   {
    "village": "الفندق",
    "blockNo": "14",
-   "title": "جدول حقوق الفندق حوض 14",
-   "pdf": "https://docs.pla.pna.ps/?file=243-1786864697.pdf",
    "postedAt": "2026-08-11",
-   "uploadedAt": "2026-08-16"
+   "title": "جدول حقوق الفندق حوض 14",
+   "pdf": "https://docs.pla.pna.ps/?file=243-1786864697.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "27",
    "quarterNo": "3",
-   "title": "جدول حقوق كفر ثلث حوض 27 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=9-1793814428.pdf",
    "postedAt": "2026-07-29",
-   "uploadedAt": "2026-11-04"
+   "title": "جدول حقوق كفر ثلث حوض 27 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=9-1793814428.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "44",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 44 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=406-1783316929.pdf",
    "postedAt": "2026-07-02",
-   "uploadedAt": "2026-07-06"
+   "title": "جدول حقوق عزون حوض 44 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=406-1783316929.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "44",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 44 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=959-1783317087.pdf",
    "postedAt": "2026-06-25",
-   "uploadedAt": "2026-07-06"
+   "title": "جدول حقوق عزون حوض 44 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=959-1783317087.pdf"
   },
   {
    "village": "جينصافوط",
    "blockNo": "3",
-   "title": "جدول حقوق جينصافوط حوض 3",
-   "pdf": "https://docs.pla.pna.ps/?file=899-1782202826.pdf",
    "postedAt": "2026-06-18",
-   "uploadedAt": "2026-06-23"
+   "title": "جدول حقوق جينصافوط حوض 3",
+   "pdf": "https://docs.pla.pna.ps/?file=899-1782202826.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "22",
    "quarterNo": "3",
-   "title": "جدول حقوق كفر ثلث حوض 22 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=62-1782203410.pdf",
    "postedAt": "2026-06-18",
-   "uploadedAt": "2026-06-23"
+   "title": "جدول حقوق كفر ثلث حوض 22 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=62-1782203410.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "30",
    "quarterNo": "1",
-   "title": "جدول حقوق حجة حوض 30 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=113-1782203031.pdf",
    "postedAt": "2026-06-17",
-   "uploadedAt": "2026-06-23"
+   "title": "جدول حقوق حجة حوض 30 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=113-1782203031.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "31",
-   "title": "جدول حقوق حجة حوض 31",
-   "pdf": "https://docs.pla.pna.ps/?file=787-1782202971.pdf",
    "postedAt": "2026-06-17",
-   "uploadedAt": "2026-06-23"
+   "title": "جدول حقوق حجة حوض 31",
+   "pdf": "https://docs.pla.pna.ps/?file=787-1782202971.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "32",
    "quarterNo": "2",
-   "title": "جدول حقوق حجة حوض 32 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=941-1782203304.pdf",
    "postedAt": "2026-06-17",
-   "uploadedAt": "2026-06-23"
+   "title": "جدول حقوق حجة حوض 32 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=941-1782203304.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "13",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 13 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=338-1779700031.pdf",
    "postedAt": "2026-05-21",
-   "uploadedAt": "2026-05-25"
+   "title": "جدول حقوق عزون حوض 13 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=338-1779700031.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "13",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 13 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=773-1779700226.pdf",
    "postedAt": "2026-05-21",
-   "uploadedAt": "2026-05-25"
+   "title": "جدول حقوق عزون حوض 13 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=773-1779700226.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "1",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 1 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=718-1777363689.pdf",
    "postedAt": "2026-04-22",
-   "uploadedAt": "2026-04-28"
+   "title": "جدول حقوق كفر ثلث حوض 1 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=718-1777363689.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "1",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 1 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=798-1776851996.pdf",
    "postedAt": "2026-04-22",
-   "uploadedAt": "2026-04-22"
+   "title": "جدول حقوق كفر ثلث حوض 1 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=798-1776851996.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "17",
    "quarterNo": "3",
-   "title": "جدول حقوق كفر ثلث حوض 17 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=388-1776584236.pdf",
    "postedAt": "2026-04-15",
-   "uploadedAt": "2026-04-19"
+   "title": "جدول حقوق كفر ثلث حوض 17 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=388-1776584236.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "14",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 14 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=262-1776583919.pdf",
    "postedAt": "2026-04-14",
-   "uploadedAt": "2026-04-19"
+   "title": "جدول حقوق عزون حوض 14 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=262-1776583919.pdf"
   },
   {
    "village": "جينصافوط",
    "blockNo": "32",
-   "title": "جدول حقوق جينصافوط حوض 32",
-   "pdf": "https://docs.pla.pna.ps/?file=282-1775542210.pdf",
    "postedAt": "2026-03-26",
-   "uploadedAt": "2026-04-07"
-  },
-  {
-   "village": "حجة",
-   "blockNo": "15",
-   "title": "جدول حقوق حجة حوض 15",
-   "pdf": "https://docs.pla.pna.ps/?file=305-1773307139.pdf",
-   "postedAt": "2026-03-12",
-   "uploadedAt": "2026-03-12",
-   "siteDate": "2026-11-25",
-   "doubt": "after-upload"
+   "title": "جدول حقوق جينصافوط حوض 32",
+   "pdf": "https://docs.pla.pna.ps/?file=282-1775542210.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "32",
    "quarterNo": "1",
-   "title": "جدول حقوق حجة حوض 32 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=827-1773306911.pdf",
    "postedAt": "2026-02-15",
-   "uploadedAt": "2026-03-12"
+   "title": "جدول حقوق حجة حوض 32 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=827-1773306911.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "29",
+   "postedAt": "2025-11-27",
    "title": "جدول حقوق جيت حوض 29 -قطعة 173",
    "pdf": "https://docs.pla.pna.ps/?file=572-1764751407.pdf",
-   "extra": "قطعة 173",
-   "postedAt": "2025-11-27",
-   "uploadedAt": "2025-12-03"
+   "extra": "قطعة 173"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "10",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 10 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=516-1764750994.pdf",
    "postedAt": "2025-11-27",
-   "uploadedAt": "2025-12-03"
+   "title": "جدول حقوق كفر ثلث حوض 10 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=516-1764750994.pdf"
   },
   {
    "village": "الفندق",
@@ -400,10 +354,9 @@
    "blockName": "الحرايق",
    "quarterNo": "1",
    "quarter": "الشمالي",
-   "title": "جدول حقوق حوض الحرايق 4 حي 1 الشمالي",
-   "pdf": "https://docs.pla.pna.ps/?file=1-1758531284.pdf",
    "postedAt": "2025-08-28",
-   "uploadedAt": "2025-09-22"
+   "title": "جدول حقوق حوض الحرايق 4 حي 1 الشمالي",
+   "pdf": "https://docs.pla.pna.ps/?file=1-1758531284.pdf"
   },
   {
    "village": "الفندق",
@@ -411,10 +364,9 @@
    "blockName": "الواد الاحمر",
    "quarterNo": "1",
    "quarter": "الشمالي",
-   "title": "جدول حقوق حوض الواد الاحمر رقم 9 حي 1 الشمالي",
-   "pdf": "https://docs.pla.pna.ps/?file=1-1758531360.pdf",
    "postedAt": "2025-08-28",
-   "uploadedAt": "2025-09-22"
+   "title": "جدول حقوق حوض الواد الاحمر رقم 9 حي 1 الشمالي",
+   "pdf": "https://docs.pla.pna.ps/?file=1-1758531360.pdf"
   },
   {
    "village": "الفندق",
@@ -422,19 +374,17 @@
    "blockName": "الواد الاحمر",
    "quarterNo": "2",
    "quarter": "الجنوبي",
-   "title": "جدول حقوق الواد الاحمر رقم 9 حي 2 الجنوبي",
-   "pdf": "https://docs.pla.pna.ps/?file=1-1758531422.pdf",
    "postedAt": "2025-08-28",
-   "uploadedAt": "2025-09-22"
+   "title": "جدول حقوق الواد الاحمر رقم 9 حي 2 الجنوبي",
+   "pdf": "https://docs.pla.pna.ps/?file=1-1758531422.pdf"
   },
   {
    "village": "جينصافوط",
    "blockNo": "34",
    "blockName": "واد خالد",
-   "title": "جدول حقوق حوض واد خالد رقم 34",
-   "pdf": "https://docs.pla.pna.ps/?file=1-1758531221.pdf",
    "postedAt": "2025-08-28",
-   "uploadedAt": "2025-09-22"
+   "title": "جدول حقوق حوض واد خالد رقم 34",
+   "pdf": "https://docs.pla.pna.ps/?file=1-1758531221.pdf"
   },
   {
    "village": "كفر ثلث",
@@ -442,10 +392,9 @@
    "blockName": "قطاين أبو سيف",
    "quarterNo": "3",
    "quarter": "بير حنون",
-   "title": "جدول حقوق حوض قطاين أبو سيف رقم 4 حي 3 بير حنون",
-   "pdf": "https://docs.pla.pna.ps/?file=1-1758531054.pdf",
    "postedAt": "2025-08-04",
-   "uploadedAt": "2025-09-22"
+   "title": "جدول حقوق حوض قطاين أبو سيف رقم 4 حي 3 بير حنون",
+   "pdf": "https://docs.pla.pna.ps/?file=1-1758531054.pdf"
   },
   {
    "village": "كفر ثلث",
@@ -453,2939 +402,2617 @@
    "blockName": "منزلة صبح",
    "quarterNo": "2",
    "quarter": "شقيف السلام",
-   "title": "جدول حقوق حوض منزلة صبح رقم 24 حي 2 شقيف السلام",
-   "pdf": "https://docs.pla.pna.ps/?file=1-1758531130.pdf",
    "postedAt": "2025-08-04",
-   "uploadedAt": "2025-09-22"
+   "title": "جدول حقوق حوض منزلة صبح رقم 24 حي 2 شقيف السلام",
+   "pdf": "https://docs.pla.pna.ps/?file=1-1758531130.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "7",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 7 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=947-1753769543.pdf",
    "postedAt": "2025-07-27",
-   "uploadedAt": "2025-07-29"
+   "title": "جدول حقوق عزون حوض 7 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=947-1753769543.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "26",
    "quarterNo": "1",
-   "title": "جدول حقوق حجة حوض 26 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=524-1752992273.pdf",
    "postedAt": "2025-07-16",
-   "uploadedAt": "2025-07-20"
+   "title": "جدول حقوق حجة حوض 26 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=524-1752992273.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "26",
    "quarterNo": "2",
-   "title": "جدول حقوق حجة حوض 26 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=916-1752993210.pdf",
    "postedAt": "2025-07-16",
-   "uploadedAt": "2025-07-20"
+   "title": "جدول حقوق حجة حوض 26 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=916-1752993210.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "36",
-   "title": "جدول حقوق حجة حوض 36",
-   "pdf": "https://docs.pla.pna.ps/?file=483-1752993249.pdf",
    "postedAt": "2025-07-16",
-   "uploadedAt": "2025-07-20"
+   "title": "جدول حقوق حجة حوض 36",
+   "pdf": "https://docs.pla.pna.ps/?file=483-1752993249.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "11",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 11 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=223-1748775536.pdf",
    "postedAt": "2025-06-01",
-   "uploadedAt": "2025-06-01"
+   "title": "جدول حقوق عزون حوض 11 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=223-1748775536.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "28",
-   "title": "جدول حقوق عزون حوض 28",
-   "pdf": "https://docs.pla.pna.ps/?file=629-1748775499.pdf",
    "postedAt": "2025-06-01",
-   "uploadedAt": "2025-06-01"
+   "title": "جدول حقوق عزون حوض 28",
+   "pdf": "https://docs.pla.pna.ps/?file=629-1748775499.pdf"
   },
   {
    "village": "الفندق",
    "blockNo": "3",
-   "title": "جدول حقوق الفندق حوض 3",
-   "pdf": "https://docs.pla.pna.ps/?file=743-1746517591.pdf",
    "postedAt": "2025-04-08",
-   "uploadedAt": "2025-05-06"
+   "title": "جدول حقوق الفندق حوض 3",
+   "pdf": "https://docs.pla.pna.ps/?file=743-1746517591.pdf"
   },
   {
    "village": "جينصافوط",
    "blockNo": "7",
-   "title": "جدول حقوق جينصافوط حوض 7",
-   "pdf": "https://docs.pla.pna.ps/?file=428-1746517656.pdf",
    "postedAt": "2025-04-08",
-   "uploadedAt": "2025-05-06"
+   "title": "جدول حقوق جينصافوط حوض 7",
+   "pdf": "https://docs.pla.pna.ps/?file=428-1746517656.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "27",
    "quarterNo": "1",
-   "title": "جدول حقوق حجة حوض 27 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=671-1746517485.pdf",
    "postedAt": "2025-04-08",
-   "uploadedAt": "2025-05-06"
+   "title": "جدول حقوق حجة حوض 27 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=671-1746517485.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "27",
    "quarterNo": "2",
-   "title": "جدول حقوق حجة حوض 27 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=618-1746517397.pdf",
    "postedAt": "2025-04-08",
-   "uploadedAt": "2025-05-06"
+   "title": "جدول حقوق حجة حوض 27 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=618-1746517397.pdf"
   },
   {
    "village": "الفندق",
    "blockNo": "5",
-   "title": "جدول حقوق الفندق حوض 5",
-   "pdf": "https://docs.pla.pna.ps/?file=456-1744627766.pdf",
    "postedAt": "2025-03-17",
-   "uploadedAt": "2025-04-14"
+   "title": "جدول حقوق الفندق حوض 5",
+   "pdf": "https://docs.pla.pna.ps/?file=456-1744627766.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "10",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر ثلث حوض 10 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=595-1740563396.pdf",
    "postedAt": "2025-02-12",
-   "uploadedAt": "2025-02-26"
+   "title": "جدول حقوق كفر ثلث حوض 10 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=595-1740563396.pdf"
   },
   {
    "village": "جينصافوط",
    "blockNo": "31",
-   "title": "جدول حقوق جينصافوط حوض 31",
-   "pdf": "https://docs.pla.pna.ps/?file=850-1740563128.pdf",
    "postedAt": "2025-02-09",
-   "uploadedAt": "2025-02-26"
+   "title": "جدول حقوق جينصافوط حوض 31",
+   "pdf": "https://docs.pla.pna.ps/?file=850-1740563128.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "25",
-   "title": "جدول حقوق حجة حوض 25",
-   "pdf": "https://docs.pla.pna.ps/?file=211-1740563008.pdf",
    "postedAt": "2025-02-06",
-   "uploadedAt": "2025-02-26"
+   "title": "جدول حقوق حجة حوض 25",
+   "pdf": "https://docs.pla.pna.ps/?file=211-1740563008.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "11",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 11 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=922-1740563264.pdf",
    "postedAt": "2025-02-06",
-   "uploadedAt": "2025-02-26"
+   "title": "جدول حقوق عزون حوض 11 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=922-1740563264.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "1",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر ثلث حوض 1 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=247-1739270967.pdf",
    "postedAt": "2025-01-28",
-   "uploadedAt": "2025-02-11"
+   "title": "جدول حقوق كفر ثلث حوض 1 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=247-1739270967.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "19",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر ثلث حوض 19 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=602-1739271108.pdf",
    "postedAt": "2025-01-28",
-   "uploadedAt": "2025-02-11"
+   "title": "جدول حقوق كفر ثلث حوض 19 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=602-1739271108.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "24",
-   "title": "جدول حقوق حجة حوض 24",
-   "pdf": "https://docs.pla.pna.ps/?file=456-1737016610.pdf",
    "postedAt": "2025-01-12",
-   "uploadedAt": "2025-01-16"
+   "title": "جدول حقوق حجة حوض 24",
+   "pdf": "https://docs.pla.pna.ps/?file=456-1737016610.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "33",
-   "title": "جدول حقوق حجة حوض 33",
-   "pdf": "https://docs.pla.pna.ps/?file=303-1737016551.pdf",
    "postedAt": "2025-01-12",
-   "uploadedAt": "2025-01-16"
+   "title": "جدول حقوق حجة حوض 33",
+   "pdf": "https://docs.pla.pna.ps/?file=303-1737016551.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "6",
    "quarterNo": "3",
-   "title": "جدول حقوق عزون حوض 6 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=973-1736068731.pdf",
    "postedAt": "2024-12-31",
-   "uploadedAt": "2025-01-05"
+   "title": "جدول حقوق عزون حوض 6 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=973-1736068731.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "14",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 14 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=588-1725264359.pdf",
    "postedAt": "2024-09-01",
-   "uploadedAt": "2024-09-02"
+   "title": "جدول حقوق عزون حوض 14 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=588-1725264359.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "15",
-   "title": "جدول حقوق عزون حوض 15",
-   "pdf": "https://docs.pla.pna.ps/?file=671-1725264305.pdf",
    "postedAt": "2024-09-01",
-   "uploadedAt": "2024-09-02"
+   "title": "جدول حقوق عزون حوض 15",
+   "pdf": "https://docs.pla.pna.ps/?file=671-1725264305.pdf"
   },
   {
    "village": "جينصافوط",
    "blockNo": "19",
-   "title": "جدول حقوق جينصافوط حوض 19",
-   "pdf": "https://docs.pla.pna.ps/?file=540-1723705866.pdf",
    "postedAt": "2024-08-01",
-   "uploadedAt": "2024-08-15"
+   "title": "جدول حقوق جينصافوط حوض 19",
+   "pdf": "https://docs.pla.pna.ps/?file=540-1723705866.pdf"
   },
   {
    "village": "صير",
    "blockNo": "18",
    "quarterNo": "2",
-   "title": "جدول حقوق صير حوض 18 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=806-1722849269.pdf",
    "postedAt": "2024-07-16",
-   "uploadedAt": "2024-08-05"
+   "title": "جدول حقوق صير حوض 18 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=806-1722849269.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "16",
-   "title": "جدول حقوق عزون حوض 16",
-   "pdf": "https://docs.pla.pna.ps/?file=717-1721552733.pdf",
    "postedAt": "2024-07-11",
-   "uploadedAt": "2024-07-21"
+   "title": "جدول حقوق عزون حوض 16",
+   "pdf": "https://docs.pla.pna.ps/?file=717-1721552733.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "29",
-   "title": "جدول حقوق عزون حوض 29",
-   "pdf": "https://docs.pla.pna.ps/?file=806-1721552779.pdf",
    "postedAt": "2024-07-11",
-   "uploadedAt": "2024-07-21"
+   "title": "جدول حقوق عزون حوض 29",
+   "pdf": "https://docs.pla.pna.ps/?file=806-1721552779.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "32",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 32 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=597-1721552879.pdf",
    "postedAt": "2024-07-11",
-   "uploadedAt": "2024-07-21"
+   "title": "جدول حقوق عزون حوض 32 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=597-1721552879.pdf"
   },
   {
    "village": "صير",
    "blockNo": "5",
-   "title": "جدول حقوق صير حوض 5",
-   "pdf": "https://docs.pla.pna.ps/?file=380-1719914509.pdf",
    "postedAt": "2024-06-30",
-   "uploadedAt": "2024-07-02"
+   "title": "جدول حقوق صير حوض 5",
+   "pdf": "https://docs.pla.pna.ps/?file=380-1719914509.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "11",
-   "title": "جدول حقوق حجة حوض 11",
-   "pdf": "https://docs.pla.pna.ps/?file=834-1719914453.pdf",
    "postedAt": "2024-06-13",
-   "uploadedAt": "2024-07-02"
+   "title": "جدول حقوق حجة حوض 11",
+   "pdf": "https://docs.pla.pna.ps/?file=834-1719914453.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "29",
-   "title": "جدول حقوق جيت حوض 29",
-   "pdf": "https://docs.pla.pna.ps/?file=791-1719914382.pdf",
    "postedAt": "2024-06-12",
-   "uploadedAt": "2024-07-02"
+   "title": "جدول حقوق جيت حوض 29",
+   "pdf": "https://docs.pla.pna.ps/?file=791-1719914382.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "3",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 3 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=713-1717919785.pdf",
    "postedAt": "2024-06-04",
-   "uploadedAt": "2024-06-09"
+   "title": "جدول حقوق كفر ثلث حوض 3 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=713-1717919785.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "3",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر ثلث حوض 3 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=379-1717919913.pdf",
    "postedAt": "2024-06-04",
-   "uploadedAt": "2024-06-09"
+   "title": "جدول حقوق كفر ثلث حوض 3 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=379-1717919913.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "19",
    "quarterNo": "3",
-   "title": "جدول حقوق كفر ثلث حوض 19 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=176-1717919596.pdf",
    "postedAt": "2024-06-04",
-   "uploadedAt": "2024-06-09"
+   "title": "جدول حقوق كفر ثلث حوض 19 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=176-1717919596.pdf"
   },
   {
    "village": "الفندق",
    "blockNo": "11",
-   "title": "جدول حقوق الفندق حوض 11",
-   "pdf": "https://docs.pla.pna.ps/?file=289-1721027719.pdf",
    "postedAt": "2024-06-03",
-   "uploadedAt": "2024-07-15"
+   "title": "جدول حقوق الفندق حوض 11",
+   "pdf": "https://docs.pla.pna.ps/?file=289-1721027719.pdf"
   },
   {
    "village": "الفندق",
    "blockNo": "12",
-   "title": "جدول حقوق الفندق حوض 12",
-   "pdf": "https://docs.pla.pna.ps/?file=789-1721027767.pdf",
    "postedAt": "2024-06-03",
-   "uploadedAt": "2024-07-15"
+   "title": "جدول حقوق الفندق حوض 12",
+   "pdf": "https://docs.pla.pna.ps/?file=789-1721027767.pdf"
   },
   {
    "village": "جينصافوط",
    "blockNo": "5",
-   "title": "جدول حقوق جينصافوط حوض 5",
-   "pdf": "https://docs.pla.pna.ps/?file=618-1717497567.pdf",
    "postedAt": "2024-05-30",
-   "uploadedAt": "2024-06-04"
+   "title": "جدول حقوق جينصافوط حوض 5",
+   "pdf": "https://docs.pla.pna.ps/?file=618-1717497567.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "9",
    "quarterNo": "3",
-   "title": "جدول حقوق حجة حوض 9 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=646-1716806480.pdf",
    "postedAt": "2024-05-12",
-   "uploadedAt": "2024-05-27"
+   "title": "جدول حقوق حجة حوض 9 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=646-1716806480.pdf"
   },
   {
    "village": "جينصافوط",
    "blockNo": "8",
-   "title": "جدول حقوق جينصافوط حوض 8",
-   "pdf": "https://docs.pla.pna.ps/?file=200-1712223033.pdf",
    "postedAt": "2024-03-17",
-   "uploadedAt": "2024-04-04"
+   "title": "جدول حقوق جينصافوط حوض 8",
+   "pdf": "https://docs.pla.pna.ps/?file=200-1712223033.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "6",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 6 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=540-1712223092.pdf",
    "postedAt": "2024-03-14",
-   "uploadedAt": "2024-04-04"
+   "title": "جدول حقوق عزون حوض 6 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=540-1712223092.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "12",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 12 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=796-1712223119.pdf",
    "postedAt": "2024-03-14",
-   "uploadedAt": "2024-04-04"
+   "title": "جدول حقوق عزون حوض 12 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=796-1712223119.pdf"
   },
   {
    "village": "صير",
    "blockNo": "1",
-   "title": "جدول حقوق صير حوض 1",
-   "pdf": "https://docs.pla.pna.ps/?file=199-1713776244.pdf",
    "postedAt": "2024-02-06",
-   "uploadedAt": "2024-04-22"
+   "title": "جدول حقوق صير حوض 1",
+   "pdf": "https://docs.pla.pna.ps/?file=199-1713776244.pdf"
   },
   {
    "village": "الفندق",
    "blockNo": "13",
-   "title": "جدول حقوق الفندق حوض 13",
-   "pdf": "https://docs.pla.pna.ps/?file=644-1707298677.pdf",
    "postedAt": "2024-01-23",
-   "uploadedAt": "2024-02-07"
+   "title": "جدول حقوق الفندق حوض 13",
+   "pdf": "https://docs.pla.pna.ps/?file=644-1707298677.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "7",
-   "title": "جدول حقوق حجة حوض 7",
-   "pdf": "https://docs.pla.pna.ps/?file=657-1707298490.pdf",
    "postedAt": "2024-01-23",
-   "uploadedAt": "2024-02-07"
+   "title": "جدول حقوق حجة حوض 7",
+   "pdf": "https://docs.pla.pna.ps/?file=657-1707298490.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "10",
    "quarterNo": "1",
-   "title": "جدول حقوق حجة حوض 10 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=707-1707298385.pdf",
    "postedAt": "2024-01-23",
-   "uploadedAt": "2024-02-07"
+   "title": "جدول حقوق حجة حوض 10 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=707-1707298385.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "10",
    "quarterNo": "2",
-   "title": "جدول حقوق حجة حوض 10 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=786-1707298353.pdf",
    "postedAt": "2024-01-23",
-   "uploadedAt": "2024-02-07"
+   "title": "جدول حقوق حجة حوض 10 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=786-1707298353.pdf"
   },
   {
    "village": "صير",
    "blockNo": "8",
-   "title": "جدول حقوق صير حوض 8",
-   "pdf": "https://docs.pla.pna.ps/?file=850-1707298186.pdf",
    "postedAt": "2024-01-23",
-   "uploadedAt": "2024-02-07"
+   "title": "جدول حقوق صير حوض 8",
+   "pdf": "https://docs.pla.pna.ps/?file=850-1707298186.pdf"
   },
   {
    "village": "صير",
    "blockNo": "17",
-   "title": "جدول حقوق صير حوض 17",
-   "pdf": "https://docs.pla.pna.ps/?file=214-1707298274.pdf",
    "postedAt": "2024-01-23",
-   "uploadedAt": "2024-02-07"
+   "title": "جدول حقوق صير حوض 17",
+   "pdf": "https://docs.pla.pna.ps/?file=214-1707298274.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "18",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر ثلث حوض 18 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=666-1707298820.pdf",
    "postedAt": "2024-01-23",
-   "uploadedAt": "2024-02-07"
+   "title": "جدول حقوق كفر ثلث حوض 18 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=666-1707298820.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "22",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر ثلث حوض 22 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=168-1707298854.pdf",
    "postedAt": "2024-01-23",
-   "uploadedAt": "2024-02-07"
+   "title": "جدول حقوق كفر ثلث حوض 22 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=168-1707298854.pdf"
   },
   {
    "village": "جينصافوط",
    "blockNo": "1",
-   "title": "جدول حقوق جينصافوط حوض 1",
-   "pdf": "https://docs.pla.pna.ps/?file=844-1704369470.pdf",
    "postedAt": "2023-09-27",
-   "uploadedAt": "2024-01-04"
+   "title": "جدول حقوق جينصافوط حوض 1",
+   "pdf": "https://docs.pla.pna.ps/?file=844-1704369470.pdf"
   },
   {
    "village": "جينصافوط",
    "blockNo": "28",
-   "title": "جداول حقوق جينصافوط حوض 28",
-   "pdf": "https://docs.pla.pna.ps/?file=708-1692517044.pdf",
    "postedAt": "2023-08-10",
-   "uploadedAt": "2023-08-20"
+   "title": "جداول حقوق جينصافوط حوض 28",
+   "pdf": "https://docs.pla.pna.ps/?file=708-1692517044.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "20",
    "quarterNo": "2",
-   "title": "جداول حقوق عزون حوض 20 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=179-1692518749.pdf",
    "postedAt": "2023-07-27",
-   "uploadedAt": "2023-08-20"
+   "title": "جداول حقوق عزون حوض 20 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=179-1692518749.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "3",
    "quarterNo": "2",
-   "title": "جداول حقوق حجة حوض 3 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=766-1690707265.pdf",
    "postedAt": "2023-07-25",
-   "uploadedAt": "2023-07-30"
+   "title": "جداول حقوق حجة حوض 3 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=766-1690707265.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "27",
    "quarterNo": "4",
-   "title": "جدول حقوق كفر ثلث حوض 27 حي 4",
-   "pdf": "https://docs.pla.pna.ps/?file=177-1689068028.pdf",
    "postedAt": "2023-06-22",
-   "uploadedAt": "2023-07-11"
+   "title": "جدول حقوق كفر ثلث حوض 27 حي 4",
+   "pdf": "https://docs.pla.pna.ps/?file=177-1689068028.pdf"
   },
   {
    "village": "جينصافوط",
    "blockNo": "9",
-   "title": "جدول حقوق جينصافوط حوض 9",
-   "pdf": "https://docs.pla.pna.ps/?file=263-1687068786.pdf",
    "postedAt": "2023-05-28",
-   "uploadedAt": "2023-06-18"
+   "title": "جدول حقوق جينصافوط حوض 9",
+   "pdf": "https://docs.pla.pna.ps/?file=263-1687068786.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "8",
    "quarterNo": "2",
-   "title": "جدول حقوق حجة حوض 8 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=321-1687068760.pdf",
    "postedAt": "2023-05-24",
-   "uploadedAt": "2023-06-18"
+   "title": "جدول حقوق حجة حوض 8 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=321-1687068760.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "27",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر ثلث حوض 27 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=420-1687068729.pdf",
    "postedAt": "2023-05-04",
-   "uploadedAt": "2023-06-18"
+   "title": "جدول حقوق كفر ثلث حوض 27 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=420-1687068729.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "7",
    "quarterNo": "3",
-   "title": "جدول حقوق كفر ثلث حوض 7 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=654-1681892609.pdf",
    "postedAt": "2023-04-11",
-   "uploadedAt": "2023-04-19"
+   "title": "جدول حقوق كفر ثلث حوض 7 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=654-1681892609.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "18",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 18 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=548-1681892631.pdf",
    "postedAt": "2023-04-11",
-   "uploadedAt": "2023-04-19"
+   "title": "جدول حقوق كفر ثلث حوض 18 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=548-1681892631.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "30",
    "quarterNo": "4",
-   "title": "جدول حقوق عزون حوض 30 حي 4",
-   "pdf": "https://docs.pla.pna.ps/?file=801-1681892557.pdf",
    "postedAt": "2023-04-06",
-   "uploadedAt": "2023-04-19"
+   "title": "جدول حقوق عزون حوض 30 حي 4",
+   "pdf": "https://docs.pla.pna.ps/?file=801-1681892557.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "15",
    "quarterNo": "2",
-   "title": "جداول حقوق كفر ثلث حوض 15 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=379-1681892515.pdf",
    "postedAt": "2023-04-02",
-   "uploadedAt": "2023-04-19"
+   "title": "جداول حقوق كفر ثلث حوض 15 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=379-1681892515.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "8",
    "quarterNo": "1",
-   "title": "جداول حقوق حجة حوض 8 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=864-1680681021.pdf",
    "postedAt": "2023-03-23",
-   "uploadedAt": "2023-04-05"
+   "title": "جداول حقوق حجة حوض 8 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=864-1680681021.pdf"
   },
   {
    "village": "صير",
    "blockNo": "3",
-   "title": "جداول حقوق صير حوض 3",
-   "pdf": "https://docs.pla.pna.ps/?file=963-1680680994.pdf",
    "postedAt": "2023-03-22",
-   "uploadedAt": "2023-04-05"
+   "title": "جداول حقوق صير حوض 3",
+   "pdf": "https://docs.pla.pna.ps/?file=963-1680680994.pdf"
   },
   {
    "village": "صير",
    "blockNo": "13",
-   "title": "جدول حقوق صير حوض 13",
-   "pdf": "https://docs.pla.pna.ps/?file=802-1679565075.pdf",
    "postedAt": "2023-03-09",
-   "uploadedAt": "2023-03-23"
+   "title": "جدول حقوق صير حوض 13",
+   "pdf": "https://docs.pla.pna.ps/?file=802-1679565075.pdf"
   },
   {
    "village": "جينصافوط",
    "blockNo": "2",
    "quarterNo": "2",
-   "title": "جدول حقوق جينصافوط حوض 2 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=666-1678697247.pdf",
    "postedAt": "2023-03-07",
-   "uploadedAt": "2023-03-13"
+   "title": "جدول حقوق جينصافوط حوض 2 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=666-1678697247.pdf"
   },
   {
    "village": "جينصافوط",
    "blockNo": "20",
-   "title": "جداول حقوق جينصافوط حوض 20",
-   "pdf": "https://docs.pla.pna.ps/?file=251-1678697236.pdf",
    "postedAt": "2023-03-07",
-   "uploadedAt": "2023-03-13"
+   "title": "جداول حقوق جينصافوط حوض 20",
+   "pdf": "https://docs.pla.pna.ps/?file=251-1678697236.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "29",
-   "title": "جدول حقوق حجة حوض 29",
-   "pdf": "https://docs.pla.pna.ps/?file=461-1678003433.pdf",
    "postedAt": "2023-02-19",
-   "uploadedAt": "2023-03-05"
+   "title": "جدول حقوق حجة حوض 29",
+   "pdf": "https://docs.pla.pna.ps/?file=461-1678003433.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "27",
-   "title": "جدول حقوق عزون حوض 27",
-   "pdf": "https://docs.pla.pna.ps/?file=962-1678003546.pdf",
    "postedAt": "2023-02-19",
-   "uploadedAt": "2023-03-05"
+   "title": "جدول حقوق عزون حوض 27",
+   "pdf": "https://docs.pla.pna.ps/?file=962-1678003546.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "1",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 1 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=749-1676876495.pdf",
    "postedAt": "2023-02-15",
-   "uploadedAt": "2023-02-20"
+   "title": "جدول حقوق عزون حوض 1 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=749-1676876495.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "38",
    "quarterNo": "5",
-   "title": "جدول حقوق كفر قدوم حوض 38 حي 5",
-   "pdf": "https://docs.pla.pna.ps/?file=424-1676453934.pdf",
    "postedAt": "2023-02-12",
-   "uploadedAt": "2023-02-15"
+   "title": "جدول حقوق كفر قدوم حوض 38 حي 5",
+   "pdf": "https://docs.pla.pna.ps/?file=424-1676453934.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "38",
    "quarterNo": "6",
-   "title": "جدول حقوق كفر قدوم حوض 38 حي 6",
-   "pdf": "https://docs.pla.pna.ps/?file=200-1676363044.pdf",
    "postedAt": "2023-02-12",
-   "uploadedAt": "2023-02-14"
+   "title": "جدول حقوق كفر قدوم حوض 38 حي 6",
+   "pdf": "https://docs.pla.pna.ps/?file=200-1676363044.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "31",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 31 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=119-1675235733.pdf",
    "postedAt": "2023-01-17",
-   "uploadedAt": "2023-02-01"
+   "title": "جدول حقوق عزون حوض 31 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=119-1675235733.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "9",
    "quarterNo": "2",
-   "title": "جدول حقوق حجة حوض 9 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=537-1674373874.pdf",
    "postedAt": "2023-01-08",
-   "uploadedAt": "2023-01-22"
+   "title": "جدول حقوق حجة حوض 9 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=537-1674373874.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "21",
    "quarterNo": "3",
-   "title": "جدول حقوق عزون 21 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=158-1674373832.pdf",
    "postedAt": "2023-01-03",
-   "uploadedAt": "2023-01-22"
+   "title": "جدول حقوق عزون 21 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=158-1674373832.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "6",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر ثلث حوض 6 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=915-1672904693.pdf",
    "postedAt": "2022-12-21",
-   "uploadedAt": "2023-01-05"
+   "title": "جدول حقوق كفر ثلث حوض 6 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=915-1672904693.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "27",
    "quarterNo": "5",
-   "title": "جدول حقوق كفر ثلث حوض 27 حي 5",
-   "pdf": "https://docs.pla.pna.ps/?file=266-1672904796.pdf",
    "postedAt": "2022-12-21",
-   "uploadedAt": "2023-01-05"
+   "title": "جدول حقوق كفر ثلث حوض 27 حي 5",
+   "pdf": "https://docs.pla.pna.ps/?file=266-1672904796.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "9",
    "quarterNo": "1",
-   "title": "جدول حقوق حجة حوض 9 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=363-1669013764.pdf",
    "postedAt": "2022-11-13",
-   "uploadedAt": "2022-11-21"
+   "title": "جدول حقوق حجة حوض 9 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=363-1669013764.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "18",
-   "title": "جدول حقوق عزون حوض 18",
-   "pdf": "https://docs.pla.pna.ps/?file=656-1669013811.pdf",
    "postedAt": "2022-11-13",
-   "uploadedAt": "2022-11-21"
+   "title": "جدول حقوق عزون حوض 18",
+   "pdf": "https://docs.pla.pna.ps/?file=656-1669013811.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "38",
    "quarterNo": "7",
-   "title": "جدول حقوق كفر قدوم حوض 38 حي 7",
-   "pdf": "https://docs.pla.pna.ps/?file=671-1667892870.pdf",
    "postedAt": "2022-11-03",
-   "uploadedAt": "2022-11-08"
+   "title": "جدول حقوق كفر قدوم حوض 38 حي 7",
+   "pdf": "https://docs.pla.pna.ps/?file=671-1667892870.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "38",
    "quarterNo": "8",
-   "title": "جدول حقوق كفر قدوم حوض 38 حي 8",
-   "pdf": "https://docs.pla.pna.ps/?file=750-1667892898.pdf",
    "postedAt": "2022-11-03",
-   "uploadedAt": "2022-11-08"
+   "title": "جدول حقوق كفر قدوم حوض 38 حي 8",
+   "pdf": "https://docs.pla.pna.ps/?file=750-1667892898.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "10",
-   "title": "جدول حقوق سنيريا حوض 10",
-   "pdf": "https://docs.pla.pna.ps/?file=117-1668324293.pdf",
    "postedAt": "2022-10-11",
-   "uploadedAt": "2022-11-13"
+   "title": "جدول حقوق سنيريا حوض 10",
+   "pdf": "https://docs.pla.pna.ps/?file=117-1668324293.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "20",
    "quarterNo": "2",
-   "title": "جدول حقوق سنيريا حوض 20حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=471-1668324324.pdf",
    "postedAt": "2022-10-11",
-   "uploadedAt": "2022-11-13"
+   "title": "جدول حقوق سنيريا حوض 20حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=471-1668324324.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "24",
-   "title": "جدول حقوق كفر قدوم حوض 24",
-   "pdf": "https://docs.pla.pna.ps/?file=425-1663138756.pdf",
    "postedAt": "2022-09-08",
-   "uploadedAt": "2022-09-14"
+   "title": "جدول حقوق كفر قدوم حوض 24",
+   "pdf": "https://docs.pla.pna.ps/?file=425-1663138756.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "6",
    "quarterNo": "3",
-   "title": "جدول حقوق كفر ثلث حوض 6 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=350-1663138682.pdf",
    "postedAt": "2022-09-07",
-   "uploadedAt": "2022-09-14"
+   "title": "جدول حقوق كفر ثلث حوض 6 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=350-1663138682.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "15",
    "quarterNo": "3",
-   "title": "جدول حقوق كفر ثلث حوض 15 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=362-1663138708.pdf",
    "postedAt": "2022-09-07",
-   "uploadedAt": "2022-09-14"
+   "title": "جدول حقوق كفر ثلث حوض 15 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=362-1663138708.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "20",
    "quarterNo": "1",
-   "title": "جدول حقوق سنيريا حوض 20 حي1",
-   "pdf": "https://docs.pla.pna.ps/?file=114-1662636244.pdf",
    "postedAt": "2022-09-01",
-   "uploadedAt": "2022-09-08"
+   "title": "جدول حقوق سنيريا حوض 20 حي1",
+   "pdf": "https://docs.pla.pna.ps/?file=114-1662636244.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "22",
    "quarterNo": "1",
-   "title": "جدول حقوق سنيريا حوض 22 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=990-1662636276.pdf",
    "postedAt": "2022-09-01",
-   "uploadedAt": "2022-09-08"
+   "title": "جدول حقوق سنيريا حوض 22 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=990-1662636276.pdf"
   },
   {
    "village": "صير",
    "blockNo": "18",
    "quarterNo": "1",
-   "title": "جدول حقوق صير حوض 18 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=341-1662636213.pdf",
    "postedAt": "2022-09-01",
-   "uploadedAt": "2022-09-08"
+   "title": "جدول حقوق صير حوض 18 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=341-1662636213.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "38",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر قدوم حوض 38 حي1",
-   "pdf": "https://docs.pla.pna.ps/?file=727-1662636182.pdf",
    "postedAt": "2022-08-31",
-   "uploadedAt": "2022-09-08"
+   "title": "جدول حقوق كفر قدوم حوض 38 حي1",
+   "pdf": "https://docs.pla.pna.ps/?file=727-1662636182.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "38",
    "quarterNo": "3",
-   "title": "جدول حقوق كفر قدوم حوض 38 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=438-1662636158.pdf",
    "postedAt": "2022-08-31",
-   "uploadedAt": "2022-09-08"
+   "title": "جدول حقوق كفر قدوم حوض 38 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=438-1662636158.pdf"
   },
   {
    "village": "جينصافوط",
    "blockNo": "4",
-   "title": "جدول حقوق جينصافوط حوض 4",
-   "pdf": "https://docs.pla.pna.ps/?file=198-1662636120.pdf",
    "postedAt": "2022-08-29",
-   "uploadedAt": "2022-09-08"
+   "title": "جدول حقوق جينصافوط حوض 4",
+   "pdf": "https://docs.pla.pna.ps/?file=198-1662636120.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "23",
    "quarterNo": "3",
-   "title": "جدول حقوق عزون حوض 23 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=548-1662636085.pdf",
    "postedAt": "2022-08-16",
-   "uploadedAt": "2022-09-08"
+   "title": "جدول حقوق عزون حوض 23 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=548-1662636085.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "12",
-   "title": "جدول حقوق سنيريا حوض 12",
-   "pdf": "https://docs.pla.pna.ps/?file=368-1660644094.pdf",
    "postedAt": "2022-08-07",
-   "uploadedAt": "2022-08-16"
+   "title": "جدول حقوق سنيريا حوض 12",
+   "pdf": "https://docs.pla.pna.ps/?file=368-1660644094.pdf"
   },
   {
    "village": "قلقيلية",
    "blockNo": "7582",
-   "title": "جدول حقوق قلقيلية حوض 7582",
-   "pdf": "https://docs.pla.pna.ps/?file=164-1660644118.pdf",
    "postedAt": "2022-08-02",
-   "uploadedAt": "2022-08-16"
+   "title": "جدول حقوق قلقيلية حوض 7582",
+   "pdf": "https://docs.pla.pna.ps/?file=164-1660644118.pdf"
   },
   {
    "village": "قلقيلية",
    "blockNo": "7583",
-   "title": "جدول حقوق قلقيلية حوض 7583",
-   "pdf": "https://docs.pla.pna.ps/?file=890-1660644136.pdf",
    "postedAt": "2022-08-02",
-   "uploadedAt": "2022-08-16"
+   "title": "جدول حقوق قلقيلية حوض 7583",
+   "pdf": "https://docs.pla.pna.ps/?file=890-1660644136.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "14",
-   "title": "جدول حقوق سنيريا حوض 14",
-   "pdf": "https://docs.pla.pna.ps/?file=199-1659854644.pdf",
    "postedAt": "2022-07-28",
-   "uploadedAt": "2022-08-07"
+   "title": "جدول حقوق سنيريا حوض 14",
+   "pdf": "https://docs.pla.pna.ps/?file=199-1659854644.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "18",
    "quarterNo": "1",
-   "title": "جدول حقوق سنيريا حوض 18حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=853-1659854663.pdf",
    "postedAt": "2022-07-28",
-   "uploadedAt": "2022-08-07"
+   "title": "جدول حقوق سنيريا حوض 18حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=853-1659854663.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "18",
    "quarterNo": "2",
-   "title": "جدول حقوق سنيريا حوض 18حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=761-1659854686.pdf",
    "postedAt": "2022-07-28",
-   "uploadedAt": "2022-08-07"
+   "title": "جدول حقوق سنيريا حوض 18حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=761-1659854686.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "38",
    "quarterNo": "4",
-   "title": "جدول حقوق كفر قدوم حوض 38 حي 4",
-   "pdf": "https://docs.pla.pna.ps/?file=184-1659338803.pdf",
    "postedAt": "2022-07-26",
-   "uploadedAt": "2022-08-01"
+   "title": "جدول حقوق كفر قدوم حوض 38 حي 4",
+   "pdf": "https://docs.pla.pna.ps/?file=184-1659338803.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "31",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 31 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=938-1657180686.pdf",
    "postedAt": "2022-06-30",
-   "uploadedAt": "2022-07-07"
+   "title": "جدول حقوق عزون حوض 31 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=938-1657180686.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "33",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 33 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=113-1657180727.pdf",
    "postedAt": "2022-06-30",
-   "uploadedAt": "2022-07-07"
+   "title": "جدول حقوق عزون حوض 33 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=113-1657180727.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "24",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 24 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=599-1657180613.pdf",
    "postedAt": "2022-06-23",
-   "uploadedAt": "2022-07-07"
+   "title": "جدول حقوق كفر ثلث حوض 24 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=599-1657180613.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "31",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر ثلث حوض 31 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=101-1657180634.pdf",
    "postedAt": "2022-06-23",
-   "uploadedAt": "2022-07-07"
+   "title": "جدول حقوق كفر ثلث حوض 31 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=101-1657180634.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "40",
-   "title": "جدول حقوق كفر قدوم حوض 40",
-   "pdf": "https://docs.pla.pna.ps/?file=865-1655790351.pdf",
    "postedAt": "2022-06-09",
-   "uploadedAt": "2022-06-21"
+   "title": "جدول حقوق كفر قدوم حوض 40",
+   "pdf": "https://docs.pla.pna.ps/?file=865-1655790351.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "26",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 26 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=702-1654499953.pdf",
    "postedAt": "2022-05-29",
-   "uploadedAt": "2022-06-06"
+   "title": "جدول حقوق عزون حوض 26 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=702-1654499953.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "38",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر قدوم حوض 38 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=904-1654500211.pdf",
    "postedAt": "2022-05-25",
-   "uploadedAt": "2022-06-06"
+   "title": "جدول حقوق كفر قدوم حوض 38 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=904-1654500211.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "21",
    "quarterNo": "4",
-   "title": "جدول حقوق عزون حوض 21 حي 4",
-   "pdf": "https://docs.pla.pna.ps/?file=900-1654499931.pdf",
    "postedAt": "2022-05-19",
-   "uploadedAt": "2022-06-06"
+   "title": "جدول حقوق عزون حوض 21 حي 4",
+   "pdf": "https://docs.pla.pna.ps/?file=900-1654499931.pdf"
   },
   {
    "village": "قلقيلية",
    "blockNo": "7584",
-   "title": "جدول حقوق قلقيلية حوض 7584",
-   "pdf": "https://docs.pla.pna.ps/?file=588-1652179554.pdf",
    "postedAt": "2022-04-07",
-   "uploadedAt": "2022-05-10"
+   "title": "جدول حقوق قلقيلية حوض 7584",
+   "pdf": "https://docs.pla.pna.ps/?file=588-1652179554.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "8",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 8 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=534-1648107162.pdf",
    "postedAt": "2022-03-14",
-   "uploadedAt": "2022-03-24"
+   "title": "جدول حقوق كفر ثلث حوض 8 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=534-1648107162.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "26",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 26 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=584-1648107216.pdf",
    "postedAt": "2022-03-06",
-   "uploadedAt": "2022-03-24"
+   "title": "جدول حقوق عزون حوض 26 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=584-1648107216.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "32",
    "quarterNo": "3",
-   "title": "جدول حقوق عزون حوض 32 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=779-1648107238.pdf",
    "postedAt": "2022-03-06",
-   "uploadedAt": "2022-03-24"
+   "title": "جدول حقوق عزون حوض 32 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=779-1648107238.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "17",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 17 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=959-1648107189.pdf",
    "postedAt": "2022-03-03",
-   "uploadedAt": "2022-03-24"
+   "title": "جدول حقوق كفر ثلث حوض 17 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=959-1648107189.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "5",
    "quarterNo": "2",
-   "title": "جدول حقوق حجة حوض 5 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=494-1648107137.pdf",
    "postedAt": "2022-03-02",
-   "uploadedAt": "2022-03-24"
+   "title": "جدول حقوق حجة حوض 5 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=494-1648107137.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "8",
-   "title": "جدول حقوق سنيريا حوض 8",
-   "pdf": "https://docs.pla.pna.ps/?file=957-1649059652.pdf",
    "postedAt": "2022-03-02",
-   "uploadedAt": "2022-04-04"
+   "title": "جدول حقوق سنيريا حوض 8",
+   "pdf": "https://docs.pla.pna.ps/?file=957-1649059652.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "11",
-   "title": "جدول حقوق سنيريا حوض 11",
-   "pdf": "https://docs.pla.pna.ps/?file=505-1649059681.pdf",
    "postedAt": "2022-03-02",
-   "uploadedAt": "2022-04-04"
+   "title": "جدول حقوق سنيريا حوض 11",
+   "pdf": "https://docs.pla.pna.ps/?file=505-1649059681.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "32",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر ثلث حوض 32 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=993-1646122054.pdf",
    "postedAt": "2022-02-20",
-   "uploadedAt": "2022-03-01"
+   "title": "جدول حقوق كفر ثلث حوض 32 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=993-1646122054.pdf"
   },
   {
    "village": "صير",
    "blockNo": "4",
-   "title": "جدول حقوق صير حوض 4",
-   "pdf": "https://docs.pla.pna.ps/?file=951-1643701606.pdf",
    "postedAt": "2022-01-19",
-   "uploadedAt": "2022-02-01"
+   "title": "جدول حقوق صير حوض 4",
+   "pdf": "https://docs.pla.pna.ps/?file=951-1643701606.pdf"
   },
   {
    "village": "صير",
    "blockNo": "14",
-   "title": "جدول حقوق صير حوض 14",
-   "pdf": "https://docs.pla.pna.ps/?file=558-1643701628.pdf",
    "postedAt": "2022-01-19",
-   "uploadedAt": "2022-02-01"
+   "title": "جدول حقوق صير حوض 14",
+   "pdf": "https://docs.pla.pna.ps/?file=558-1643701628.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "21",
    "quarterNo": "1",
-   "title": "جدول حقوق سنيريا حوض 21 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=313-1643701659.pdf",
    "postedAt": "2022-01-18",
-   "uploadedAt": "2022-02-01"
+   "title": "جدول حقوق سنيريا حوض 21 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=313-1643701659.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "21",
    "quarterNo": "2",
-   "title": "جدول حقوق سنيريا حوض 21 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=422-1643701680.pdf",
    "postedAt": "2022-01-18",
-   "uploadedAt": "2022-02-01"
+   "title": "جدول حقوق سنيريا حوض 21 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=422-1643701680.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "34",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 34 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=178-1643701484.pdf",
    "postedAt": "2022-01-13",
-   "uploadedAt": "2022-02-01"
+   "title": "جدول حقوق عزون حوض 34 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=178-1643701484.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "19",
    "quarterNo": "3",
-   "title": "جدول حقوق جيوس حوض 19حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=688-1649059714.pdf",
    "postedAt": "2022-01-11",
-   "uploadedAt": "2022-04-04"
+   "title": "جدول حقوق جيوس حوض 19حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=688-1649059714.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "41",
-   "title": "جدول حقوق كفر قدوم حوض 41",
-   "pdf": "https://docs.pla.pna.ps/?file=776-1653198813.pdf",
    "postedAt": "2022-01-11",
-   "uploadedAt": "2022-05-22",
-   "doubt": "long-before-upload"
+   "title": "جدول حقوق كفر قدوم حوض 41",
+   "pdf": "https://docs.pla.pna.ps/?file=776-1653198813.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "3",
    "quarterNo": "1",
-   "title": "جدول حقوق حجة حوض 3 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=856-1641728865.pdf",
    "postedAt": "2022-01-05",
-   "uploadedAt": "2022-01-09"
+   "title": "جدول حقوق حجة حوض 3 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=856-1641728865.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "13",
    "quarterNo": "3",
-   "title": "جدول حقوق جيوس حوض 13 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=503-1641280244.pdf",
    "postedAt": "2021-12-30",
-   "uploadedAt": "2022-01-04"
+   "title": "جدول حقوق جيوس حوض 13 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=503-1641280244.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "19",
    "quarterNo": "5",
-   "title": "جدول حقوق جيوس حوض 19حي 5",
-   "pdf": "https://docs.pla.pna.ps/?file=207-1641280211.pdf",
    "postedAt": "2021-12-30",
-   "uploadedAt": "2022-01-04"
+   "title": "جدول حقوق جيوس حوض 19حي 5",
+   "pdf": "https://docs.pla.pna.ps/?file=207-1641280211.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "20",
    "quarterNo": "3",
-   "title": "جدول حقوق جيوس حوض 20 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=986-1641280188.pdf",
    "postedAt": "2021-12-30",
-   "uploadedAt": "2022-01-04"
+   "title": "جدول حقوق جيوس حوض 20 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=986-1641280188.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "6",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 6 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=397-1641280121.pdf",
    "postedAt": "2021-12-28",
-   "uploadedAt": "2022-01-04"
+   "title": "جدول حقوق كفر ثلث حوض 6 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=397-1641280121.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "1",
    "quarterNo": "5",
-   "title": "جدول حقوق كفر لاقف حوض 1 حي 5",
-   "pdf": "https://docs.pla.pna.ps/?file=777-1641280063.pdf",
    "postedAt": "2021-12-26",
-   "uploadedAt": "2022-01-04"
+   "title": "جدول حقوق كفر لاقف حوض 1 حي 5",
+   "pdf": "https://docs.pla.pna.ps/?file=777-1641280063.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "2",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر لاقف حوض 2 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=799-1641280079.pdf",
    "postedAt": "2021-12-26",
-   "uploadedAt": "2022-01-04"
+   "title": "جدول حقوق كفر لاقف حوض 2 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=799-1641280079.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "4",
-   "title": "جدول حقوق حجة حوض 4",
-   "pdf": "https://docs.pla.pna.ps/?file=963-1640600536.pdf",
    "postedAt": "2021-12-19",
-   "uploadedAt": "2021-12-27"
+   "title": "جدول حقوق حجة حوض 4",
+   "pdf": "https://docs.pla.pna.ps/?file=963-1640600536.pdf"
   },
   {
    "village": "قلقيلية",
    "blockNo": "7581",
-   "title": "جدول حقوق قلقيلية حوض 7581",
-   "pdf": "https://docs.pla.pna.ps/?file=599-1640600572.pdf",
    "postedAt": "2021-12-19",
-   "uploadedAt": "2021-12-27"
+   "title": "جدول حقوق قلقيلية حوض 7581",
+   "pdf": "https://docs.pla.pna.ps/?file=599-1640600572.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "9",
-   "title": "جدول حقوق سنيريا حوض 9",
-   "pdf": "https://docs.pla.pna.ps/?file=677-1640600455.pdf",
    "postedAt": "2021-12-16",
-   "uploadedAt": "2021-12-27"
+   "title": "جدول حقوق سنيريا حوض 9",
+   "pdf": "https://docs.pla.pna.ps/?file=677-1640600455.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "16",
-   "title": "جدول حقوق سنيريا حوض 16",
-   "pdf": "https://docs.pla.pna.ps/?file=358-1640600421.pdf",
    "postedAt": "2021-12-16",
-   "uploadedAt": "2021-12-27"
+   "title": "جدول حقوق سنيريا حوض 16",
+   "pdf": "https://docs.pla.pna.ps/?file=358-1640600421.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "20",
    "quarterNo": "3",
-   "title": "جدول حقوق كفر ثلث حوض 20 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=758-1638443845.pdf",
    "postedAt": "2021-11-22",
-   "uploadedAt": "2021-12-02"
+   "title": "جدول حقوق كفر ثلث حوض 20 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=758-1638443845.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "44",
-   "title": "جدول حقوق كفر قدوم حوض 44",
-   "pdf": "https://docs.pla.pna.ps/?file=906-1638443815.pdf",
    "postedAt": "2021-11-22",
-   "uploadedAt": "2021-12-02"
+   "title": "جدول حقوق كفر قدوم حوض 44",
+   "pdf": "https://docs.pla.pna.ps/?file=906-1638443815.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "36",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 36 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=706-1638443783.pdf",
    "postedAt": "2021-11-21",
-   "uploadedAt": "2021-12-02"
+   "title": "جدول حقوق عزون حوض 36 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=706-1638443783.pdf"
   },
   {
    "village": "قلقيلية",
    "blockNo": "7580",
-   "title": "جدول حقوق قلقيلية حوض 7580",
-   "pdf": "https://docs.pla.pna.ps/?file=317-1638443742.pdf",
    "postedAt": "2021-11-21",
-   "uploadedAt": "2021-12-02"
+   "title": "جدول حقوق قلقيلية حوض 7580",
+   "pdf": "https://docs.pla.pna.ps/?file=317-1638443742.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "18",
-   "title": "جدول حقوق حجة حوض 18",
-   "pdf": "https://docs.pla.pna.ps/?file=523-1636613200.pdf",
    "postedAt": "2021-11-01",
-   "uploadedAt": "2021-11-11"
+   "title": "جدول حقوق حجة حوض 18",
+   "pdf": "https://docs.pla.pna.ps/?file=523-1636613200.pdf"
   },
   {
    "village": "قلقيلية",
    "blockNo": "7579",
-   "title": "جدول حقوق قلقيلية حوض 7579",
-   "pdf": "https://docs.pla.pna.ps/?file=877-1636613163.pdf",
    "postedAt": "2021-11-01",
-   "uploadedAt": "2021-11-11"
+   "title": "جدول حقوق قلقيلية حوض 7579",
+   "pdf": "https://docs.pla.pna.ps/?file=877-1636613163.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "32",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 32حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=440-1635928922.pdf",
    "postedAt": "2021-10-28",
-   "uploadedAt": "2021-11-03"
+   "title": "جدول حقوق عزون حوض 32حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=440-1635928922.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "15",
    "quarterNo": "1",
-   "title": "جدول حقوق سنيريا حوض 15حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=223-1635056827.pdf",
    "postedAt": "2021-10-20",
-   "uploadedAt": "2021-10-24"
+   "title": "جدول حقوق سنيريا حوض 15حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=223-1635056827.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "15",
    "quarterNo": "3",
-   "title": "جدول حقوق سنيريا حوض 15حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=259-1635056865.pdf",
    "postedAt": "2021-10-20",
-   "uploadedAt": "2021-10-24"
+   "title": "جدول حقوق سنيريا حوض 15حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=259-1635056865.pdf"
   },
   {
    "village": "صير",
    "blockNo": "15",
-   "title": "جدول حقوق صير حوض 15",
-   "pdf": "https://docs.pla.pna.ps/?file=238-1635057117.pdf",
    "postedAt": "2021-10-20",
-   "uploadedAt": "2021-10-24"
+   "title": "جدول حقوق صير حوض 15",
+   "pdf": "https://docs.pla.pna.ps/?file=238-1635057117.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "19",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 19حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=888-1635056948.pdf",
    "postedAt": "2021-10-20",
-   "uploadedAt": "2021-10-24"
+   "title": "جدول حقوق عزون حوض 19حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=888-1635056948.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "23",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 23 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=265-1635056996.pdf",
    "postedAt": "2021-10-20",
-   "uploadedAt": "2021-10-24"
+   "title": "جدول حقوق عزون حوض 23 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=265-1635056996.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "42",
-   "title": "جدول حقوق كفر قدوم حوض 42",
-   "pdf": "https://docs.pla.pna.ps/?file=943-1635056603.pdf",
    "postedAt": "2021-10-12",
-   "uploadedAt": "2021-10-24"
+   "title": "جدول حقوق كفر قدوم حوض 42",
+   "pdf": "https://docs.pla.pna.ps/?file=943-1635056603.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "6",
-   "title": "جدول حقوق حجة حوض 6",
-   "pdf": "https://docs.pla.pna.ps/?file=153-1632816275.pdf",
    "postedAt": "2021-09-20",
-   "uploadedAt": "2021-09-28"
+   "title": "جدول حقوق حجة حوض 6",
+   "pdf": "https://docs.pla.pna.ps/?file=153-1632816275.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "19",
-   "title": "جدول حقوق كفر قدوم حوض 19",
-   "pdf": "https://docs.pla.pna.ps/?file=693-1632816215.pdf",
    "postedAt": "2021-09-20",
-   "uploadedAt": "2021-09-28"
+   "title": "جدول حقوق كفر قدوم حوض 19",
+   "pdf": "https://docs.pla.pna.ps/?file=693-1632816215.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "37",
-   "title": "جدول حقوق كفر قدوم حوض 37",
-   "pdf": "https://docs.pla.pna.ps/?file=765-1632816238.pdf",
    "postedAt": "2021-09-20",
-   "uploadedAt": "2021-09-28"
+   "title": "جدول حقوق كفر قدوم حوض 37",
+   "pdf": "https://docs.pla.pna.ps/?file=765-1632816238.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "6",
-   "title": "جدول حقوق جيوس حوض 6",
-   "pdf": "https://docs.pla.pna.ps/?file=435-1631701763.pdf",
    "postedAt": "2021-09-07",
-   "uploadedAt": "2021-09-15"
+   "title": "جدول حقوق جيوس حوض 6",
+   "pdf": "https://docs.pla.pna.ps/?file=435-1631701763.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "7",
    "quarterNo": "1",
-   "title": "جدول حقوق جيوس حوض 7 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=395-1631701798.pdf",
    "postedAt": "2021-09-07",
-   "uploadedAt": "2021-09-15"
+   "title": "جدول حقوق جيوس حوض 7 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=395-1631701798.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "7",
    "quarterNo": "2",
-   "title": "جدول حقوق جيوس حوض 7 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=645-1631701827.pdf",
    "postedAt": "2021-09-07",
-   "uploadedAt": "2021-09-15"
+   "title": "جدول حقوق جيوس حوض 7 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=645-1631701827.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "1",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 1 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=879-1631701857.pdf",
    "postedAt": "2021-09-07",
-   "uploadedAt": "2021-09-15"
+   "title": "جدول حقوق عزون حوض 1 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=879-1631701857.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "7",
-   "title": "جدول حقوق سنيريا حوض 7",
-   "pdf": "https://docs.pla.pna.ps/?file=472-1630918577.pdf",
    "postedAt": "2021-08-30",
-   "uploadedAt": "2021-09-06"
+   "title": "جدول حقوق سنيريا حوض 7",
+   "pdf": "https://docs.pla.pna.ps/?file=472-1630918577.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "15",
    "quarterNo": "2",
-   "title": "جدول حقوق سنيريا حوض 15حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=985-1630918598.pdf",
    "postedAt": "2021-08-30",
-   "uploadedAt": "2021-09-06"
+   "title": "جدول حقوق سنيريا حوض 15حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=985-1630918598.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "12",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر ثلث حوض 12 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=100-1630918742.pdf",
    "postedAt": "2021-08-30",
-   "uploadedAt": "2021-09-06"
+   "title": "جدول حقوق كفر ثلث حوض 12 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=100-1630918742.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "20",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر ثلث حوض 20 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=203-1630918772.pdf",
    "postedAt": "2021-08-30",
-   "uploadedAt": "2021-09-06"
+   "title": "جدول حقوق كفر ثلث حوض 20 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=203-1630918772.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "30",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر ثلث حوض 30 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=321-1630918796.pdf",
    "postedAt": "2021-08-30",
-   "uploadedAt": "2021-09-06"
+   "title": "جدول حقوق كفر ثلث حوض 30 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=321-1630918796.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "11",
    "quarterNo": "2",
-   "title": "جدول حقوق جيت حوض 11حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=130-1629355111.pdf",
    "postedAt": "2021-08-02",
-   "uploadedAt": "2021-08-19"
+   "title": "جدول حقوق جيت حوض 11حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=130-1629355111.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "4",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 4 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=869-1627297849.pdf",
    "postedAt": "2021-07-14",
-   "uploadedAt": "2021-07-26"
+   "title": "جدول حقوق عزون حوض 4 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=869-1627297849.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "5",
    "quarterNo": "1",
-   "title": "جدول حقوق حجة حوض 5 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=107-1627297813.pdf",
    "postedAt": "2021-07-11",
-   "uploadedAt": "2021-07-26"
+   "title": "جدول حقوق حجة حوض 5 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=107-1627297813.pdf"
   },
   {
    "village": "صير",
    "blockNo": "2",
-   "title": "جدول حقوق صير حوض 2",
-   "pdf": "https://docs.pla.pna.ps/?file=105-1626074571.pdf",
    "postedAt": "2021-07-08",
-   "uploadedAt": "2021-07-12"
+   "title": "جدول حقوق صير حوض 2",
+   "pdf": "https://docs.pla.pna.ps/?file=105-1626074571.pdf"
   },
   {
    "village": "صير",
    "blockNo": "6",
-   "title": "جدول حقوق صير حوض 6",
-   "pdf": "https://docs.pla.pna.ps/?file=312-1626074592.pdf",
    "postedAt": "2021-07-08",
-   "uploadedAt": "2021-07-12"
+   "title": "جدول حقوق صير حوض 6",
+   "pdf": "https://docs.pla.pna.ps/?file=312-1626074592.pdf"
   },
   {
    "village": "صير",
    "blockNo": "9",
-   "title": "جدول حقوق صير حوض 9",
-   "pdf": "https://docs.pla.pna.ps/?file=352-1626074660.pdf",
    "postedAt": "2021-07-08",
-   "uploadedAt": "2021-07-12"
+   "title": "جدول حقوق صير حوض 9",
+   "pdf": "https://docs.pla.pna.ps/?file=352-1626074660.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "4",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 4 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=467-1626074496.pdf",
    "postedAt": "2021-07-08",
-   "uploadedAt": "2021-07-12"
+   "title": "جدول حقوق عزون حوض 4 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=467-1626074496.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "19",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 19 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=633-1626074536.pdf",
    "postedAt": "2021-07-08",
-   "uploadedAt": "2021-07-12"
+   "title": "جدول حقوق عزون حوض 19 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=633-1626074536.pdf"
   },
   {
    "village": "سنيريا - عزون عتمة",
    "blockNo": "24",
    "quarterNo": "3",
-   "title": "جدول حقوق سنيريا - عزون عتمة حوض 24 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=769-1626074383.pdf",
    "postedAt": "2021-07-06",
-   "uploadedAt": "2021-07-12"
+   "title": "جدول حقوق سنيريا - عزون عتمة حوض 24 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=769-1626074383.pdf"
   },
   {
    "village": "سنيريا عزون عتمة",
    "blockNo": "24",
    "quarterNo": "4",
-   "title": "جدول حقوق سنيريا عزون عتمة حوض 24 حي 4",
-   "pdf": "https://docs.pla.pna.ps/?file=464-1626074414.pdf",
    "postedAt": "2021-07-06",
-   "uploadedAt": "2021-07-12"
+   "title": "جدول حقوق سنيريا عزون عتمة حوض 24 حي 4",
+   "pdf": "https://docs.pla.pna.ps/?file=464-1626074414.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "31",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 31 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=268-1626074454.pdf",
    "postedAt": "2021-07-06",
-   "uploadedAt": "2021-07-12"
+   "title": "جدول حقوق كفر ثلث حوض 31 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=268-1626074454.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "23",
-   "title": "جدول حقوق جيت حوض 23",
-   "pdf": "https://docs.pla.pna.ps/?file=313-1624530824.pdf",
    "postedAt": "2021-06-21",
-   "uploadedAt": "2021-06-24"
+   "title": "جدول حقوق جيت حوض 23",
+   "pdf": "https://docs.pla.pna.ps/?file=313-1624530824.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "34",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 34 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=511-1623669108.pdf",
    "postedAt": "2021-06-10",
-   "uploadedAt": "2021-06-14"
+   "title": "جدول حقوق عزون حوض 34 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=511-1623669108.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "45",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر قدوم حوض 45 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=817-1623563910.pdf",
    "postedAt": "2021-06-09",
-   "uploadedAt": "2021-06-13"
+   "title": "جدول حقوق كفر قدوم حوض 45 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=817-1623563910.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "3",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر لاقف حوض 3 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=618-1623563876.pdf",
    "postedAt": "2021-06-08",
-   "uploadedAt": "2021-06-13"
+   "title": "جدول حقوق كفر لاقف حوض 3 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=618-1623563876.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "4",
    "quarterNo": "1",
-   "title": "جدول حقوق جيوس حوض 4 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=872-1623563747.pdf",
    "postedAt": "2021-06-03",
-   "uploadedAt": "2021-06-13"
+   "title": "جدول حقوق جيوس حوض 4 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=872-1623563747.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "11",
    "quarterNo": "1",
-   "title": "جدول حقوق جيوس حوض 11حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=783-1623563797.pdf",
    "postedAt": "2021-06-03",
-   "uploadedAt": "2021-06-13"
+   "title": "جدول حقوق جيوس حوض 11حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=783-1623563797.pdf"
   },
   {
    "village": "صير",
    "blockNo": "11",
-   "title": "جدول حقوق صير حوض 11",
-   "pdf": "https://docs.pla.pna.ps/?file=525-1623563843.pdf",
    "postedAt": "2021-06-03",
-   "uploadedAt": "2021-06-13"
+   "title": "جدول حقوق صير حوض 11",
+   "pdf": "https://docs.pla.pna.ps/?file=525-1623563843.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "26",
-   "title": "جدول حقوق جيت حوض 26",
-   "pdf": "https://docs.pla.pna.ps/?file=537-1622705590.pdf",
    "postedAt": "2021-05-30",
-   "uploadedAt": "2021-06-03"
+   "title": "جدول حقوق جيت حوض 26",
+   "pdf": "https://docs.pla.pna.ps/?file=537-1622705590.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "30",
-   "title": "جدول حقوق جيت حوض 30",
-   "pdf": "https://docs.pla.pna.ps/?file=167-1622705634.pdf",
    "postedAt": "2021-05-09",
-   "uploadedAt": "2021-06-03"
+   "title": "جدول حقوق جيت حوض 30",
+   "pdf": "https://docs.pla.pna.ps/?file=167-1622705634.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "1",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر لاقف حوض 1 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=873-1622368546.pdf",
    "postedAt": "2021-05-04",
-   "uploadedAt": "2021-05-30"
+   "title": "جدول حقوق كفر لاقف حوض 1 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=873-1622368546.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "27",
-   "title": "جدول حقوق جيت حوض 27",
-   "pdf": "https://docs.pla.pna.ps/?file=182-1618815064.pdf",
    "postedAt": "2021-04-06",
-   "uploadedAt": "2021-04-19"
+   "title": "جدول حقوق جيت حوض 27",
+   "pdf": "https://docs.pla.pna.ps/?file=182-1618815064.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "5",
-   "title": "جدول حقوق كفر لاقف حوض5",
-   "pdf": "https://docs.pla.pna.ps/?file=598-1618302858.pdf",
    "postedAt": "2021-03-30",
-   "uploadedAt": "2021-04-13"
+   "title": "جدول حقوق كفر لاقف حوض5",
+   "pdf": "https://docs.pla.pna.ps/?file=598-1618302858.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "6",
-   "title": "جدول حقوق كفر لاقف حوض 6",
-   "pdf": "https://docs.pla.pna.ps/?file=739-1618302839.pdf",
    "postedAt": "2021-03-30",
-   "uploadedAt": "2021-04-13"
+   "title": "جدول حقوق كفر لاقف حوض 6",
+   "pdf": "https://docs.pla.pna.ps/?file=739-1618302839.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "7",
-   "title": "جدول حقوق كفر لاقف حوض7",
-   "pdf": "https://docs.pla.pna.ps/?file=661-1618302880.pdf",
    "postedAt": "2021-03-30",
-   "uploadedAt": "2021-04-13"
+   "title": "جدول حقوق كفر لاقف حوض7",
+   "pdf": "https://docs.pla.pna.ps/?file=661-1618302880.pdf"
   },
   {
    "village": "صير",
    "blockNo": "7",
-   "title": "جدول حقوق صير حوض 7",
-   "pdf": "https://docs.pla.pna.ps/?file=521-1618302765.pdf",
    "postedAt": "2021-03-04",
-   "uploadedAt": "2021-04-13"
+   "title": "جدول حقوق صير حوض 7",
+   "pdf": "https://docs.pla.pna.ps/?file=521-1618302765.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "33",
    "quarterNo": "5",
-   "title": "جدول حقوق عزون حوض 33 حي 5",
-   "pdf": "https://docs.pla.pna.ps/?file=860-1659338740.pdf",
    "postedAt": "2021-03-04",
-   "uploadedAt": "2022-08-01",
-   "doubt": "long-before-upload"
+   "title": "جدول حقوق عزون حوض 33 حي 5",
+   "pdf": "https://docs.pla.pna.ps/?file=860-1659338740.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "16",
    "quarterNo": "3",
-   "title": "جدول حقوق جيوس حوض 16 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=220-1618302364.pdf",
    "postedAt": "2021-03-02",
-   "uploadedAt": "2021-04-13"
+   "title": "جدول حقوق جيوس حوض 16 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=220-1618302364.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "17",
    "quarterNo": "1",
-   "title": "جدول حقوق جيوس حوض 17 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=909-1618302617.pdf",
    "postedAt": "2021-03-02",
-   "uploadedAt": "2021-04-13"
+   "title": "جدول حقوق جيوس حوض 17 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=909-1618302617.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "17",
    "quarterNo": "2",
-   "title": "جدول حقوق جيوس حوض 17حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=796-1618302668.pdf",
    "postedAt": "2021-03-02",
-   "uploadedAt": "2021-04-13"
+   "title": "جدول حقوق جيوس حوض 17حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=796-1618302668.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "17",
    "quarterNo": "3",
-   "title": "جدول حقوق جيوس حوض 17 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=562-1618302652.pdf",
    "postedAt": "2021-03-02",
-   "uploadedAt": "2021-04-13"
+   "title": "جدول حقوق جيوس حوض 17 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=562-1618302652.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "19",
    "quarterNo": "1",
-   "title": "جدول حقوق جيوس حوض 19 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=947-1618302687.pdf",
    "postedAt": "2021-03-02",
-   "uploadedAt": "2021-04-13"
+   "title": "جدول حقوق جيوس حوض 19 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=947-1618302687.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "20",
    "quarterNo": "1",
-   "title": "جدول حقوق جيوس حوض 20 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=407-1618302707.pdf",
    "postedAt": "2021-03-02",
-   "uploadedAt": "2021-04-13"
+   "title": "جدول حقوق جيوس حوض 20 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=407-1618302707.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "45",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر قدوم حوض 45 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=350-1618302332.pdf",
    "postedAt": "2021-03-02",
-   "uploadedAt": "2021-04-13"
+   "title": "جدول حقوق كفر قدوم حوض 45 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=350-1618302332.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "12",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 12 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=772-1614755534.pdf",
    "postedAt": "2021-02-25",
-   "uploadedAt": "2021-03-03"
+   "title": "جدول حقوق كفر ثلث حوض 12 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=772-1614755534.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "3",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر لاقف حوض 3 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=356-1614755493.pdf",
    "postedAt": "2021-02-24",
-   "uploadedAt": "2021-03-03"
+   "title": "جدول حقوق كفر لاقف حوض 3 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=356-1614755493.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "11",
    "quarterNo": "3",
-   "title": "جدول حقوق جيوس حوض 11حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=606-1614503487.pdf",
    "postedAt": "2021-02-16",
-   "uploadedAt": "2021-02-28"
+   "title": "جدول حقوق جيوس حوض 11حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=606-1614503487.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "12",
    "quarterNo": "2",
-   "title": "جدول حقوق جيوس حوض 12حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=412-1614503545.pdf",
    "postedAt": "2021-02-16",
-   "uploadedAt": "2021-02-28"
+   "title": "جدول حقوق جيوس حوض 12حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=412-1614503545.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "12",
    "quarterNo": "3",
-   "title": "جدول حقوق جيوس حوض 12 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=263-1614503509.pdf",
    "postedAt": "2021-02-16",
-   "uploadedAt": "2021-02-28"
+   "title": "جدول حقوق جيوس حوض 12 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=263-1614503509.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "14",
    "quarterNo": "2",
-   "title": "جدول حقوق جيوس حوض 14 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=845-1614503565.pdf",
    "postedAt": "2021-02-16",
-   "uploadedAt": "2021-02-28"
+   "title": "جدول حقوق جيوس حوض 14 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=845-1614503565.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "16",
    "quarterNo": "2",
-   "title": "جدول حقوق جيوس حوض 16 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=822-1614503584.pdf",
    "postedAt": "2021-02-16",
-   "uploadedAt": "2021-02-28"
+   "title": "جدول حقوق جيوس حوض 16 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=822-1614503584.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "19",
    "quarterNo": "2",
-   "title": "جدول حقوق جيوس حوض 19حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=329-1614503601.pdf",
    "postedAt": "2021-02-16",
-   "uploadedAt": "2021-02-28"
+   "title": "جدول حقوق جيوس حوض 19حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=329-1614503601.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "25",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 25 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=529-1613462102.pdf",
    "postedAt": "2021-02-11",
-   "uploadedAt": "2021-02-16"
+   "title": "جدول حقوق عزون حوض 25 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=529-1613462102.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "36",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 36 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=206-1613462134.pdf",
    "postedAt": "2021-02-11",
-   "uploadedAt": "2021-02-16"
+   "title": "جدول حقوق عزون حوض 36 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=206-1613462134.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "2",
    "quarterNo": "3",
-   "title": "جدول حقوق كفر لاقف حوض 2 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=251-1613461436.pdf",
    "postedAt": "2021-02-11",
-   "uploadedAt": "2021-02-16"
+   "title": "جدول حقوق كفر لاقف حوض 2 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=251-1613461436.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "3",
    "quarterNo": "4",
-   "title": "جدول حقوق كفر لاقف حوض 3 حي 4",
-   "pdf": "https://docs.pla.pna.ps/?file=555-1613461779.pdf",
    "postedAt": "2021-02-11",
-   "uploadedAt": "2021-02-16"
+   "title": "جدول حقوق كفر لاقف حوض 3 حي 4",
+   "pdf": "https://docs.pla.pna.ps/?file=555-1613461779.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "3",
    "quarterNo": "5",
-   "title": "جدول حقوق كفر لاقف حوض 3 حي 5",
-   "pdf": "https://docs.pla.pna.ps/?file=352-1613461851.pdf",
    "postedAt": "2021-02-11",
-   "uploadedAt": "2021-02-16"
+   "title": "جدول حقوق كفر لاقف حوض 3 حي 5",
+   "pdf": "https://docs.pla.pna.ps/?file=352-1613461851.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "4",
    "quarterNo": "3",
-   "title": "جدول حقوق كفر لاقف حوض 4 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=786-1613461901.pdf",
    "postedAt": "2021-02-11",
-   "uploadedAt": "2021-02-16"
+   "title": "جدول حقوق كفر لاقف حوض 4 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=786-1613461901.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "23",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 23 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=812-1613461968.pdf",
    "postedAt": "2021-02-10",
-   "uploadedAt": "2021-02-16"
+   "title": "جدول حقوق كفر ثلث حوض 23 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=812-1613461968.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "30",
    "quarterNo": "4",
-   "title": "جدول حقوق كفر ثلث حوض 30 حي 4",
-   "pdf": "https://docs.pla.pna.ps/?file=624-1613462006.pdf",
    "postedAt": "2021-02-10",
-   "uploadedAt": "2021-02-16"
+   "title": "جدول حقوق كفر ثلث حوض 30 حي 4",
+   "pdf": "https://docs.pla.pna.ps/?file=624-1613462006.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "32",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 32 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=116-1613462051.pdf",
    "postedAt": "2021-02-10",
-   "uploadedAt": "2021-02-16"
+   "title": "جدول حقوق كفر ثلث حوض 32 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=116-1613462051.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "11",
    "quarterNo": "2",
-   "title": "جدول حقوق جيوس حوض 11حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=528-1613374110.pdf",
    "postedAt": "2021-01-10",
-   "uploadedAt": "2021-02-15"
+   "title": "جدول حقوق جيوس حوض 11حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=528-1613374110.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "11",
    "quarterNo": "4",
-   "title": "جدول حقوق جيوس حوض 11حي 4",
-   "pdf": "https://docs.pla.pna.ps/?file=554-1613374137.pdf",
    "postedAt": "2021-01-10",
-   "uploadedAt": "2021-02-15"
+   "title": "جدول حقوق جيوس حوض 11حي 4",
+   "pdf": "https://docs.pla.pna.ps/?file=554-1613374137.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "20",
    "quarterNo": "2",
-   "title": "جدول حقوق جيوس حوض 20 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=749-1613374157.pdf",
    "postedAt": "2021-01-10",
-   "uploadedAt": "2021-02-15"
+   "title": "جدول حقوق جيوس حوض 20 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=749-1613374157.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "4",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر لاقف حوض 4 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=205-1610439031.pdf",
    "postedAt": "2020-12-30",
-   "uploadedAt": "2021-01-12"
+   "title": "جدول حقوق كفر لاقف حوض 4 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=205-1610439031.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "25",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 25 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=238-1610438755.pdf",
    "postedAt": "2020-12-29",
-   "uploadedAt": "2021-01-12"
+   "title": "جدول حقوق عزون حوض 25 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=238-1610438755.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "33",
    "quarterNo": "3",
-   "title": "جدول حقوق عزون حوض 33 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=768-1610438866.pdf",
    "postedAt": "2020-12-29",
-   "uploadedAt": "2021-01-12"
+   "title": "جدول حقوق عزون حوض 33 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=768-1610438866.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "33",
    "quarterNo": "4",
-   "title": "جدول حقوق عزون حوض 33 حي 4",
-   "pdf": "https://docs.pla.pna.ps/?file=715-1610438922.pdf",
    "postedAt": "2020-12-29",
-   "uploadedAt": "2021-01-12"
+   "title": "جدول حقوق عزون حوض 33 حي 4",
+   "pdf": "https://docs.pla.pna.ps/?file=715-1610438922.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "17",
-   "title": "جدول حقوق كفر قدوم حوض 17",
-   "pdf": "https://docs.pla.pna.ps/?file=888-1610439214.pdf",
    "postedAt": "2020-12-29",
-   "uploadedAt": "2021-01-12"
+   "title": "جدول حقوق كفر قدوم حوض 17",
+   "pdf": "https://docs.pla.pna.ps/?file=888-1610439214.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "32",
-   "title": "جدول حقوق كفر قدوم حوض 32",
-   "pdf": "https://docs.pla.pna.ps/?file=410-1610439293.pdf",
    "postedAt": "2020-12-29",
-   "uploadedAt": "2021-01-12"
+   "title": "جدول حقوق كفر قدوم حوض 32",
+   "pdf": "https://docs.pla.pna.ps/?file=410-1610439293.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "39",
-   "title": "جدول حقوق كفر قدوم حوض 39",
-   "pdf": "https://docs.pla.pna.ps/?file=885-1610439347.pdf",
    "postedAt": "2020-12-29",
-   "uploadedAt": "2021-01-12"
+   "title": "جدول حقوق كفر قدوم حوض 39",
+   "pdf": "https://docs.pla.pna.ps/?file=885-1610439347.pdf"
   },
   {
    "village": "صير",
    "blockNo": "10",
-   "title": "جدول حقوق صير حوض 10",
-   "pdf": "https://docs.pla.pna.ps/?file=794-1606898866.pdf",
    "postedAt": "2020-11-30",
-   "uploadedAt": "2020-12-02"
+   "title": "جدول حقوق صير حوض 10",
+   "pdf": "https://docs.pla.pna.ps/?file=794-1606898866.pdf"
   },
   {
    "village": "صير",
    "blockNo": "16",
-   "title": "جدول حقوق صير حوض 16",
-   "pdf": "https://docs.pla.pna.ps/?file=397-1606898889.pdf",
    "postedAt": "2020-11-30",
-   "uploadedAt": "2020-12-02"
+   "title": "جدول حقوق صير حوض 16",
+   "pdf": "https://docs.pla.pna.ps/?file=397-1606898889.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "20",
-   "title": "جدول حقوق كفر قدوم حوض 20",
-   "pdf": "https://docs.pla.pna.ps/?file=920-1607250113.pdf",
    "postedAt": "2020-11-30",
-   "uploadedAt": "2020-12-06"
+   "title": "جدول حقوق كفر قدوم حوض 20",
+   "pdf": "https://docs.pla.pna.ps/?file=920-1607250113.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "21",
-   "title": "جدول حقوق كفر قدوم حوض 21",
-   "pdf": "https://docs.pla.pna.ps/?file=986-1607250139.pdf",
    "postedAt": "2020-11-30",
-   "uploadedAt": "2020-12-06"
+   "title": "جدول حقوق كفر قدوم حوض 21",
+   "pdf": "https://docs.pla.pna.ps/?file=986-1607250139.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "50",
-   "title": "جدول حقوق كفر قدوم حوض 50",
-   "pdf": "https://docs.pla.pna.ps/?file=660-1607250172.pdf",
    "postedAt": "2020-11-30",
-   "uploadedAt": "2020-12-06"
+   "title": "جدول حقوق كفر قدوم حوض 50",
+   "pdf": "https://docs.pla.pna.ps/?file=660-1607250172.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "17",
-   "title": "جدول حقوق حجة حوض 17",
-   "pdf": "https://docs.pla.pna.ps/?file=686-1773307174.pdf",
    "postedAt": "2020-11-25",
-   "uploadedAt": "2026-03-12",
-   "doubt": "long-before-upload"
+   "title": "جدول حقوق حجة حوض 17",
+   "pdf": "https://docs.pla.pna.ps/?file=686-1773307174.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "30",
    "quarterNo": "3",
-   "title": "جدول حقوق كفر ثلث حوض 30 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=707-1606118989.pdf",
    "postedAt": "2020-11-17",
-   "uploadedAt": "2020-11-23"
+   "title": "جدول حقوق كفر ثلث حوض 30 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=707-1606118989.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "3",
    "quarterNo": "3",
-   "title": "جدول حقوق كفر لاقف حوض 3 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=527-1606118942.pdf",
    "postedAt": "2020-11-09",
-   "uploadedAt": "2020-11-23"
+   "title": "جدول حقوق كفر لاقف حوض 3 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=527-1606118942.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "5",
-   "title": "جدول حقوق سنيريا حوض 5",
-   "pdf": "https://docs.pla.pna.ps/?file=409-1604304698.pdf",
    "postedAt": "2020-10-26",
-   "uploadedAt": "2020-11-02"
+   "title": "جدول حقوق سنيريا حوض 5",
+   "pdf": "https://docs.pla.pna.ps/?file=409-1604304698.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "6",
-   "title": "جدول حقوق سنيريا حوض 6",
-   "pdf": "https://docs.pla.pna.ps/?file=990-1604304740.pdf",
    "postedAt": "2020-10-26",
-   "uploadedAt": "2020-11-02"
+   "title": "جدول حقوق سنيريا حوض 6",
+   "pdf": "https://docs.pla.pna.ps/?file=990-1604304740.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "32",
-   "title": "جدول حقوق سنيريا حوض 32",
-   "pdf": "https://docs.pla.pna.ps/?file=244-1604304767.pdf",
    "postedAt": "2020-10-26",
-   "uploadedAt": "2020-11-02"
+   "title": "جدول حقوق سنيريا حوض 32",
+   "pdf": "https://docs.pla.pna.ps/?file=244-1604304767.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "21",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 21 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=972-1603274478.pdf",
    "postedAt": "2020-10-11",
-   "uploadedAt": "2020-10-21"
+   "title": "جدول حقوق كفر ثلث حوض 21 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=972-1603274478.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "23",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر ثلث حوض 23 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=492-1603274501.pdf",
    "postedAt": "2020-10-11",
-   "uploadedAt": "2020-10-21"
+   "title": "جدول حقوق كفر ثلث حوض 23 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=492-1603274501.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "13",
    "quarterNo": "1",
-   "title": "جدول حقوق جيوس حوض 13 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=894-1602064914.pdf",
    "postedAt": "2020-10-05",
-   "uploadedAt": "2020-10-07"
+   "title": "جدول حقوق جيوس حوض 13 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=894-1602064914.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "13",
    "quarterNo": "2",
-   "title": "جدول حقوق جيوس حوض13 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=818-1602064949.pdf",
    "postedAt": "2020-10-05",
-   "uploadedAt": "2020-10-07"
+   "title": "جدول حقوق جيوس حوض13 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=818-1602064949.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "16",
    "quarterNo": "1",
-   "title": "جدول حقوق جيوس حوض 16حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=151-1602064931.pdf",
    "postedAt": "2020-10-05",
-   "uploadedAt": "2020-10-07"
+   "title": "جدول حقوق جيوس حوض 16حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=151-1602064931.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "1",
    "quarterNo": "3",
-   "title": "جدول حقوق كفر لاقف حوض 1 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=835-1602064837.pdf",
    "postedAt": "2020-10-04",
-   "uploadedAt": "2020-10-07"
+   "title": "جدول حقوق كفر لاقف حوض 1 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=835-1602064837.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "4",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر لاقف حوض 4 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=412-1602064867.pdf",
    "postedAt": "2020-10-04",
-   "uploadedAt": "2020-10-07"
+   "title": "جدول حقوق كفر لاقف حوض 4 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=412-1602064867.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "2",
-   "title": "جدول حقوق سنيريا حوض 2",
-   "pdf": "https://docs.pla.pna.ps/?file=231-1601283780.pdf",
    "postedAt": "2020-09-27",
-   "uploadedAt": "2020-09-28"
+   "title": "جدول حقوق سنيريا حوض 2",
+   "pdf": "https://docs.pla.pna.ps/?file=231-1601283780.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "29",
    "quarterNo": "1",
-   "title": "جدول حقوق سنيريا حوض 29 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=418-1601283803.pdf",
    "postedAt": "2020-09-27",
-   "uploadedAt": "2020-09-28"
+   "title": "جدول حقوق سنيريا حوض 29 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=418-1601283803.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "29",
    "quarterNo": "2",
-   "title": "جدول حقوق سنيريا حوض 29 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=274-1601283838.pdf",
    "postedAt": "2020-09-27",
-   "uploadedAt": "2020-09-28"
+   "title": "جدول حقوق سنيريا حوض 29 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=274-1601283838.pdf"
   },
   {
    "village": "فلامية",
    "blockNo": "1",
-   "title": "جدول حقوق فلامية حوض 1",
-   "pdf": "https://docs.pla.pna.ps/?file=578-1601283883.pdf",
    "postedAt": "2020-09-27",
-   "uploadedAt": "2020-09-28"
+   "title": "جدول حقوق فلامية حوض 1",
+   "pdf": "https://docs.pla.pna.ps/?file=578-1601283883.pdf"
   },
   {
    "village": "فلامية",
    "blockNo": "9",
-   "title": "جدول حقوق فلامية حوض 9",
-   "pdf": "https://docs.pla.pna.ps/?file=677-1601283910.pdf",
    "postedAt": "2020-09-27",
-   "uploadedAt": "2020-09-28"
+   "title": "جدول حقوق فلامية حوض 9",
+   "pdf": "https://docs.pla.pna.ps/?file=677-1601283910.pdf"
   },
   {
    "village": "فلامية",
    "blockNo": "10",
-   "title": "جدول حقوق فلامية حوض 10",
-   "pdf": "https://docs.pla.pna.ps/?file=160-1601283932.pdf",
    "postedAt": "2020-09-27",
-   "uploadedAt": "2020-09-28"
+   "title": "جدول حقوق فلامية حوض 10",
+   "pdf": "https://docs.pla.pna.ps/?file=160-1601283932.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "12",
    "quarterNo": "1",
-   "title": "جدول حقوق جيوس حوض 12حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=135-1601880909.pdf",
    "postedAt": "2020-09-17",
-   "uploadedAt": "2020-10-05"
+   "title": "جدول حقوق جيوس حوض 12حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=135-1601880909.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "19",
    "quarterNo": "4",
-   "title": "جدول حقوق جيوس حوض 19 حي 4",
-   "pdf": "https://docs.pla.pna.ps/?file=177-1601880937.pdf",
    "postedAt": "2020-09-17",
-   "uploadedAt": "2020-10-05"
+   "title": "جدول حقوق جيوس حوض 19 حي 4",
+   "pdf": "https://docs.pla.pna.ps/?file=177-1601880937.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "5",
    "quarterNo": "2",
-   "title": "جدول حقوق جيوس حوض 5 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=217-1601880883.pdf",
    "postedAt": "2020-09-16",
-   "uploadedAt": "2020-10-05"
+   "title": "جدول حقوق جيوس حوض 5 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=217-1601880883.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "18",
    "quarterNo": "3",
-   "title": "جدول حقوق جيوس حوض 18حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=169-1600066608.pdf",
    "postedAt": "2020-08-30",
-   "uploadedAt": "2020-09-14"
+   "title": "جدول حقوق جيوس حوض 18حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=169-1600066608.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "18",
    "quarterNo": "4",
-   "title": "جدول حقوق جيوس حوض 18 حي 4",
-   "pdf": "https://docs.pla.pna.ps/?file=204-1600066562.pdf",
    "postedAt": "2020-08-30",
-   "uploadedAt": "2020-09-14"
+   "title": "جدول حقوق جيوس حوض 18 حي 4",
+   "pdf": "https://docs.pla.pna.ps/?file=204-1600066562.pdf"
   },
   {
    "village": "قلقيلية",
    "blockNo": "7585",
-   "title": "جدول حقوق قلقيلية حوض 7585",
-   "pdf": "https://docs.pla.pna.ps/?file=452-1600066661.pdf",
    "postedAt": "2020-08-30",
-   "uploadedAt": "2020-09-14"
+   "title": "جدول حقوق قلقيلية حوض 7585",
+   "pdf": "https://docs.pla.pna.ps/?file=452-1600066661.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "10",
    "quarterNo": "2",
-   "title": "جدول حقوق جيت حوض 10 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=777-1598524756.pdf",
    "postedAt": "2020-08-25",
-   "uploadedAt": "2020-08-27"
+   "title": "جدول حقوق جيت حوض 10 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=777-1598524756.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "11",
    "quarterNo": "1",
-   "title": "جدول حقوق جيت حوض 11 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=536-1598524791.pdf",
    "postedAt": "2020-08-25",
-   "uploadedAt": "2020-08-27"
+   "title": "جدول حقوق جيت حوض 11 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=536-1598524791.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "2",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر لاقف حوض 2 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=773-1598524724.pdf",
    "postedAt": "2020-08-23",
-   "uploadedAt": "2020-08-27"
+   "title": "جدول حقوق كفر لاقف حوض 2 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=773-1598524724.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "4",
    "quarterNo": "2",
-   "title": "جدول حقوق جيوس حوض 4 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=452-1597652406.pdf",
    "postedAt": "2020-08-13",
-   "uploadedAt": "2020-08-17"
+   "title": "جدول حقوق جيوس حوض 4 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=452-1597652406.pdf"
   },
   {
    "village": "فلامية",
    "blockNo": "4",
-   "title": "جدول حقوق فلامية حوض 4",
-   "pdf": "https://docs.pla.pna.ps/?file=840-1597652251.pdf",
    "postedAt": "2020-08-13",
-   "uploadedAt": "2020-08-17"
+   "title": "جدول حقوق فلامية حوض 4",
+   "pdf": "https://docs.pla.pna.ps/?file=840-1597652251.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "3",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 3 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=877-1600067247.pdf",
    "postedAt": "2020-08-12",
-   "uploadedAt": "2020-09-14"
+   "title": "جدول حقوق عزون حوض 3 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=877-1600067247.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "5",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 5 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=780-1600067276.pdf",
    "postedAt": "2020-08-12",
-   "uploadedAt": "2020-09-14"
+   "title": "جدول حقوق عزون حوض 5 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=780-1600067276.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "5",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 5 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=761-1600067330.pdf",
    "postedAt": "2020-08-12",
-   "uploadedAt": "2020-09-14"
+   "title": "جدول حقوق عزون حوض 5 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=761-1600067330.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "20",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 20 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=846-1600066704.pdf",
    "postedAt": "2020-08-09",
-   "uploadedAt": "2020-09-14"
+   "title": "جدول حقوق كفر ثلث حوض 20 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=846-1600066704.pdf"
   },
   {
    "village": "فلامية",
    "blockNo": "8",
-   "title": "جدول حقوق فلامية حوض 8",
-   "pdf": "https://docs.pla.pna.ps/?file=650-1597652285.pdf",
    "postedAt": "2020-08-06",
-   "uploadedAt": "2020-08-17"
+   "title": "جدول حقوق فلامية حوض 8",
+   "pdf": "https://docs.pla.pna.ps/?file=650-1597652285.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "16",
-   "title": "جدول حقوق حجة حوض 16",
-   "pdf": "https://docs.pla.pna.ps/?file=312-1597652375.pdf",
    "postedAt": "2020-08-05",
-   "uploadedAt": "2020-08-17"
+   "title": "جدول حقوق حجة حوض 16",
+   "pdf": "https://docs.pla.pna.ps/?file=312-1597652375.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "13",
-   "title": "جدول حقوق كفر قدوم حوض 13",
-   "pdf": "https://docs.pla.pna.ps/?file=616-1597652317.pdf",
    "postedAt": "2020-08-04",
-   "uploadedAt": "2020-08-17"
+   "title": "جدول حقوق كفر قدوم حوض 13",
+   "pdf": "https://docs.pla.pna.ps/?file=616-1597652317.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "16",
-   "title": "جدول حقوق كفر قدوم حوض 16",
-   "pdf": "https://docs.pla.pna.ps/?file=611-1597652343.pdf",
    "postedAt": "2020-08-04",
-   "uploadedAt": "2020-08-17"
+   "title": "جدول حقوق كفر قدوم حوض 16",
+   "pdf": "https://docs.pla.pna.ps/?file=611-1597652343.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "25",
    "quarterNo": "3",
-   "title": "جدول حقوق سنيريا حوض 25 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=813-1596697973.pdf",
    "postedAt": "2020-07-27",
-   "uploadedAt": "2020-08-06"
+   "title": "جدول حقوق سنيريا حوض 25 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=813-1596697973.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "30",
-   "title": "جدول حقوق سنيريا حوض 30",
-   "pdf": "https://docs.pla.pna.ps/?file=581-1596698002.pdf",
    "postedAt": "2020-07-27",
-   "uploadedAt": "2020-08-06"
+   "title": "جدول حقوق سنيريا حوض 30",
+   "pdf": "https://docs.pla.pna.ps/?file=581-1596698002.pdf"
   },
   {
    "village": "فلامية",
    "blockNo": "2",
-   "title": "جدول حقوق فلامية حوض 2",
-   "pdf": "https://docs.pla.pna.ps/?file=302-1592467864.pdf",
    "postedAt": "2020-06-16",
-   "uploadedAt": "2020-06-18"
+   "title": "جدول حقوق فلامية حوض 2",
+   "pdf": "https://docs.pla.pna.ps/?file=302-1592467864.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "26",
    "quarterNo": "3",
-   "title": "جدول حقوق كفر ثلث حوض 26 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=375-1592467755.pdf",
    "postedAt": "2020-06-15",
-   "uploadedAt": "2020-06-18"
+   "title": "جدول حقوق كفر ثلث حوض 26 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=375-1592467755.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "48",
-   "title": "جدول حقوق كفر قدوم حوض 48",
-   "pdf": "https://docs.pla.pna.ps/?file=806-1592467797.pdf",
    "postedAt": "2020-06-15",
-   "uploadedAt": "2020-06-18"
+   "title": "جدول حقوق كفر قدوم حوض 48",
+   "pdf": "https://docs.pla.pna.ps/?file=806-1592467797.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "1",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر لاقف حوض 1 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=517-1592467685.pdf",
    "postedAt": "2020-06-14",
-   "uploadedAt": "2020-06-18"
+   "title": "جدول حقوق كفر لاقف حوض 1 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=517-1592467685.pdf"
   },
   {
    "village": "كفر لاقف",
    "blockNo": "1",
    "quarterNo": "4",
-   "title": "جدول حقوق كفر لاقف حوض 1 حي 4",
-   "pdf": "https://docs.pla.pna.ps/?file=992-1592467712.pdf",
    "postedAt": "2020-06-14",
-   "uploadedAt": "2020-06-18"
+   "title": "جدول حقوق كفر لاقف حوض 1 حي 4",
+   "pdf": "https://docs.pla.pna.ps/?file=992-1592467712.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "5",
    "quarterNo": "1",
-   "title": "جدول حقوق جيوس حوض 5 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=604-1592115497.pdf",
    "postedAt": "2020-06-04",
-   "uploadedAt": "2020-06-14"
+   "title": "جدول حقوق جيوس حوض 5 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=604-1592115497.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "14",
    "quarterNo": "1",
-   "title": "جدول حقوق جيوس حوض 14 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=321-1592115516.pdf",
    "postedAt": "2020-06-04",
-   "uploadedAt": "2020-06-14"
+   "title": "جدول حقوق جيوس حوض 14 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=321-1592115516.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "27",
-   "title": "جدول حقوق كفر قدوم حوض 27",
-   "pdf": "https://docs.pla.pna.ps/?file=795-1592115543.pdf",
    "postedAt": "2020-06-04",
-   "uploadedAt": "2020-06-14"
+   "title": "جدول حقوق كفر قدوم حوض 27",
+   "pdf": "https://docs.pla.pna.ps/?file=795-1592115543.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "3",
    "quarterNo": "1",
-   "title": "جدول حقوق جيوس حوض 3 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=372-1591250155.pdf",
    "postedAt": "2020-03-05",
-   "uploadedAt": "2020-06-04"
+   "title": "جدول حقوق جيوس حوض 3 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=372-1591250155.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "3",
    "quarterNo": "2",
-   "title": "جدول حقوق جيوس حوض 3 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=264-1591250178.pdf",
    "postedAt": "2020-03-05",
-   "uploadedAt": "2020-06-04"
+   "title": "جدول حقوق جيوس حوض 3 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=264-1591250178.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "26",
    "quarterNo": "3",
-   "title": "جدول حقوق سنيريا حوض 26 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=184-1591249758.pdf",
    "postedAt": "2020-03-05",
-   "uploadedAt": "2020-06-04"
+   "title": "جدول حقوق سنيريا حوض 26 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=184-1591249758.pdf"
   },
   {
    "village": "سينيريا",
    "blockNo": "4",
-   "title": "جدول حقوق سينيريا حوض 4",
-   "pdf": "https://docs.pla.pna.ps/?file=747-1591250070.pdf",
    "postedAt": "2020-03-05",
-   "uploadedAt": "2020-06-04"
+   "title": "جدول حقوق سينيريا حوض 4",
+   "pdf": "https://docs.pla.pna.ps/?file=747-1591250070.pdf"
   },
   {
    "village": "سينيريا",
    "blockNo": "31",
-   "title": "جدول حقوق سينيريا حوض 31",
-   "pdf": "https://docs.pla.pna.ps/?file=419-1591250102.pdf",
    "postedAt": "2020-03-05",
-   "uploadedAt": "2020-06-04"
+   "title": "جدول حقوق سينيريا حوض 31",
+   "pdf": "https://docs.pla.pna.ps/?file=419-1591250102.pdf"
   },
   {
    "village": "فلامية",
    "blockNo": "7",
-   "title": "جدول حقوق فلامية حوض 7",
-   "pdf": "https://docs.pla.pna.ps/?file=607-1591250234.pdf",
    "postedAt": "2020-03-05",
-   "uploadedAt": "2020-06-04"
+   "title": "جدول حقوق فلامية حوض 7",
+   "pdf": "https://docs.pla.pna.ps/?file=607-1591250234.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "29",
-   "title": "جدول حقوق كفر قدوم حوض 29",
-   "pdf": "https://docs.pla.pna.ps/?file=578-1591250282.pdf",
    "postedAt": "2020-03-05",
-   "uploadedAt": "2020-06-04"
+   "title": "جدول حقوق كفر قدوم حوض 29",
+   "pdf": "https://docs.pla.pna.ps/?file=578-1591250282.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "36",
-   "title": "جدول حقوق كفر قدوم حوض 36",
-   "pdf": "https://docs.pla.pna.ps/?file=337-1591250381.pdf",
    "postedAt": "2020-03-05",
-   "uploadedAt": "2020-06-04"
+   "title": "جدول حقوق كفر قدوم حوض 36",
+   "pdf": "https://docs.pla.pna.ps/?file=337-1591250381.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "46",
-   "title": "جدول حقوق كفر قدوم حوض 46",
-   "pdf": "https://docs.pla.pna.ps/?file=444-1591250404.pdf",
    "postedAt": "2020-03-05",
-   "uploadedAt": "2020-06-04"
+   "title": "جدول حقوق كفر قدوم حوض 46",
+   "pdf": "https://docs.pla.pna.ps/?file=444-1591250404.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "49",
-   "title": "جدول حقوق كفر قدوم حوض 49",
-   "pdf": "https://docs.pla.pna.ps/?file=144-1591251796.pdf",
    "postedAt": "2020-03-05",
-   "uploadedAt": "2020-06-04"
+   "title": "جدول حقوق كفر قدوم حوض 49",
+   "pdf": "https://docs.pla.pna.ps/?file=144-1591251796.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "28",
-   "title": "جدول حقوق سنيريا حوض 28",
-   "pdf": "https://docs.pla.pna.ps/?file=881-1582194285.pdf",
    "postedAt": "2020-02-16",
-   "uploadedAt": "2020-02-20"
+   "title": "جدول حقوق سنيريا حوض 28",
+   "pdf": "https://docs.pla.pna.ps/?file=881-1582194285.pdf"
   },
   {
    "village": "سينيريا",
    "blockNo": "25",
    "quarterNo": "2",
-   "title": "جدول حقوق سينيريا حوض 25 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=697-1582194312.pdf",
    "postedAt": "2020-02-16",
-   "uploadedAt": "2020-02-20"
+   "title": "جدول حقوق سينيريا حوض 25 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=697-1582194312.pdf"
   },
   {
    "village": "سينيريا",
    "blockNo": "35",
    "quarterNo": "4",
-   "title": "جدول حقوق سينيريا حوض 35 حي 4",
-   "pdf": "https://docs.pla.pna.ps/?file=764-1582194335.pdf",
    "postedAt": "2020-02-16",
-   "uploadedAt": "2020-02-20"
+   "title": "جدول حقوق سينيريا حوض 35 حي 4",
+   "pdf": "https://docs.pla.pna.ps/?file=764-1582194335.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "26",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر ثلث حوض 26 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=728-1583132108.pdf",
    "postedAt": "2020-02-16",
-   "uploadedAt": "2020-03-02"
+   "title": "جدول حقوق كفر ثلث حوض 26 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=728-1583132108.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "3",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 3 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=738-1580633006.pdf",
    "postedAt": "2020-01-28",
-   "uploadedAt": "2020-02-02"
+   "title": "جدول حقوق عزون حوض 3 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=738-1580633006.pdf"
   },
   {
    "village": "فلامية",
    "blockNo": "5",
-   "title": "جدول حقوق فلامية حوض 5",
-   "pdf": "https://docs.pla.pna.ps/?file=1000-1580631859.pdf",
    "postedAt": "2020-01-27",
-   "uploadedAt": "2020-02-02"
+   "title": "جدول حقوق فلامية حوض 5",
+   "pdf": "https://docs.pla.pna.ps/?file=1000-1580631859.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "2",
    "quarterNo": "1",
-   "title": "جدول حقوق عزون حوض 2 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=309-1580632982.pdf",
    "postedAt": "2020-01-22",
-   "uploadedAt": "2020-02-02"
+   "title": "جدول حقوق عزون حوض 2 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=309-1580632982.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "25",
-   "title": "جدول حقوق جيت حوض 25",
-   "pdf": "https://docs.pla.pna.ps/?file=160-1580121544.pdf",
    "postedAt": "2020-01-20",
-   "uploadedAt": "2020-01-27"
+   "title": "جدول حقوق جيت حوض 25",
+   "pdf": "https://docs.pla.pna.ps/?file=160-1580121544.pdf"
   },
   {
    "village": "قلقيلية",
    "blockNo": "7586",
-   "title": "جدول حقوق قلقيلية حوض 7586",
-   "pdf": "https://docs.pla.pna.ps/?file=352-1580121572.pdf",
    "postedAt": "2020-01-20",
-   "uploadedAt": "2020-01-27"
+   "title": "جدول حقوق قلقيلية حوض 7586",
+   "pdf": "https://docs.pla.pna.ps/?file=352-1580121572.pdf"
   },
   {
    "village": "حجة",
    "blockNo": "28",
-   "title": "جدول حقوق حجة حوض 28",
-   "pdf": "https://docs.pla.pna.ps/?file=691-1580121508.pdf",
    "postedAt": "2020-01-16",
-   "uploadedAt": "2020-01-27"
+   "title": "جدول حقوق حجة حوض 28",
+   "pdf": "https://docs.pla.pna.ps/?file=691-1580121508.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "17",
    "quarterNo": "2",
-   "title": "جدول حقوق سنيريا حوض 17 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=270-1580121402.pdf",
    "postedAt": "2020-01-16",
-   "uploadedAt": "2020-01-27"
+   "title": "جدول حقوق سنيريا حوض 17 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=270-1580121402.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "33",
-   "title": "جدول حقوق سنيريا حوض 33",
-   "pdf": "https://docs.pla.pna.ps/?file=120-1580121429.pdf",
    "postedAt": "2020-01-16",
-   "uploadedAt": "2020-01-27"
+   "title": "جدول حقوق سنيريا حوض 33",
+   "pdf": "https://docs.pla.pna.ps/?file=120-1580121429.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "34",
    "quarterNo": "1",
-   "title": "جدول حقوق سنيريا حوض 34 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=460-1580121462.pdf",
    "postedAt": "2020-01-16",
-   "uploadedAt": "2020-01-27"
+   "title": "جدول حقوق سنيريا حوض 34 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=460-1580121462.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "34",
    "quarterNo": "5",
-   "title": "جدول حقوق سنيريا حوض 34 حي 5",
-   "pdf": "https://docs.pla.pna.ps/?file=994-1580121477.pdf",
    "postedAt": "2020-01-16",
-   "uploadedAt": "2020-01-27"
+   "title": "جدول حقوق سنيريا حوض 34 حي 5",
+   "pdf": "https://docs.pla.pna.ps/?file=994-1580121477.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "2",
    "quarterNo": "2",
-   "title": "جدول حقوق جيوس حوض 2 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=450-1580121362.pdf",
    "postedAt": "2020-01-02",
-   "uploadedAt": "2020-01-27"
+   "title": "جدول حقوق جيوس حوض 2 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=450-1580121362.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "28",
-   "title": "جدول حقوق كفر قدوم حوض 28",
-   "pdf": "https://docs.pla.pna.ps/?file=369-1578224552.pdf",
    "postedAt": "2019-12-31",
-   "uploadedAt": "2020-01-05"
+   "title": "جدول حقوق كفر قدوم حوض 28",
+   "pdf": "https://docs.pla.pna.ps/?file=369-1578224552.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "43",
-   "title": "جدول حقوق كفر قدوم حوض 43",
-   "pdf": "https://docs.pla.pna.ps/?file=397-1578224584.pdf",
    "postedAt": "2019-12-31",
-   "uploadedAt": "2020-01-05"
+   "title": "جدول حقوق كفر قدوم حوض 43",
+   "pdf": "https://docs.pla.pna.ps/?file=397-1578224584.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "47",
-   "title": "جدول حقوق كفر قدوم حوض 47",
-   "pdf": "https://docs.pla.pna.ps/?file=821-1578224606.pdf",
    "postedAt": "2019-12-31",
-   "uploadedAt": "2020-01-05"
+   "title": "جدول حقوق كفر قدوم حوض 47",
+   "pdf": "https://docs.pla.pna.ps/?file=821-1578224606.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "51",
-   "title": "جدول حقوق كفر قدوم حوض 51",
-   "pdf": "https://docs.pla.pna.ps/?file=611-1578224628.pdf",
    "postedAt": "2019-12-31",
-   "uploadedAt": "2020-01-05"
+   "title": "جدول حقوق كفر قدوم حوض 51",
+   "pdf": "https://docs.pla.pna.ps/?file=611-1578224628.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "52",
-   "title": "جدول حقوق كفر قدوم حوض 52",
-   "pdf": "https://docs.pla.pna.ps/?file=119-1578224663.pdf",
    "postedAt": "2019-12-31",
-   "uploadedAt": "2020-01-05"
+   "title": "جدول حقوق كفر قدوم حوض 52",
+   "pdf": "https://docs.pla.pna.ps/?file=119-1578224663.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "53",
-   "title": "جدول حقوق كفر قدوم حوض 53",
-   "pdf": "https://docs.pla.pna.ps/?file=235-1578224676.pdf",
    "postedAt": "2019-12-31",
-   "uploadedAt": "2020-01-05"
+   "title": "جدول حقوق كفر قدوم حوض 53",
+   "pdf": "https://docs.pla.pna.ps/?file=235-1578224676.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "54",
-   "title": "جدول حقوق كفر قدوم حوض 54",
-   "pdf": "https://docs.pla.pna.ps/?file=845-1578224690.pdf",
    "postedAt": "2019-12-31",
-   "uploadedAt": "2020-01-05"
+   "title": "جدول حقوق كفر قدوم حوض 54",
+   "pdf": "https://docs.pla.pna.ps/?file=845-1578224690.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "56",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر قدوم حوض 56 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=143-1578224718.pdf",
    "postedAt": "2019-12-31",
-   "uploadedAt": "2020-01-05"
+   "title": "جدول حقوق كفر قدوم حوض 56 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=143-1578224718.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "56",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر قدوم حوض 56 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=513-1578224729.pdf",
    "postedAt": "2019-12-31",
-   "uploadedAt": "2020-01-05"
+   "title": "جدول حقوق كفر قدوم حوض 56 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=513-1578224729.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "57",
-   "title": "جدول حقوق كفر قدوم حوض 57",
-   "pdf": "https://docs.pla.pna.ps/?file=901-1578224743.pdf",
    "postedAt": "2019-12-31",
-   "uploadedAt": "2020-01-05"
+   "title": "جدول حقوق كفر قدوم حوض 57",
+   "pdf": "https://docs.pla.pna.ps/?file=901-1578224743.pdf"
   },
   {
    "village": "سينيريا",
    "blockNo": "3",
-   "title": "جدول حقوق سينيريا حوض 3",
-   "pdf": "https://docs.pla.pna.ps/?file=954-1576148770.pdf",
    "postedAt": "2019-12-10",
-   "uploadedAt": "2019-12-12"
+   "title": "جدول حقوق سينيريا حوض 3",
+   "pdf": "https://docs.pla.pna.ps/?file=954-1576148770.pdf"
   },
   {
    "village": "سينيريا",
    "blockNo": "3",
-   "title": "جدول حقوق سينيريا حوض 3",
-   "pdf": "https://docs.pla.pna.ps/?file=735-1576150516.pdf",
    "postedAt": "2019-12-10",
-   "uploadedAt": "2019-12-12"
+   "title": "جدول حقوق سينيريا حوض 3",
+   "pdf": "https://docs.pla.pna.ps/?file=735-1576150516.pdf"
   },
   {
    "village": "سينيريا",
    "blockNo": "34",
    "quarterNo": "4",
-   "title": "جدول حقوق سينيريا حوض 34 حي 4",
-   "pdf": "https://docs.pla.pna.ps/?file=191-1576148732.pdf",
    "postedAt": "2019-12-10",
-   "uploadedAt": "2019-12-12"
+   "title": "جدول حقوق سينيريا حوض 34 حي 4",
+   "pdf": "https://docs.pla.pna.ps/?file=191-1576148732.pdf"
   },
   {
    "village": "سينيريا",
    "blockNo": "34",
    "quarterNo": "4",
-   "title": "جدول حقوق سينيريا حوض 34 حي 4",
-   "pdf": "https://docs.pla.pna.ps/?file=761-1576150618.pdf",
    "postedAt": "2019-12-10",
-   "uploadedAt": "2019-12-12"
+   "title": "جدول حقوق سينيريا حوض 34 حي 4",
+   "pdf": "https://docs.pla.pna.ps/?file=761-1576150618.pdf"
   },
   {
    "village": "فلامية",
    "blockNo": "3",
-   "title": "جدول حقوق فلامية حوض 3",
-   "pdf": "https://docs.pla.pna.ps/?file=252-1576148582.pdf",
    "postedAt": "2019-12-10",
-   "uploadedAt": "2019-12-12"
+   "title": "جدول حقوق فلامية حوض 3",
+   "pdf": "https://docs.pla.pna.ps/?file=252-1576148582.pdf"
   },
   {
    "village": "فلامية",
    "blockNo": "6",
-   "title": "جدول حقوق فلامية حوض 6",
-   "pdf": "https://docs.pla.pna.ps/?file=940-1576148650.pdf",
    "postedAt": "2019-12-10",
-   "uploadedAt": "2019-12-12"
+   "title": "جدول حقوق فلامية حوض 6",
+   "pdf": "https://docs.pla.pna.ps/?file=940-1576148650.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "2",
    "quarterNo": "2",
-   "title": "جدول حقوق عزون حوض 2 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=998-1576148537.pdf",
    "postedAt": "2019-12-04",
-   "uploadedAt": "2019-12-12"
+   "title": "جدول حقوق عزون حوض 2 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=998-1576148537.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "18",
    "quarterNo": "2",
-   "title": "جدول حقوق جيوس حوض 18 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=680-1575877967.pdf",
    "postedAt": "2019-12-02",
-   "uploadedAt": "2019-12-09"
+   "title": "جدول حقوق جيوس حوض 18 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=680-1575877967.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "30",
    "quarterNo": "1",
-   "title": "جدول حقوق كفر ثلث حوض 30 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=543-1575878050.pdf",
    "postedAt": "2019-12-02",
-   "uploadedAt": "2019-12-09"
+   "title": "جدول حقوق كفر ثلث حوض 30 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=543-1575878050.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "12",
-   "title": "جدول حقوق جيت حوض 12",
-   "pdf": "https://docs.pla.pna.ps/?file=216-1575877899.pdf",
    "postedAt": "2019-12-01",
-   "uploadedAt": "2019-12-09"
+   "title": "جدول حقوق جيت حوض 12",
+   "pdf": "https://docs.pla.pna.ps/?file=216-1575877899.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "19",
    "quarterNo": "1",
+   "postedAt": "2019-11-17",
    "title": "جدول حقوق سنيريا حوض 19 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=32890362847761104.pdf",
-   "postedAt": "2019-11-17"
+   "pdf": "https://docs.pla.pna.ps/?file=32890362847761104.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "34",
    "quarterNo": "3",
+   "postedAt": "2019-11-17",
    "title": "جدول حقوق سنيريا حوض 34 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=111959715641873408.pdf",
-   "postedAt": "2019-11-17"
+   "pdf": "https://docs.pla.pna.ps/?file=111959715641873408.pdf"
   },
   {
    "village": "سينيريا",
    "blockNo": "34",
    "quarterNo": "2",
+   "postedAt": "2019-11-17",
    "title": "جدول حقوق سينيريا حوض 34 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=1643664212336148288.pdf",
-   "postedAt": "2019-11-17"
+   "pdf": "https://docs.pla.pna.ps/?file=1643664212336148288.pdf"
   },
   {
    "village": "قلقيلية",
    "blockNo": "7587",
+   "postedAt": "2019-11-17",
    "title": "جدول حقوق قلقيلية حوض 7587",
-   "pdf": "https://docs.pla.pna.ps/?file=1691006261784643392.pdf",
-   "postedAt": "2019-11-17"
+   "pdf": "https://docs.pla.pna.ps/?file=1691006261784643392.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "31",
+   "postedAt": "2019-11-17",
    "title": "جدول حقوق كفر قدوم حوض 31",
-   "pdf": "https://docs.pla.pna.ps/?file=97627989766868064.pdf",
-   "postedAt": "2019-11-17"
+   "pdf": "https://docs.pla.pna.ps/?file=97627989766868064.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "35",
+   "postedAt": "2019-11-17",
    "title": "جدول حقوق كفر قدوم حوض 35",
-   "pdf": "https://docs.pla.pna.ps/?file=945160209392329664.pdf",
-   "postedAt": "2019-11-17"
+   "pdf": "https://docs.pla.pna.ps/?file=945160209392329664.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "58",
    "quarterNo": "1",
+   "postedAt": "2019-11-17",
    "title": "جدول حقوق كفر قدوم حوض 58 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=1428273899113742400.pdf",
-   "postedAt": "2019-11-17"
+   "pdf": "https://docs.pla.pna.ps/?file=1428273899113742400.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "58",
    "quarterNo": "2",
+   "postedAt": "2019-11-17",
    "title": "جدول حقوق كفر قدوم حوض 58 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=1056186548574716224.pdf",
-   "postedAt": "2019-11-17"
+   "pdf": "https://docs.pla.pna.ps/?file=1056186548574716224.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "9",
+   "postedAt": "2019-11-07",
    "title": "جدول حقوق جيت حوض 9",
-   "pdf": "https://docs.pla.pna.ps/?file=1823860256311208512.pdf",
-   "postedAt": "2019-11-07"
+   "pdf": "https://docs.pla.pna.ps/?file=1823860256311208512.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "10",
    "quarterNo": "1",
+   "postedAt": "2019-11-07",
    "title": "جدول حقوق جيت حوض 10 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=744382791503494976.pdf",
-   "postedAt": "2019-11-07"
+   "pdf": "https://docs.pla.pna.ps/?file=744382791503494976.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "15",
+   "postedAt": "2019-11-07",
    "title": "جدول حقوق جيت حوض 15",
-   "pdf": "https://docs.pla.pna.ps/?file=832917520783499200.pdf",
-   "postedAt": "2019-11-07"
+   "pdf": "https://docs.pla.pna.ps/?file=832917520783499200.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "28",
+   "postedAt": "2019-11-07",
    "title": "جدول حقوق جيت حوض 28",
-   "pdf": "https://docs.pla.pna.ps/?file=730124417316415936.pdf",
-   "postedAt": "2019-11-07"
+   "pdf": "https://docs.pla.pna.ps/?file=730124417316415936.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "27",
+   "postedAt": "2019-10-07",
    "title": "جدول حقوق سنيريا حوض 27",
-   "pdf": "https://docs.pla.pna.ps/?file=760447950400722368.pdf",
-   "postedAt": "2019-10-07"
+   "pdf": "https://docs.pla.pna.ps/?file=760447950400722368.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "35",
    "quarterNo": "2",
+   "postedAt": "2019-10-07",
    "title": "جدول حقوق سنيريا حوض35 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=683217114356812608.pdf",
-   "postedAt": "2019-10-07"
+   "pdf": "https://docs.pla.pna.ps/?file=683217114356812608.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "35",
    "quarterNo": "3",
+   "postedAt": "2019-10-07",
    "title": "جدول حقوق سنيريا حوض 35 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=422427419583889472.pdf",
-   "postedAt": "2019-10-07"
+   "pdf": "https://docs.pla.pna.ps/?file=422427419583889472.pdf"
   },
   {
    "village": "قلقيلية",
    "blockNo": "7588",
+   "postedAt": "2019-10-02",
    "title": "جدول حقوق قلقيلية حوض 7588",
-   "pdf": "https://docs.pla.pna.ps/?file=1105135993785859392.pdf",
-   "postedAt": "2019-10-02"
+   "pdf": "https://docs.pla.pna.ps/?file=1105135993785859392.pdf"
   },
   {
    "village": "سنيريا",
    "blockNo": "17",
    "quarterNo": "1",
+   "postedAt": "2019-10-01",
    "title": "جدول حقوق سنيريا حوض 17 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=1594752524466776128.pdf",
-   "postedAt": "2019-10-01"
+   "pdf": "https://docs.pla.pna.ps/?file=1594752524466776128.pdf"
   },
   {
    "village": "سينيريا",
    "blockNo": "37",
    "quarterNo": "1",
+   "postedAt": "2019-10-01",
    "title": "جدول حقوق سينيريا حوض 37 حي1",
-   "pdf": "https://docs.pla.pna.ps/?file=1662349769653203008.pdf",
-   "postedAt": "2019-10-01"
+   "pdf": "https://docs.pla.pna.ps/?file=1662349769653203008.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "15",
    "quarterNo": "3",
+   "postedAt": "2019-09-24",
    "title": "جدول حقوق جيوس حوض 15حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=720690268374210112.pdf",
-   "postedAt": "2019-09-24"
+   "pdf": "https://docs.pla.pna.ps/?file=720690268374210112.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "18",
    "quarterNo": "1",
+   "postedAt": "2019-09-24",
    "title": "جدول حقوق جيوس حوض 18حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=1813209525231669568.pdf",
-   "postedAt": "2019-09-24"
+   "pdf": "https://docs.pla.pna.ps/?file=1813209525231669568.pdf"
   },
   {
    "village": "عزون",
    "blockNo": "34",
    "quarterNo": "3",
+   "postedAt": "2019-09-23",
    "title": "جدول حقوق عزون حوض 34 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=1552526005670263360.pdf",
-   "postedAt": "2019-09-23"
+   "pdf": "https://docs.pla.pna.ps/?file=1552526005670263360.pdf"
   },
   {
    "village": "سينيريا",
    "blockNo": "19",
    "quarterNo": "2",
+   "postedAt": "2019-09-08",
    "title": "جدول حقوق سينيريا حوض 19 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=969138676026705472.pdf",
-   "postedAt": "2019-09-08"
+   "pdf": "https://docs.pla.pna.ps/?file=969138676026705472.pdf"
   },
   {
    "village": "سينيريا",
    "blockNo": "36",
+   "postedAt": "2019-09-08",
    "title": "جدول حقوق سينيريا حوض 36",
-   "pdf": "https://docs.pla.pna.ps/?file=274132495753862528.pdf",
-   "postedAt": "2019-09-08"
+   "pdf": "https://docs.pla.pna.ps/?file=274132495753862528.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "14",
    "blockName": "خلايل الكرم وحرايق عليا",
+   "postedAt": "2019-08-26",
    "title": "جدول حقوق كفر قدوم حوض خلايل الكرم وحرايق عليا 14",
-   "pdf": "https://docs.pla.pna.ps/?file=368766343860299328.pdf",
-   "postedAt": "2019-08-26"
+   "pdf": "https://docs.pla.pna.ps/?file=368766343860299328.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "18",
    "blockName": "حرايق ابو علي",
+   "postedAt": "2019-08-26",
    "title": "جدول حقوق كفر قدوم حوض حرايق ابو علي 18",
-   "pdf": "https://docs.pla.pna.ps/?file=1660786305017483072.pdf",
-   "postedAt": "2019-08-26"
+   "pdf": "https://docs.pla.pna.ps/?file=1660786305017483072.pdf"
   },
   {
    "village": "جيوس",
@@ -3393,9 +3020,9 @@
    "blockName": "قحوش",
    "quarterNo": "2",
    "quarter": "ابو سراج الشرقية",
+   "postedAt": "2019-08-06",
    "title": "جدول حقوق جيوس حوض قحوش 9 حي ابو سراج الشرقية 2",
-   "pdf": "https://docs.pla.pna.ps/?file=1370487195366300480.pdf",
-   "postedAt": "2019-08-06"
+   "pdf": "https://docs.pla.pna.ps/?file=1370487195366300480.pdf"
   },
   {
    "village": "جيوس",
@@ -3403,17 +3030,17 @@
    "blockName": "قحوش",
    "quarterNo": "3",
    "quarter": "خلة ابو سراج الغربية",
+   "postedAt": "2019-08-06",
    "title": "جدول حقوق جيوس حوض قحوش 9 حي خلة ابو سراج الغربية 3",
-   "pdf": "https://docs.pla.pna.ps/?file=1437223844424834368.pdf",
-   "postedAt": "2019-08-06"
+   "pdf": "https://docs.pla.pna.ps/?file=1437223844424834368.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "25",
    "blockName": "خلة العراقين",
+   "postedAt": "2019-08-04",
    "title": "جدول حقوق كفر قدوم حوض خلة العراقين 25",
-   "pdf": "https://docs.pla.pna.ps/?file=975508689431286848.pdf",
-   "postedAt": "2019-08-04"
+   "pdf": "https://docs.pla.pna.ps/?file=975508689431286848.pdf"
   },
   {
    "village": "جيوس",
@@ -3421,9 +3048,9 @@
    "blockName": "الفريحات",
    "quarterNo": "1",
    "quarter": "الحريقة الشامية",
+   "postedAt": "2019-07-15",
    "title": "جدول حقوق جيوس حوض الفريحات 10 حي الحريقة الشامية 1",
-   "pdf": "https://docs.pla.pna.ps/?file=2484732263897481376.pdf",
-   "postedAt": "2019-07-15"
+   "pdf": "https://docs.pla.pna.ps/?file=2484732263897481376.pdf"
   },
   {
    "village": "كفر ثلث",
@@ -3431,9 +3058,9 @@
    "blockName": "القرينعة",
    "quarterNo": "1",
    "quarter": "الشرقي",
+   "postedAt": "2019-07-15",
    "title": "جدول حقوق كفر ثلث حوض القرينعة 2 حي الشرقي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=610014490779902656.pdf",
-   "postedAt": "2019-07-15"
+   "pdf": "https://docs.pla.pna.ps/?file=610014490779902656.pdf"
   },
   {
    "village": "كفر ثلث",
@@ -3441,41 +3068,41 @@
    "blockName": "القرينعة",
    "quarterNo": "2",
    "quarter": "الغربي",
+   "postedAt": "2019-07-15",
    "title": "جدول حقوق كفر ثلث حوض القرينعة 2 حي الغربي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=337205574678920064.pdf",
-   "postedAt": "2019-07-15"
+   "pdf": "https://docs.pla.pna.ps/?file=337205574678920064.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "8",
    "blockName": "راس البياض-خله داهوود",
+   "postedAt": "2019-07-11",
    "title": "جدول حقوق جيت حوض راس البياض-خله داهوود 8",
-   "pdf": "https://docs.pla.pna.ps/?file=2737917078379877536.pdf",
-   "postedAt": "2019-07-11"
+   "pdf": "https://docs.pla.pna.ps/?file=2737917078379877536.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "20",
    "blockName": "المكلل",
+   "postedAt": "2019-07-04",
    "title": "جدول حقوق جيت حوض المكلل 20",
-   "pdf": "https://docs.pla.pna.ps/?file=1857561387603298976.pdf",
-   "postedAt": "2019-07-04"
+   "pdf": "https://docs.pla.pna.ps/?file=1857561387603298976.pdf"
   },
   {
    "village": "قلقيلية",
    "blockNo": "7589",
    "blockName": "كرم الحمزة",
+   "postedAt": "2019-07-03",
    "title": "جدول حقوق قلقيلية حوض كرم الحمزة 7589",
-   "pdf": "https://docs.pla.pna.ps/?file=1143454119803096480.pdf",
-   "postedAt": "2019-07-03"
+   "pdf": "https://docs.pla.pna.ps/?file=1143454119803096480.pdf"
   },
   {
    "village": "قلقيلية",
    "blockNo": "7590",
    "blockName": "الشرقي",
+   "postedAt": "2019-07-03",
    "title": "جدول حقوق قلقيلية حوض الشرقي 7590",
-   "pdf": "https://docs.pla.pna.ps/?file=3114154594563769504.pdf",
-   "postedAt": "2019-07-03"
+   "pdf": "https://docs.pla.pna.ps/?file=3114154594563769504.pdf"
   },
   {
    "village": "جيوس",
@@ -3483,41 +3110,41 @@
    "blockName": "يوبك",
    "quarterNo": "2",
    "quarter": "واد يوسف",
+   "postedAt": "2019-06-26",
    "title": "جدول حقوق جيوس حوض يوبك 15 حي واد يوسف 2",
-   "pdf": "https://docs.pla.pna.ps/?file=2742593098175879328.pdf",
-   "postedAt": "2019-06-26"
+   "pdf": "https://docs.pla.pna.ps/?file=2742593098175879328.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "9",
    "blockName": "سيافير عودة وقطاين الحمير",
+   "postedAt": "2019-06-24",
    "title": "جدول حقوق كفر قدوم حوض سيافير عودة وقطاين الحمير 9",
-   "pdf": "https://docs.pla.pna.ps/?file=2091917112090120096.pdf",
-   "postedAt": "2019-06-24"
+   "pdf": "https://docs.pla.pna.ps/?file=2091917112090120096.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "12",
    "blockName": "راس السنديان",
+   "postedAt": "2019-06-24",
    "title": "جدول حقوق كفر قدوم حوض راس السنديان 12",
-   "pdf": "https://docs.pla.pna.ps/?file=3829167923183365792.pdf",
-   "postedAt": "2019-06-24"
+   "pdf": "https://docs.pla.pna.ps/?file=3829167923183365792.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "34",
    "blockName": "وادي المير",
+   "postedAt": "2019-06-24",
    "title": "جدول حقوق كفر قدوم حوض وادي المير 34",
-   "pdf": "https://docs.pla.pna.ps/?file=81712150616395088.pdf",
-   "postedAt": "2019-06-24"
+   "pdf": "https://docs.pla.pna.ps/?file=81712150616395088.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "30",
    "blockName": "خلايل البركة",
+   "postedAt": "2019-06-12",
    "title": "جدول حقوق كفر قدوم حوض خلايل البركة 30",
-   "pdf": "https://docs.pla.pna.ps/?file=3800144197443655328.pdf",
-   "postedAt": "2019-06-12"
+   "pdf": "https://docs.pla.pna.ps/?file=3800144197443655328.pdf"
   },
   {
    "village": "عزون",
@@ -3525,25 +3152,25 @@
    "blockName": "الغرابي",
    "quarterNo": "2",
    "quarter": "الغربي",
+   "postedAt": "2019-06-11",
    "title": "جدول حقوق عزون حوض الغرابي 9 حي الغربي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=689876660340175776.pdf",
-   "postedAt": "2019-06-11"
+   "pdf": "https://docs.pla.pna.ps/?file=689876660340175776.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "11",
    "blockName": "ابو الدراج",
+   "postedAt": "2019-05-29",
    "title": "جدول حقوق كفر قدوم حوض ابو الدراج 11",
-   "pdf": "https://docs.pla.pna.ps/?file=6110635609691329184.pdf",
-   "postedAt": "2019-05-29"
+   "pdf": "https://docs.pla.pna.ps/?file=6110635609691329184.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "13",
    "blockName": "الخليلة وام الطرق",
+   "postedAt": "2019-05-28",
    "title": "جدول حقوق جيت حوض الخليلة وام الطرق 13",
-   "pdf": "https://docs.pla.pna.ps/?file=7654323505710794400.pdf",
-   "postedAt": "2019-05-28"
+   "pdf": "https://docs.pla.pna.ps/?file=7654323505710794400.pdf"
   },
   {
    "village": "جيوس",
@@ -3551,9 +3178,9 @@
    "blockName": "قحوش",
    "quarterNo": "1",
    "quarter": "خلة يوسف",
+   "postedAt": "2019-05-19",
    "title": "جدول حقوق جيوس حوض قحوش 9 حي خلة يوسف 1",
-   "pdf": "https://docs.pla.pna.ps/?file=1197498552374930080.pdf",
-   "postedAt": "2019-05-19"
+   "pdf": "https://docs.pla.pna.ps/?file=1197498552374930080.pdf"
   },
   {
    "village": "جيوس",
@@ -3561,9 +3188,9 @@
    "blockName": "الفريحيات",
    "quarterNo": "2",
    "quarter": "خلة صويلح",
+   "postedAt": "2019-05-19",
    "title": "جدول حقوق جيوس حوض الفريحيات 10 حي خلة صويلح 2",
-   "pdf": "https://docs.pla.pna.ps/?file=2902452720583563424.pdf",
-   "postedAt": "2019-05-19"
+   "pdf": "https://docs.pla.pna.ps/?file=2902452720583563424.pdf"
   },
   {
    "village": "جيوس",
@@ -3571,9 +3198,9 @@
    "blockName": "الفريحيات",
    "quarterNo": "3",
    "quarter": "مرج ابو سمين",
+   "postedAt": "2019-05-19",
    "title": "جدول حقوق جيوس حوض الفريحيات 10 حي مرج ابو سمين 3",
-   "pdf": "https://docs.pla.pna.ps/?file=2197521282448768160.pdf",
-   "postedAt": "2019-05-19"
+   "pdf": "https://docs.pla.pna.ps/?file=2197521282448768160.pdf"
   },
   {
    "village": "جيوس",
@@ -3581,175 +3208,173 @@
    "blockName": "يوبك",
    "quarterNo": "1",
    "quarter": "عقد التين",
+   "postedAt": "2019-05-19",
    "title": "جدول حقوق جيوس حوض يوبك 15 حي عقد التين 1",
-   "pdf": "https://docs.pla.pna.ps/?file=991251037359904544.pdf",
-   "postedAt": "2019-05-19"
+   "pdf": "https://docs.pla.pna.ps/?file=991251037359904544.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "7",
    "blockName": "الخلالات",
+   "postedAt": "2019-05-17",
    "title": "جدول حقوق جيت حوض الخلالات 7",
-   "pdf": "https://docs.pla.pna.ps/?file=884163206238927136.pdf",
-   "postedAt": "2019-05-17"
+   "pdf": "https://docs.pla.pna.ps/?file=884163206238927136.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "7",
    "blockName": "وجه جرفة - ملاك عساكر",
+   "postedAt": "2019-05-02",
    "title": "جدول حقوق جيت حوض وجه جرفة - ملاك عساكر 7",
-   "pdf": "https://docs.pla.pna.ps/?file=1433111125977655200.pdf",
-   "postedAt": "2019-05-02"
+   "pdf": "https://docs.pla.pna.ps/?file=1433111125977655200.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "5",
    "quarterNo": "1",
+   "postedAt": "2019-04-22",
    "title": "جدول حقوق كفر ثلث حوض 5 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=878338.pdf",
-   "postedAt": "2019-04-22"
+   "pdf": "https://docs.pla.pna.ps/?file=878338.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "5",
    "quarterNo": "2",
+   "postedAt": "2019-04-22",
    "title": "جدول حقوق كفر ثلث حوض 5 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=897218.pdf",
-   "postedAt": "2019-04-22"
+   "pdf": "https://docs.pla.pna.ps/?file=897218.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "13",
    "quarterNo": "1",
+   "postedAt": "2019-04-22",
    "title": "جدول حقوق كفر ثلث حوض 13 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=746792.pdf",
-   "postedAt": "2019-04-22"
+   "pdf": "https://docs.pla.pna.ps/?file=746792.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "14",
    "quarterNo": "2",
+   "postedAt": "2019-04-22",
    "title": "جدول حقوق كفر ثلث حوض 14حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=219477.pdf",
-   "postedAt": "2019-04-22"
+   "pdf": "https://docs.pla.pna.ps/?file=219477.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "4",
+   "postedAt": "2019-03-31",
    "title": "جدول حقوق جيت حوض 4",
-   "pdf": "https://docs.pla.pna.ps/?file=227998.pdf",
-   "postedAt": "2019-03-31"
+   "pdf": "https://docs.pla.pna.ps/?file=227998.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "23",
+   "postedAt": "2019-03-31",
    "title": "جدول حقوق كفر قدوم حوض 23",
-   "pdf": "https://docs.pla.pna.ps/?file=584056.pdf",
-   "postedAt": "2019-03-31"
+   "pdf": "https://docs.pla.pna.ps/?file=584056.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "2",
    "quarterNo": "1",
+   "postedAt": "2019-03-25",
    "title": "جدول حقوق جيوس حوض 2 حي 1",
-   "pdf": "https://docs.pla.pna.ps/?file=442748.pdf",
-   "postedAt": "2019-03-25"
+   "pdf": "https://docs.pla.pna.ps/?file=442748.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "1",
+   "postedAt": "2019-03-21",
    "title": "جدول حقوق جيوس حوض 1",
-   "pdf": "https://docs.pla.pna.ps/?file=836471.pdf",
-   "postedAt": "2019-03-21"
+   "pdf": "https://docs.pla.pna.ps/?file=836471.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "10",
+   "postedAt": "2019-03-21",
    "title": "جدول حقوق كفر قدوم حوض 10",
-   "pdf": "https://docs.pla.pna.ps/?file=568905.pdf",
-   "postedAt": "2019-03-21"
+   "pdf": "https://docs.pla.pna.ps/?file=568905.pdf"
   },
   {
    "village": "كفر ثلث",
    "blockNo": "13",
    "quarterNo": "2",
-   "title": "جدول حقوق كفر ثلث حوض 13حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=661006.pdf",
-   "postedAt": "2019-02-26"
-  },
-  {
-   "village": "كفر ثلث",
-   "blockNo": "13",
-   "quarterNo": "2",
-   "title": "جدول حقوق كفر ثلث حوض 13 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=298-1794122117.pdf",
    "postedAt": "2019-02-26",
-   "uploadedAt": "2026-11-08",
-   "doubt": "long-before-upload"
+   "title": "جدول حقوق كفر ثلث حوض 13حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=661006.pdf"
+  },
+  {
+   "village": "كفر ثلث",
+   "blockNo": "13",
+   "quarterNo": "2",
+   "postedAt": "2019-02-26",
+   "title": "جدول حقوق كفر ثلث حوض 13 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=298-1794122117.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "22",
    "blockName": "حرايق قاسم",
+   "postedAt": "2019-02-21",
    "title": "جدول حقوق حوض حرايق قاسم 22",
-   "pdf": "https://docs.pla.pna.ps/?file=345303.pdf",
-   "postedAt": "2019-02-21"
+   "pdf": "https://docs.pla.pna.ps/?file=345303.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "8",
    "quarterNo": "3",
+   "postedAt": "2019-02-20",
    "title": "جدول حقوق جيوس حوض 8 حي 3",
-   "pdf": "https://docs.pla.pna.ps/?file=561303.pdf",
-   "postedAt": "2019-02-20"
+   "pdf": "https://docs.pla.pna.ps/?file=561303.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "5",
    "blockName": "خلة الكردمان-خلة الجامع",
+   "postedAt": "2019-02-19",
    "title": "جدول حقوق حوض خلة الكردمان-خلة الجامع 5",
-   "pdf": "https://docs.pla.pna.ps/?file=668799.pdf",
-   "postedAt": "2019-02-19"
+   "pdf": "https://docs.pla.pna.ps/?file=668799.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "8",
    "blockName": "الصومعة",
+   "postedAt": "2019-02-14",
    "title": "جدول حقوق حوض الصومعة 8",
-   "pdf": "https://docs.pla.pna.ps/?file=385260.pdf",
-   "postedAt": "2019-02-14"
+   "pdf": "https://docs.pla.pna.ps/?file=385260.pdf"
   },
   {
    "village": "كفر قدوم",
    "blockNo": "6",
    "blockName": "حرايق حمدان والكدان",
+   "postedAt": "2019-02-11",
    "title": "جدول حقوق حوض حرايق حمدان والكدان رقم 6",
-   "pdf": "https://docs.pla.pna.ps/?file=540700.pdf",
-   "postedAt": "2019-02-11"
+   "pdf": "https://docs.pla.pna.ps/?file=540700.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "1",
    "blockName": "واد سوندق",
+   "postedAt": "2019-02-04",
    "title": "جدول حقوق حوض واد سوندق رقم 1",
-   "pdf": "https://docs.pla.pna.ps/?file=506887.pdf",
-   "postedAt": "2019-02-04"
+   "pdf": "https://docs.pla.pna.ps/?file=506887.pdf"
   },
   {
    "village": "جيت",
    "blockNo": "2",
    "blockName": "واد اسعيد-خلة ابوعلاق رقنم",
+   "postedAt": "2019-02-04",
    "title": "جدول حقوق حوض واد اسعيد-خلة ابوعلاق رقنم 2",
-   "pdf": "https://docs.pla.pna.ps/?file=511030.pdf",
-   "postedAt": "2019-02-04"
+   "pdf": "https://docs.pla.pna.ps/?file=511030.pdf"
   },
   {
    "village": "جيوس",
    "blockNo": "8",
    "quarterNo": "2",
+   "postedAt": "2019-01-30",
    "title": "جدول حقوق جيوس حوض 8 حي 2",
-   "pdf": "https://docs.pla.pna.ps/?file=905043.pdf",
-   "postedAt": "2019-01-30"
+   "pdf": "https://docs.pla.pna.ps/?file=905043.pdf"
   }
  ]
 }

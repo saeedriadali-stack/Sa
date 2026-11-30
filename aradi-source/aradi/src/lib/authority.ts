@@ -6,30 +6,7 @@ export interface AuthorityItem {
   /** The town the table is for: the one named in the title, else the office whose page lists it. */
   village: string; blockNo: string; blockName?: string; quarterNo?: string; quarter?: string
   postedAt: string; title: string; pdf: string; extra?: string
-  /** The day the table's file was put on the site, read from the file's own name; the table cannot have been posted after it. */
-  uploadedAt?: string
-  /** The posting day as the site shows it, kept when it could not be right and `postedAt` holds the upload day instead. */
-  siteDate?: string
-  /** Why the posting day needs a look: the site shows a day after the file went up, or one long before it. */
-  doubt?: 'after-upload' | 'long-before-upload'
 }
-/** The site's typed date and the file's upload day normally sit within weeks of each other. */
-const LONG_BEFORE_DAYS = 120
-const dayOf = (ms: number) => new Date(ms).toISOString().slice(0, 10)
-/**
- * Checks a posting day typed on the site against the day its file was uploaded. A posting day after the upload is a typing slip
- * (a wrong year, most often), so the upload day stands in for it; one far earlier is kept but marked.
- */
-export function checkPostingDay(site: string, pdf: string): Pick<AuthorityItem, 'postedAt' | 'uploadedAt' | 'siteDate' | 'doubt'> {
-  const stamp = /-(1[5-9]\d{8})\.pdf$/i.exec(pdf); if (!stamp) return { postedAt: site }
-  const up = Number(stamp[1]) * 1000, uploadedAt = dayOf(up), gap = Math.round((up - Date.parse(site + 'T00:00:00Z')) / 86400000)
-  if (gap < -1) return { postedAt: uploadedAt, uploadedAt, siteDate: site, doubt: 'after-upload' }
-  return gap > LONG_BEFORE_DAYS ? { postedAt: site, uploadedAt, doubt: 'long-before-upload' } : { postedAt: site, uploadedAt }
-}
-/** A line for the user about a posting day that needs checking; empty when there is nothing to say. */
-export const doubtNote = (i: Pick<AuthorityItem, 'postedAt' | 'uploadedAt' | 'siteDate' | 'doubt'>) =>
-  i.doubt === 'after-upload' ? `⚠ الموقع يذكر تاريخ التعليق ${i.siteDate}، وهو بعد رفع ملف الجدول (${i.uploadedAt})، فاعتُمد تاريخ الرفع. تحقق من التاريخ الصحيح.`
-    : i.doubt === 'long-before-upload' ? `⚠ تاريخ التعليق على الموقع (${i.postedAt}) يسبق رفع ملف الجدول (${i.uploadedAt}) بمدة طويلة. تحقق منه.` : ''
 export interface AuthorityFile { source: string; governorate: string; fetchedAt: string; items: AuthorityItem[] }
 
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim()
@@ -80,7 +57,8 @@ export function villagePostings(html: string): { office: string; items: Authorit
     if (!p) { unread.push(title); continue }
     if (!date) { undated++; continue }
     const pdf = m[1].replace(/ /g, '%20')
-    items.push({ village: p.place || office, blockNo: p.blockNo, blockName: p.blockName, quarterNo: p.quarterNo, quarter: p.quarter, title, pdf, extra: p.extra, ...checkPostingDay(date[0], pdf) })
+    // The posting day is taken exactly as the site shows it; the office that typed it is the authority on it.
+    items.push({ village: p.place || office, blockNo: p.blockNo, blockName: p.blockName, quarterNo: p.quarterNo, quarter: p.quarter, postedAt: date[0], title, pdf, extra: p.extra })
   }
   return { office, items, undated, unread }
 }
