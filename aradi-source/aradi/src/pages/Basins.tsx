@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { registryRepo } from '../auth'
-import { doubtNote, fetchAuthority, type AuthorityFile } from '../lib/authority'
+import { fetchAuthority, type AuthorityFile } from '../lib/authority'
 import { FB_PROBLEM, fetchFbPosts, rowsFromPosts, type FbFile } from '../lib/fbposts'
 import { aiOn } from '../lib/aikey'
 import { addDays, dueText, today } from '../lib/archive'
@@ -27,12 +27,12 @@ export default function Basins() {
   const loadPla = () => { if (!registryRepo()) return; setPla(p => ({ ...p, busy: true, error: undefined })); fetchAuthority(registryRepo()).then(file => setPla({ file }), e => setPla({ error: e instanceof Error ? e.message : String(e) })) }
   useEffect(loadPla, [])
   const plaFrom = since === '30' ? addDays(now, -30) : since === 'year' ? now.slice(0, 4) + '-01-01' : ''
-  const asPosting = (i: AuthorityFile['items'][number]): Posting => ({ id: uid(), locality: i.village, blockNo: i.blockNo, blockName: i.blockName, quarterNo: i.quarterNo, quarter: i.quarter, kind: 'rights', postedAt: i.postedAt, source: 'authority', link: i.pdf, notes: [i.extra, doubtNote(i)].filter(Boolean).join(' — ') || undefined })
+  const asPosting = (i: AuthorityFile['items'][number]): Posting => ({ id: uid(), locality: i.village, blockNo: i.blockNo, blockName: i.blockName, quarterNo: i.quarterNo, quarter: i.quarter, kind: 'rights', postedAt: i.postedAt, source: 'authority', link: i.pdf, notes: i.extra })
   // A table already in the register from a Facebook post or typed by hand is the same table: it is completed, not added twice.
   const plaFresh = useMemo(() => (pla.file?.items ?? []).filter(i => i.postedAt >= plaFrom).map(asPosting).filter(n => !db.postings.some(p => p.source === 'authority' && sameTable(p, n) && (p.quarterNo ?? '') === (n.quarterNo ?? ''))), [pla.file, db.postings, plaFrom]) // eslint-disable-line react-hooks/exhaustive-deps
-  // A table taken earlier whose day on the site has since been corrected, or is now known to be doubtful.
-  const plaFix = useMemo(() => (pla.file?.items ?? []).map(asPosting).flatMap(n => { const old = db.postings.find(p => p.source === 'authority' && p.link === n.link); return old && (old.postedAt !== n.postedAt || (!!n.notes?.includes('⚠') && !old.notes?.includes('⚠'))) ? [{ old, n }] : [] }), [pla.file, db.postings]) // eslint-disable-line react-hooks/exhaustive-deps
-  const fixPla = () => { update(d => { for (const { old, n } of plaFix) { const p = d.postings.find(x => x.id === old.id); if (p) { p.postedAt = n.postedAt; p.notes = n.notes ?? p.notes } } }); setNote(`صُحّح ${plaFix.length} تاريخ تعليق بحسب الموقع.`) }
+  // A table taken earlier whose day differs from the one the site shows now (the site corrected it, or an earlier version of the app replaced it).
+  const plaFix = useMemo(() => (pla.file?.items ?? []).map(asPosting).flatMap(n => { const old = db.postings.find(p => p.source === 'authority' && p.link === n.link); return old && (old.postedAt !== n.postedAt || !!old.notes?.includes('⚠')) ? [{ old, n }] : [] }), [pla.file, db.postings]) // eslint-disable-line react-hooks/exhaustive-deps
+  const fixPla = () => { update(d => { for (const { old, n } of plaFix) { const p = d.postings.find(x => x.id === old.id); if (p) { p.postedAt = n.postedAt; if (p.notes?.includes('⚠')) p.notes = n.notes } } }); setNote(`أُعيد ${plaFix.length} تاريخ تعليق إلى ما هو مكتوب على الموقع.`) }
   const plaNew = plaFresh.filter(n => !db.postings.some(p => sameTable(p, n))), plaTwin = plaFresh.length - plaNew.length
   const addPla = () => {
     update(d => { for (const n of plaFresh) { const at = d.postings.findIndex(p => sameTable(p, n)); if (at < 0) d.postings.push(n); else d.postings[at] = { ...mergeTable(d.postings[at], n), id: d.postings[at].id } } })
@@ -95,7 +95,7 @@ export default function Basins() {
       </div>
     </div>
 
-    {registryRepo() && <Section title="📡 موقع سلطة الأراضي" note="يجمع التطبيق مرتين في اليوم ما تنشره سلطة الأراضي من جداول حقوق معلّقة لبلدات المحافظة: البلدة، رقم الحوض واسمه، الحي، تاريخ التعليق، وملف الجدول. الجديد منها يظهر هنا لتضيفه بضغطة.">
+    {registryRepo() && <Section title="📡 موقع سلطة الأراضي" note="يجمع التطبيق مرتين في اليوم ما تنشره سلطة الأراضي من جداول حقوق معلّقة لبلدات المحافظة: البلدة، رقم الحوض واسمه، الحي، تاريخ التعليق كما هو مكتوب على الموقع، وملف الجدول. الجديد منها يظهر هنا لتضيفه بضغطة.">
       {pla.busy && <p className="reading" role="status"><span className="spin" aria-hidden />جلب بيانات سلطة الأراضي…</p>}
       {pla.error && <p className="refuse" role="alert">{pla.error} <button className="btn small" onClick={loadPla}>أعد المحاولة</button></p>}
       {pla.file && <>
@@ -103,12 +103,11 @@ export default function Basins() {
         <div className="inline wrap noprint">
           <label className="field narrow"><span>المدة</span><select value={since} onChange={e => setSince(e.target.value as typeof since)}><option value="30">آخر 30 يوماً</option><option value="year">هذه السنة</option><option value="all">كل ما على الموقع</option></select></label>
           {plaFresh.length > 0 ? <button className="btn primary" onClick={addPla}>أضف {plaNew.length} جدولاً غير موجود في قائمتك{plaTwin ? ` وأكمل ${plaTwin} موجوداً` : ''}</button> : <span className="note">✅ قائمتك تضم كل ما نُشر في هذه المدة.</span>}
-          {plaFix.length > 0 && <button className="btn" onClick={fixPla}>صحّح {plaFix.length} تاريخ تعليق في قائمتك</button>}
+          {plaFix.length > 0 && <button className="btn" onClick={fixPla}>طابق {plaFix.length} تاريخ تعليق مع المكتوب على الموقع</button>}
           <button className="btn small" disabled={pla.busy} onClick={loadPla}>تحديث</button>
         </div>
-        {(pla.file.items.filter(i => i.doubt).length > 0) && <p className="todo">في {pla.file.items.filter(i => i.doubt).length} جدولاً تاريخ التعليق المكتوب على الموقع لا يتفق مع يوم رفع ملف الجدول (خطأ إدخال في الموقع على الأرجح). تُعلَّم بعلامة ⚠ في الملاحظات لتتحقق منها.</p>}
         {plaFresh.length > 0 && <div className="scroll"><table className="shares"><thead><tr><th>البلدة</th><th>الحوض</th><th>الحي</th><th>تاريخ التعليق</th><th>الجدول</th></tr></thead><tbody>
-          {plaFresh.slice(0, 12).map((i, k) => <tr key={k}><td>{i.locality}</td><td>{i.blockNo}{i.blockName ? ` — ${i.blockName}` : ''}</td><td>{i.quarterNo ?? '—'}{i.quarter ? ` — ${i.quarter}` : ''}</td><td>{i.postedAt}{i.notes?.includes('⚠') && <span className="tag warn" title={i.notes}> ⚠ تحقق</span>}</td><td>{i.link && <a href={i.link} target="_blank" rel="noreferrer">فتح ↗</a>}</td></tr>)}
+          {plaFresh.slice(0, 12).map((i, k) => <tr key={k}><td>{i.locality}</td><td>{i.blockNo}{i.blockName ? ` — ${i.blockName}` : ''}</td><td>{i.quarterNo ?? '—'}{i.quarter ? ` — ${i.quarter}` : ''}</td><td>{i.postedAt}</td><td>{i.link && <a href={i.link} target="_blank" rel="noreferrer">فتح ↗</a>}</td></tr>)}
         </tbody></table>{plaFresh.length > 12 && <p className="muted">… و{plaFresh.length - 12} أخرى.</p>}</div>}
       </>}
     </Section>}
