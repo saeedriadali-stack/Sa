@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { devContact, devName, inboxUrl, useAuth } from '../auth'
 import { deleteFile, getFile, putFile } from '../lib/files'
-import { SUGGESTION, audioExt, deliver, describe, loadOutbox, saveOutbox, type Sender, type Suggestion, type SuggestionKind } from '../lib/outbox'
+import { SUGGESTION, WRITABLE, audioExt, deliver, describe, loadOutbox, saveOutbox, type Sender, type Suggestion, type SuggestionKind } from '../lib/outbox'
 import { uid } from '../lib/store'
 import { shareOut } from '../native'
 import { Field, Section } from '../ui'
@@ -66,7 +66,7 @@ export default function Suggest() {
     <div className="pagehead"><h1>📮 اقتراحاتك للمطوّر</h1>{pending > 0 && <span className="pill soon">{pending} بانتظار الإرسال</span>}</div>
     <Section title="اقتراح جديد" note={`اكتب أو سجّل بصوتك ما تقترحه أو ما تريد تعديله في التطبيق${devName() ? `، ويصل إلى ${devName()}` : ''}.`}>
       <form onSubmit={submit} className="gateform">
-        <div className="chips" role="group" aria-label="النوع">{(Object.keys(SUGGESTION) as SuggestionKind[]).map(k => <button type="button" key={k} className={kind === k ? 'on' : ''} aria-pressed={kind === k} onClick={() => setKind(k)}>{k === 'idea' ? '💡' : k === 'problem' ? '🐞' : '✏️'} {SUGGESTION[k]}</button>)}</div>
+        <div className="chips" role="group" aria-label="النوع">{WRITABLE.map(k => <button type="button" key={k} className={kind === k ? 'on' : ''} aria-pressed={kind === k} onClick={() => setKind(k)}>{k === 'idea' ? '💡' : k === 'problem' ? '🐞' : '✏️'} {SUGGESTION[k]}</button>)}</div>
         <Field label={kind === 'edit' ? 'ما الذي تريد تعديله؟' : 'يخص أي جزء من التطبيق؟ (اختياري)'}><input value={where} placeholder="مثال: صفحة التقارير، جدول الحصص…" onChange={e => setWhere(e.target.value)} /></Field>
         <Field label="اكتب هنا"><textarea rows={5} className="doctext" value={text} onChange={e => setText(e.target.value)} /></Field>
         <div className="inline wrap">

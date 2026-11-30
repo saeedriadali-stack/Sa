@@ -19,3 +19,24 @@ test('no update is claimed when offline, on an error page, or on a reply that is
   expect(await newerBuild('https://x/version.json', 'aaaaaaaaaaaa', reply({ build: '<html>' }))).toBeUndefined()
   expect(await newerBuild('', 'aaaaaaaaaaaa', reply({ build: 'bbbbbbbbbbbb' }))).toBeUndefined()
 })
+
+import { approveFor, parseApprovals, updateGate } from '../src/lib/update'
+const T0 = Date.parse('2026-12-01T08:00:00Z'), H = 3600_000
+test('an update waits for the developer, then opens by itself after two days', () => {
+  const req = { build: 'bbbbbbbbbbbb', at: '2026-12-01T08:00:00Z' }
+  expect(updateGate('bbbbbbbbbbbb', 'dev1', undefined, undefined, T0)).toEqual({ allowed: false })
+  expect(updateGate('bbbbbbbbbbbb', 'dev1', undefined, req, T0 + 5 * H)).toEqual({ allowed: false, hoursLeft: 43 })
+  expect(updateGate('bbbbbbbbbbbb', 'dev1', undefined, req, T0 + 48 * H)).toEqual({ allowed: true, why: 'waited' })
+  expect(updateGate('cccccccccccc', 'dev1', undefined, req, T0 + 90 * H)).toEqual({ allowed: false }) // a request for an older build does not count
+})
+
+test('the developer clears one device or everyone, for one build only', () => {
+  let a = approveFor(undefined, 'bbbbbbbbbbbb', 'dev1'); a = approveFor(a, 'bbbbbbbbbbbb', 'dev1')
+  expect(a).toEqual({ build: 'bbbbbbbbbbbb', all: false, devices: ['dev1'] })
+  expect(updateGate('bbbbbbbbbbbb', 'dev1', a, undefined, T0)).toEqual({ allowed: true, why: 'approved' })
+  expect(updateGate('bbbbbbbbbbbb', 'dev2', a, undefined, T0).allowed).toBe(false)
+  expect(updateGate('bbbbbbbbbbbb', 'dev2', approveFor(a, 'bbbbbbbbbbbb', 'all'), undefined, T0).allowed).toBe(true)
+  expect(updateGate('cccccccccccc', 'dev1', a, undefined, T0).allowed).toBe(false)
+  expect(approveFor(a, 'cccccccccccc', 'dev9')).toEqual({ build: 'cccccccccccc', all: false, devices: ['dev9'] })
+  expect(parseApprovals(JSON.stringify(a))).toEqual(a); expect(parseApprovals('<html>')).toBeUndefined(); expect(parseApprovals('{"devices":[1]}')).toBeUndefined()
+})

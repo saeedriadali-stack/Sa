@@ -3,6 +3,7 @@ import { STOP_LIST_PATH, devName, devPub, registryRepo, useAuth } from '../auth'
 import { addDays, today } from '../lib/archive'
 import { issue, parseRequest, signList, type RequestInfo } from '../lib/license'
 import { ghToken, publishStopList, setGhToken } from '../lib/publish'
+import { AUTO_AFTER_HOURS, UPDATES_PATH, approveFor, fetchApprovals, versionUrl, type Approvals } from '../lib/update'
 import { Field, Section, download } from '../ui'
 
 /** `deleted` entries are hidden but kept, so the device stays on the stop list. */
@@ -14,6 +15,20 @@ const TERMS: [string, string][] = [['365', 'سنة'], ['180', 'ستة أشهر']
 export default function Developer() {
   const auth = useAuth()
   const [list, setList] = useState<Entry[]>(loadRegistry)
+  const [upd, setUpd] = useState<{ build?: string; at?: string; approvals?: Approvals; note?: { ok: boolean; text: string } }>({}); const [updDevice, setUpdDevice] = useState('')
+  const repoName = registryRepo()
+  const loadUpdates = async () => {
+    try {
+      const res = await fetch(`${versionUrl(repoName)}?t=${Date.now()}`, { cache: 'no-store' }); if (!res.ok) throw new Error('تعذّرت قراءة التحديث المنشور.')
+      const v = await res.json() as { build?: string; at?: string }; setUpd({ build: v.build, at: v.at, approvals: await fetchApprovals(repoName) })
+    } catch (e) { setUpd(u => ({ ...u, note: { ok: false, text: e instanceof TypeError ? 'تعذّر الاتصال. هذا يحتاج إنترنت.' : e instanceof Error ? e.message : String(e) } })) }
+  }
+  const approveUpdate = async (who: string) => {
+    if (!upd.build) return
+    const next = approveFor(await fetchApprovals(repoName) ?? upd.approvals, upd.build, who)
+    try { await publishStopList(repoName, UPDATES_PATH, ghToken(), JSON.stringify(next, null, 1), 'Approve an Aradi update'); setUpd(u => ({ ...u, approvals: next, note: { ok: true, text: who === 'all' ? 'نُشرت الموافقة للجميع. يتاح التحديث عند كل مستخدم خلال دقائق من فتحه التطبيق.' : 'نُشرت الموافقة. يتاح له التحديث خلال دقائق من فتحه التطبيق.' } })); setUpdDevice('') }
+    catch (e) { setUpd(u => ({ ...u, note: { ok: false, text: e instanceof Error ? e.message : String(e) } })) }
+  }
   const [password, setPassword] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false)
   const [code, setCode] = useState(''); const [term, setTerm] = useState('365'); const [until, setUntil] = useState(addDays(today(), 365))
   const [shown, setShown] = useState<Entry | null>(null); const [copied, setCopied] = useState(false)
@@ -101,6 +116,23 @@ export default function Developer() {
           </td>
         </tr> })}
       </tbody></table></div>
+    </Section>
+
+    <Section title="الموافقة على تحديث المستخدمين" note={`من يظهر له «صدر تحديث» يضغط «اطلب التحديث» فيصلك طلبه (بريداً عبر صندوق الاقتراحات إن أعددته، أو برسالة واتساب منه) وفيه معرّف جهازه. وافق له هنا فيتاح له التنزيل خلال دقائق؛ وإن لم تُجب أتيح له تلقائياً بعد ${AUTO_AFTER_HOURS} ساعة من طلبه.`}>
+      {!repo ? <p className="refuse">هذه النسخة لم تُبنَ بمستودع للنشر.</p> : <>
+        <div className="inline wrap"><button className="btn" onClick={loadUpdates}>اعرض التحديث المنشور</button>
+          {upd.build && <span className="muted">التحديث المنشور: <code dir="ltr">{upd.build}</code>{upd.at ? ` (${upd.at.slice(0, 10)})` : ''} — {upd.approvals && upd.approvals.build === upd.build ? (upd.approvals.all ? 'موافَق عليه للجميع' : `موافَق عليه لـ ${upd.approvals.devices.length} جهاز`) : 'لم توافق عليه لأحد بعد'}</span>}</div>
+        {upd.build && <>
+          <div className="form">
+            <label className="field wide"><span>المستخدم</span><select value={updDevice} onChange={e => setUpdDevice(e.target.value)}><option value="">— اختر من المستخدمين أو الصق المعرّف —</option>{users.map(e => <option key={e.request.device} value={e.request.device}>{e.request.name}{upd.approvals && upd.approvals.build === upd.build && upd.approvals.devices.includes(e.request.device) ? ' ✓' : ''}</option>)}</select></label>
+            <label className="field wide"><span>أو معرّف الجهاز من الطلب</span><input dir="ltr" value={updDevice} onChange={e => setUpdDevice(e.target.value.trim())} /></label>
+          </div>
+          <div className="inline wrap"><button className="btn primary" disabled={!updDevice || !token.trim()} onClick={() => approveUpdate(updDevice)}>وافق لهذا المستخدم</button>
+            <button className="btn" disabled={!token.trim()} onClick={() => { if (confirm('السماح لجميع المستخدمين بتنزيل هذا التحديث الآن؟')) approveUpdate('all') }}>وافق للجميع</button>
+            {!token.trim() && <span className="muted">أدخل رمز GitHub في القسم التالي أولاً.</span>}</div>
+        </>}
+        {upd.note && <p className={upd.note.ok ? 'note' : 'refuse'} role="status">{upd.note.text}</p>}
+      </>}
     </Section>
 
     <Section title="وصول الإيقاف إلى أجهزة المستخدمين" note="التطبيق عند المستخدم يسأل عند كل فتح عن قائمة الموقوفين التي تنشرها أنت موقّعةً بكلمة سرك. لتُنشر تلقائياً من هذه اللوحة يلزم رمز GitHub يملك صلاحية الكتابة على مستودعك.">
