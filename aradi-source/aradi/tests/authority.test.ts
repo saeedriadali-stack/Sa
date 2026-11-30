@@ -48,3 +48,15 @@ test('the collected file is read, and a missing or broken one is explained', asy
   await expect(fetchAuthority('o/r', reply(404, {}))).rejects.toThrow('لم تُجمع'); await expect(fetchAuthority('o/r', reply(200, { rows: [] }))).rejects.toThrow('غير مفهوم')
   await expect(fetchAuthority('', reply(200, {}))).rejects.toThrow('مستودع')
 })
+
+import { checkPostingDay, doubtNote } from '../src/lib/authority'
+test('a posting day the site could not mean is caught from the day the file went up', () => {
+  // 1773307139 is 12 March 2026: the table cannot have been posted in November of that year.
+  const slip = checkPostingDay('2026-11-25', 'https://docs.pla.pna.ps/?file=305-1773307139.pdf')
+  expect(slip).toEqual({ postedAt: '2026-03-12', uploadedAt: '2026-03-12', siteDate: '2026-11-25', doubt: 'after-upload' })
+  expect(doubtNote(slip)).toContain('2026-11-25')
+  expect(checkPostingDay('2026-11-12', 'https://docs.pla.pna.ps/?file=704-1795511523.pdf')).toEqual({ postedAt: '2026-11-12', uploadedAt: '2026-11-24' })
+  expect(checkPostingDay('2020-11-25', 'https://docs.pla.pna.ps/?file=1-1773307139.pdf')).toMatchObject({ postedAt: '2020-11-25', doubt: 'long-before-upload' })
+  expect(checkPostingDay('2019-02-14', 'https://docs.pla.pna.ps/?file=385260.pdf')).toEqual({ postedAt: '2019-02-14' }) // an older file name carries no day
+  expect(doubtNote({ postedAt: '2026-11-12' })).toBe('')
+})
