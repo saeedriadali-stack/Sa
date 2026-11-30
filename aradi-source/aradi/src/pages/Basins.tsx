@@ -16,30 +16,43 @@ export default function Basins() {
   const [f, setF] = useState<{ locality: string; kind: PostingKind | ''; from: string; to: string }>({ locality: '', kind: '', from: '', to: '' })
   const [paste, setPaste] = useState(''); const [source, setSource] = useState<Posting['source']>('facebook'); const [link, setLink] = useState('')
   const [drafts, setDrafts] = useState<Draft[] | null>(null); const [busy, setBusy] = useState(''); const [note, setNote] = useState('')
-  const file = useRef<HTMLInputElement>(null)
+  const file = useRef<HTMLInputElement>(null); const [rightsOnly, setRightsOnly] = useState(true)
+  /** Keeps what the user asked for: tables of rights only, unless they untick it. Says how many other rows were left out. */
+  const keep = (rows: Draft[]) => { const kept = rightsOnly ? rows.filter(r => r.kind === 'rights') : rows; return { kept, left: rows.length - kept.length } }
   const shown = useMemo(() => filterPostings(db.postings, f), [db.postings, f])
   const stats = useMemo(() => postingStats(shown, days, now), [shown, days, now])
   const towns = [...new Set([...db.postings.map(p => p.locality), ...db.settings.localities])].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ar'))
   const set = (id: string, fn: (p: Posting) => void) => update(d => fn(d.postings.find(p => p.id === id)!))
-  const read = (text: string) => {
-    const rows = parsePost(text, db.settings.localities, now).map(r => ({ ...r, source, link: link.trim() || undefined }))
-    setDrafts(rows); setNote(rows.length ? '' : 'لم أجد أرقام أحواض في النص. أضف السطر يدوياً من «＋ حوض».')
+  const tag = (rows: Omit<Posting, 'id' | 'source'>[]): Draft[] => rows.map(r => ({ ...r, source, link: link.trim() || undefined }))
+  const show = (rows: Draft[], how: string, add = false) => {
+    const { kept, left } = keep(rows); setDrafts(add ? [...(drafts ?? []), ...kept] : kept)
+    setNote(kept.length ? `${how} وُجد ${kept.length} حوضاً${left ? `، وتُرك ${left} ليس جدول حقوق` : ''}. راجع الأسطر قبل الإضافة.` : left ? `${how} وُجد ${left} إعلاناً ليس تعليق جدول حقوق، فلم يُضف. أزل علامة «جداول الحقوق فقط» لإظهاره.` : 'لم أجد أرقام أحواض. أضف السطر يدوياً من «＋ حوض».')
+  }
+  const read = async (text: string) => {
+    if (aiOn()) try {
+      setBusy('القراءة بالذكاء الاصطناعي…'); const ai = await import('../lib/ai')
+      show(tag(ai.postsFromAi(await ai.readPosting(text, db.settings.localities), now)), 'قرأه الذكاء الاصطناعي:'); return
+    } catch (e) { setNote(`${e instanceof Error ? e.message : String(e)} قُرئ على الجهاز بدلاً من ذلك.`) } finally { setBusy('') }
+    // Several posts pasted together are read one by one, split at blank lines, so each keeps its own town and date.
+    const posts = text.split(/\n\s*\n+/).filter(t => t.trim()); const rows = posts.flatMap(t => parsePost(t, db.settings.localities, now))
+    show(tag(rows.length ? rows : parsePost(text, db.settings.localities, now)), 'قراءة الجهاز:')
   }
   const readFile = async (list: FileList | null) => {
-    const picked = list?.[0]; if (!picked) return
+    const picked = [...(list ?? [])]; if (!picked.length) return
+    const all: Draft[] = []; const problems: string[] = []
     try {
-      if (aiOn()) {
+      for (const [i, one] of picked.entries()) {
+        const n = picked.length > 1 ? `(${i + 1} من ${picked.length}) ` : ''
         try {
-          setBusy('القراءة بالذكاء الاصطناعي…')
-          const ai = await import('../lib/ai'); const got = await ai.readPosting(picked, db.settings.localities); const rows = ai.postsFromAi(got, now).map(r => ({ ...r, source, link: link.trim() || undefined }))
-          setPaste(got.text); setDrafts(rows); setNote(rows.length ? 'قرأه الذكاء الاصطناعي. راجع الأسطر قبل الإضافة.' : 'لم يجد الذكاء الاصطناعي أحواضاً في الملف.'); return
-        } catch (e) { setNote(`${e instanceof Error ? e.message : String(e)} قُرئ على الجهاز بدلاً من ذلك.`) }
+          if (aiOn()) try { setBusy(n + 'القراءة بالذكاء الاصطناعي…'); const ai = await import('../lib/ai'); all.push(...tag(ai.postsFromAi(await ai.readPosting(one, db.settings.localities), now))); continue }
+            catch (e) { problems.push(`${one.name}: ${e instanceof Error ? e.message : String(e)} قُرئ على الجهاز.`) }
+          const { readFile: rf } = await import('../lib/reader'); const r = await rf(one, m => setBusy(n + m)); all.push(...tag(parsePost(r.text, db.settings.localities, now)))
+        } catch (e) { problems.push(`${one.name}: ${e instanceof Error ? e.message : String(e)}`) }
       }
-      const { readFile: rf } = await import('../lib/reader'); const r = await rf(picked, m => setBusy(m)); setPaste(r.text); read(r.text)
-    }
-    catch (e) { setNote(e instanceof Error ? e.message : String(e)) } finally { setBusy(''); if (file.current) file.current.value = '' }
+      show(all, `قُرئ ${picked.length} ملف:`, true); if (problems.length) setNote(n => [n, ...problems].join(' '))
+    } finally { setBusy(''); if (file.current) file.current.value = '' }
   }
-  const dupe = (d: Draft) => db.postings.some(p => p.locality === d.locality && p.blockNo === d.blockNo && p.kind === d.kind && p.postedAt === d.postedAt)
+  const dupe = (d: Draft) => db.postings.some(p => p.locality === d.locality && p.blockNo === d.blockNo && (p.quarterNo ?? '') === (d.quarterNo ?? '') && p.kind === d.kind && p.postedAt === d.postedAt)
   const addDrafts = () => { const fresh = (drafts ?? []).filter(d => !dupe(d)); update(d => { d.postings.push(...fresh.map(x => ({ ...x, id: uid() }))) }); setNote(`أُضيف ${fresh.length} سطر${(drafts?.length ?? 0) > fresh.length ? '، وتُجوهل المكرر' : ''}.`); setDrafts(null); setPaste('') }
   const range = (from: string, to: string) => setF({ ...f, from, to })
   const max = Math.max(1, ...stats.byLocality.map(([, n]) => n))
@@ -52,7 +65,7 @@ export default function Basins() {
       </div>
     </div>
 
-    <Section title="إضافة من إعلان منشور" note="الصق نص المنشور من صفحة الدائرة أو من موقع الهيئة، أو ارفع صورته أو ملفه، فيستخرج التطبيق البلدة وأرقام الأحواض والتاريخ لتراجعها قبل الحفظ.">
+    <Section title="إضافة من إعلان منشور" note="افتح صفحة الفيسبوك أو موقع الهيئة، انسخ المنشورات أو القائمة كلها (عدة إعلانات دفعة واحدة) والصقها هنا، أو ارفع صور الإعلانات. يفرز التطبيق إعلانات تعليق جداول الحقوق ويستخرج البلدة والحوض والحي والتواريخ لتراجعها قبل الحفظ. التطبيق لا يستطيع فتح فيسبوك أو الموقع وقراءتهما بنفسه.">
       <div className="inline wrap noprint">
         {db.settings.links.facebook ? <a className="btn small" href={db.settings.links.facebook} target="_blank" rel="noreferrer">فتح صفحة الفيسبوك ↗</a> : null}
         {db.settings.links.authority ? <a className="btn small" href={db.settings.links.authority} target="_blank" rel="noreferrer">فتح موقع الهيئة ↗</a> : null}
@@ -64,20 +77,24 @@ export default function Basins() {
         <Field label="رابط المنشور (اختياري)"><input dir="ltr" type="url" placeholder="https://" value={link} onChange={e => setLink(e.target.value)} /></Field>
       </div>
       <div className="inline wrap noprint">
-        <button className="btn primary" disabled={!paste.trim()} onClick={() => read(paste)}>استخرج الأحواض</button>
-        <input ref={file} type="file" hidden accept="application/pdf,image/*" onChange={e => readFile(e.target.files)} />
-        <button className="btn" disabled={!!busy} onClick={() => file.current?.click()}>ارفع صورة أو PDF للإعلان…</button>
+        <button className="btn primary" disabled={!paste.trim() || !!busy} onClick={() => read(paste)}>استخرج الأحواض</button>
+        <input ref={file} type="file" hidden multiple accept="application/pdf,image/*" onChange={e => readFile(e.target.files)} />
+        <button className="btn" disabled={!!busy} onClick={() => file.current?.click()}>ارفع صور أو ملفات الإعلانات…</button>
+        <label className="check"><input type="checkbox" checked={rightsOnly} onChange={e => setRightsOnly(e.target.checked)} /><span>جداول الحقوق فقط</span></label>
         {busy && <span className="reading" role="status"><span className="spin" aria-hidden />{busy}</span>}
       </div>
       {note && <p className="note" role="status">{note}</p>}
       {drafts && drafts.length > 0 && <>
-        <div className="scroll"><table className="edit"><thead><tr><th>البلدة</th><th>الحوض</th><th>اسمه</th><th>النوع</th><th>تاريخ التعليق</th><th></th></tr></thead><tbody>
+        <div className="scroll"><table className="edit"><thead><tr><th>البلدة</th><th>الحوض</th><th>اسمه</th><th>رقم الحي</th><th>اسم الحي</th><th>النوع</th><th>تاريخ التعليق</th><th>آخر يوم للاعتراض</th><th></th></tr></thead><tbody>
           {drafts.map((d, i) => { const up = (x: Partial<Draft>) => setDrafts(drafts.map((y, k) => (k === i ? { ...y, ...x } : y))); return <tr key={i} className={dupe(d) ? 'gone' : ''}>
             <td><input list="towns" aria-label="البلدة" value={d.locality} onChange={e => up({ locality: e.target.value })} /></td>
             <td><input className="num" aria-label="رقم الحوض" value={d.blockNo} onChange={e => up({ blockNo: e.target.value })} /></td>
             <td><input aria-label="اسم الحوض" value={d.blockName ?? ''} onChange={e => up({ blockName: e.target.value || undefined })} /></td>
+            <td><input className="num" aria-label="رقم الحي" value={d.quarterNo ?? ''} onChange={e => up({ quarterNo: e.target.value || undefined })} /></td>
+            <td><input aria-label="اسم الحي" value={d.quarter ?? ''} onChange={e => up({ quarter: e.target.value || undefined })} /></td>
             <td><select aria-label="النوع" value={d.kind} onChange={e => up({ kind: e.target.value as PostingKind })}>{POSTING_ORDER.map(k => <option key={k} value={k}>{POSTING[k]}</option>)}</select></td>
             <td><input type="date" aria-label="تاريخ التعليق" value={d.postedAt} onChange={e => e.target.value && up({ postedAt: e.target.value })} /></td>
+            <td><input type="date" aria-label="آخر يوم للاعتراض" value={d.endsAt ?? ''} onChange={e => up({ endsAt: e.target.value || undefined })} /></td>
             <td className="rowact">{dupe(d) && <span className="tag warn">موجود</span>}<button className="btn small danger" aria-label="حذف السطر" onClick={() => setDrafts(drafts.filter((_, k) => k !== i))}>✕</button></td>
           </tr> })}
         </tbody></table></div>
@@ -110,11 +127,13 @@ export default function Basins() {
       {!db.postings.length && <p className="muted">القائمة فارغة. أضف من إعلان منشور أو من «＋ حوض».</p>}
       {db.postings.length > 0 && !shown.length && <p className="muted">لا شيء في هذه التصفية.</p>}
       <datalist id="towns">{towns.map(t => <option key={t} value={t} />)}</datalist>
-      <div className="scroll"><table className="edit basins"><thead><tr><th>البلدة</th><th>الحوض</th><th>اسمه</th><th>النوع</th><th>تاريخ التعليق</th><th>ينتهي الاعتراض</th><th>المصدر</th><th>ملاحظات</th><th></th></tr></thead><tbody>
+      <div className="scroll"><table className="edit basins"><thead><tr><th>البلدة</th><th>الحوض</th><th>اسمه</th><th>رقم الحي</th><th>اسم الحي</th><th>النوع</th><th>تاريخ التعليق</th><th>ينتهي الاعتراض</th><th>المصدر</th><th>ملاحظات</th><th></th></tr></thead><tbody>
         {shown.map(p => { const open = isOpen(p, days, now), ends = objectionEnds(p, days); return <tr key={p.id}>
           <td><input list="towns" aria-label="البلدة" value={p.locality} onChange={e => set(p.id, x => { x.locality = e.target.value })} /></td>
           <td><input className="num" aria-label="رقم الحوض" value={p.blockNo} onChange={e => set(p.id, x => { x.blockNo = e.target.value })} /></td>
           <td><input aria-label="اسم الحوض" value={p.blockName ?? ''} onChange={e => set(p.id, x => { x.blockName = e.target.value || undefined })} /></td>
+          <td><input className="num" aria-label="رقم الحي" value={p.quarterNo ?? ''} onChange={e => set(p.id, x => { x.quarterNo = e.target.value || undefined })} /></td>
+          <td><input aria-label="اسم الحي" value={p.quarter ?? ''} onChange={e => set(p.id, x => { x.quarter = e.target.value || undefined })} /></td>
           <td><select aria-label="النوع" value={p.kind} onChange={e => set(p.id, x => { x.kind = e.target.value as PostingKind })}>{POSTING_ORDER.map(k => <option key={k} value={k}>{POSTING[k]}</option>)}</select></td>
           <td><input type="date" aria-label="تاريخ التعليق" value={p.postedAt} onChange={e => e.target.value && set(p.id, x => { x.postedAt = e.target.value })} /></td>
           <td>{p.kind === 'rights' || p.kind === 'claims' ? <span className={'pill ' + (open ? 'soon' : 'none')} title={ends}>{open ? dueText({ replyDue: ends } as never, now) : `انتهى ${ends}`}</span> : '—'}</td>

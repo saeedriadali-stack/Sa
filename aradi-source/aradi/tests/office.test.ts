@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { detectMonth, detectOffice, filterPostings, isOpen, missingOffices, monthCsv, monthTable, monthWord, parsePost, postingStats, suggestValues, yearTable } from '../src/lib/office'
+import { detectMonth, detectOffice, filterPostings, isOpen, missingOffices, monthCsv, monthTable, monthWord, objectionEnds, parsePost, postingStats, suggestValues, yearTable } from '../src/lib/office'
 import { emptyDb, exportJson, importJson } from '../src/lib/store'
 import type { Posting } from '../src/lib/types'
 
@@ -50,4 +50,12 @@ test('older backups gain the new registers', () => {
   const old = JSON.parse(exportJson(emptyDb())); delete old.postings; delete old.reports; delete old.monthNotes; delete old.settings.offices; delete old.settings.links
   const db = importJson(JSON.stringify(old))
   expect(db.postings).toEqual([]); expect(db.reports).toEqual([]); expect(db.monthNotes).toEqual({}); expect(db.settings.offices).toHaveLength(4); expect(db.settings.postingDays).toBe(30)
+})
+
+test('an announcement gives the quarter and the last day for objections when it states them', () => {
+  const rows = parsePost('تعلن دائرة تسوية قلقيلية عن تعليق جدول الحقوق للحوض رقم (5) المسمى خلة الدالية، الحي رقم (2) المسمى الحارة الشرقية من أراضي عزون بتاريخ 10/11/2026\nوتنتهي مدة الاعتراض بتاريخ 10/12/2026', ['عزون', 'حجة'], '2026-11-30')
+  expect(rows).toEqual([{ locality: 'عزون', blockNo: '5', blockName: 'خلة الدالية', kind: 'rights', postedAt: '2026-11-10', quarterNo: '2', quarter: 'الحارة الشرقية', endsAt: '2026-12-10' }])
+  expect(objectionEnds({ ...rows[0], id: 'x', source: 'manual' }, 30)).toBe('2026-12-10')
+  expect(objectionEnds({ ...rows[0], id: 'x', source: 'manual', endsAt: undefined }, 14)).toBe('2026-11-24')
+  expect(parsePost('تعليق جدول الحقوق للحوض رقم 7 من أراضي حجة بتاريخ 1/11/2026', ['عزون', 'حجة'], '2026-11-30')[0]).toEqual({ locality: 'حجة', blockNo: '7', blockName: undefined, kind: 'rights', postedAt: '2026-11-01' })
 })
