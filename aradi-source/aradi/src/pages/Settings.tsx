@@ -63,7 +63,7 @@ export default function Settings() {
         <label className="field"><span>المكاتب</span><textarea rows={5} defaultValue={db.settings.offices.join('\n')} onBlur={e => { const list = [...new Set(e.target.value.split('\n').map(x => x.trim()).filter(Boolean))]; update(d => { d.settings.offices = list }) }} /></label>
         <label className="field"><span>بنود التقرير</span><textarea rows={5} defaultValue={db.settings.indicators.map(i => i.label).join('\n')} onBlur={e => { const labels = [...new Set(e.target.value.split('\n').map(x => x.trim()).filter(Boolean))]; update(d => { d.settings.indicators = labels.map(label => d.settings.indicators.find(i => i.label === label) ?? { id: 'i' + Math.random().toString(36).slice(2, 9), label }) }) }} /></label>
       </div>
-      <p className="muted">تغيير اسم بند يُنشئ بنداً جديداً فارغاً؛ أرقام البند القديم تبقى محفوظة ولا تظهر إلا إذا أعدت اسمه كما كان.</p>
+      <p className="muted">تغيير اسم بند هنا يُنشئ بنداً جديداً فارغاً. لتعديل اسم بند أو مكتب مع بقاء أرقامه، استعمل «تعديل البنود والمكاتب» في صفحة التقارير.</p>
     </Section>
     <Section title="الأحواض المعلّقة">
       <div className="form">
