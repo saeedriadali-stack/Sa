@@ -81,3 +81,34 @@ test('of two tellings the authority one is kept and completed from the other', (
   expect(r.merged).toBe(2); expect(r.list.map(p => [p.id, p.blockNo])).toEqual([['s', '24'], ['o', '9']])
   expect(dedupePostings([site, P({ id: 'q3', quarterNo: '3' }), P({ id: 'again', quarterNo: '2', link: 'https://docs/y.pdf' })]).merged).toBe(0)
 })
+
+import { addIndicator, applyReport, collectExtras, groupPages, renameOffice } from '../src/lib/office'
+test('the pages of one scan are shared out among the offices named in their headings', () => {
+  const OFF = ['مكتب عزون', 'مكتب حجة', 'مكتب كفر ثلث']
+  const r = groupPages(['غلاف الملف', 'التقرير الشهري\nمكتب تسوية عزون\nالقطع المنجزة 12', 'تتمة: المراجعون 30\n' + 'بند آخر 1\n'.repeat(30) + 'ملاحظة: ورد مراجع من حجة', 'التقرير الشهري - مكتب حجة\nالقطع المنجزة 7', 'مكتب كفر ثلث\nالقطع المنجزة 3', 'صفحة ثانية'], OFF)
+  expect(r.orphan).toEqual([1])
+  expect(r.groups.map(g => [g.office, g.firstPage, g.lastPage])).toEqual([['مكتب عزون', 2, 3], ['مكتب حجة', 4, 4], ['مكتب كفر ثلث', 5, 6]])
+  expect(r.groups[0].text).toContain('المراجعون 30')
+})
+
+test('read figures fill empty cells and leave what was typed by hand, unless asked to replace', () => {
+  const db = emptyDb(); db.reports = [{ id: 'r', office: 'مكتب عزون', month: '2026-11', values: { parcels: 10 }, files: [] }]
+  const read = { office: 'مكتب عزون', month: '2026-11', values: { parcels: 12, claims: 5 }, notes: 'ملاحظة' }
+  expect(applyReport(db, read)).toMatchObject({ filled: 1, kept: 1 }); expect(db.reports[0].values).toEqual({ parcels: 10, claims: 5 }); expect(db.reports[0].notes).toBe('ملاحظة')
+  expect(applyReport(db, read, true)).toMatchObject({ filled: 1, kept: 0 }); expect(db.reports[0].values).toEqual({ parcels: 12, claims: 5 })
+  applyReport(db, { office: 'مكتب حجة', month: '2026-11', values: { parcels: 0 } }); expect(db.reports.map(r => r.office)).toEqual(['مكتب عزون', 'مكتب حجة']); expect(db.reports[1].values.parcels).toBe(0)
+})
+
+test('rows the offices report that the form lacks are offered once each', () => {
+  const db = emptyDb()
+  const x = collectExtras([{ office: 'مكتب عزون', month: '2026-11', values: {}, extra: [{ label: 'المخططات المصدّقة', value: 4 }, { label: 'القطع المنجزة', value: 9 }] },
+    { office: 'مكتب حجة', month: '2026-11', values: {}, extra: [{ label: 'المخططات المصدقه', value: 2 }] }], db.settings.indicators)
+  expect(x).toEqual([{ label: 'المخططات المصدّقة', cells: [{ office: 'مكتب عزون', month: '2026-11', value: 4 }, { office: 'مكتب حجة', month: '2026-11', value: 2 }] }]) // a row already in the form is not offered
+  const id = addIndicator(db, ' المخططات المصدّقة '); expect(addIndicator(db, 'المخططات المصدقه')).toBe(id); expect(db.settings.indicators.at(-1)).toEqual({ id, label: 'المخططات المصدّقة' })
+})
+
+test('renaming an office takes its past reports with it', () => {
+  const db = emptyDb(); db.reports = [{ id: 'r', office: 'مكتب عزون', month: '2026-10', values: { parcels: 3 }, files: [] }]
+  expect(renameOffice(db, 'مكتب عزون', 'مكتب عزون والنبي الياس')).toBe(true); expect(db.reports[0].office).toBe('مكتب عزون والنبي الياس'); expect(db.settings.offices[0]).toBe('مكتب عزون والنبي الياس')
+  expect(renameOffice(db, 'مكتب حجة', 'مكتب كفر ثلث')).toBe(false); expect(renameOffice(db, 'مكتب حجة', ' ')).toBe(false)
+})

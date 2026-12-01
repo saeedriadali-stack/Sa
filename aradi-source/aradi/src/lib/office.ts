@@ -120,6 +120,56 @@ export function suggestValues(raw: string, indicators: Indicator[]): Record<stri
   return out
 }
 
+/** One office's part of a scan that holds several offices' reports. */
+export interface OfficePages { office: string; firstPage: number; lastPage: number; text: string }
+/**
+ * Divides the pages of a combined scan among the offices: a page that names an office opens that office's report, and the
+ * pages after it that name none (the second page of the form) belong to it. Pages before any office is named are returned apart.
+ */
+export function groupPages(pages: string[], offices: string[]): { groups: OfficePages[]; orphan: number[] } {
+  const groups: OfficePages[] = [], orphan: number[] = []
+  pages.forEach((text, i) => {
+    // The office is named in the form's heading; a town mentioned further down the page is only a remark.
+    const office = detectOffice(text.slice(0, 250), offices); const cur = groups[groups.length - 1]
+    if (office && office !== cur?.office) groups.push({ office, firstPage: i + 1, lastPage: i + 1, text })
+    else if (cur) { cur.lastPage = i + 1; cur.text += '\n' + text }
+    else orphan.push(i + 1)
+  })
+  return { groups, orphan }
+}
+
+/** What was read for one office and month, from the AI or from the device. */
+export interface ReadReport { office: string; month: string; values: Record<string, number>; extra?: { label: string; value: number }[]; notes?: string }
+/** Puts read figures into the register. A cell already filled is the user's own entry and is kept unless `overwrite` is asked. */
+export function applyReport(db: Db, r: ReadReport, overwrite = false): { report: MonthlyReport; filled: number; kept: number } {
+  let report = db.reports.find(x => x.office === r.office && x.month === r.month)
+  if (!report) { report = { id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4), office: r.office, month: r.month, values: {}, files: [] }; db.reports.push(report) }
+  let filled = 0, kept = 0
+  for (const [k, v] of Object.entries(r.values)) { if (report.values[k] === undefined || (overwrite && report.values[k] !== v)) { report.values[k] = v; filled++ } else if (report.values[k] !== v) kept++ }
+  if (r.notes && (!report.notes || overwrite)) report.notes = r.notes
+  return { report, filled, kept }
+}
+/** Rows the reports carry that the register does not have yet, with each office's figure, the same row spelled alike counted once. */
+export function collectExtras(list: ReadReport[], indicators: Indicator[]): { label: string; cells: { office: string; month: string; value: number }[] }[] {
+  const known = new Set(indicators.map(i => fold(i.label))), out = new Map<string, { label: string; cells: { office: string; month: string; value: number }[] }>()
+  for (const r of list) for (const e of r.extra ?? []) {
+    const key = fold(e.label); if (!key || known.has(key) || !Number.isFinite(e.value)) continue
+    const row = out.get(key) ?? { label: e.label.trim(), cells: [] }; if (!row.cells.some(c => c.office === r.office && c.month === r.month)) row.cells.push({ office: r.office, month: r.month, value: e.value }); out.set(key, row)
+  }
+  return [...out.values()]
+}
+/** Adds a row to the report form and returns its id; an existing row of the same name is reused. */
+export function addIndicator(db: Db, label: string): string {
+  const name = label.trim(); const have = db.settings.indicators.find(i => fold(i.label) === fold(name)); if (have) return have.id
+  const id = 'i' + Math.random().toString(36).slice(2, 9); db.settings.indicators.push({ id, label: name }); return id
+}
+/** Renames an office everywhere it is recorded, so its past reports stay with it. */
+export function renameOffice(db: Db, from: string, to: string): boolean {
+  const name = to.trim(); if (!name || name === from || db.settings.offices.includes(name)) return false
+  db.settings.offices = db.settings.offices.map(o => (o === from ? name : o)); for (const r of db.reports) if (r.office === from) r.office = name
+  return true
+}
+
 export const reportFor = (db: Db, office: string, month: string): MonthlyReport | undefined => db.reports.find(r => r.office === office && r.month === month)
 /** indicator id → { per office, total } for one month. */
 export function monthTable(db: Db, month: string) {

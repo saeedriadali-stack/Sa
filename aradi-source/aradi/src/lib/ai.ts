@@ -27,6 +27,9 @@ const SeizureSchema = z.object({ text: z.string(), number: z.string(), date: z.s
 export type AiSeizure = z.infer<typeof SeizureSchema>
 const SplitSchema = z.object({ pages: z.array(z.object({ page: z.number(), firstLine: z.string(), role: z.enum(['start', 'continuation', 'attachment']), caseNumber: z.string() })) })
 export type AiDoc = z.infer<typeof DocSchema>
+const ReportsSchema = z.object({ reports: z.array(z.object({ office: z.string(), officeAsWritten: z.string(), month: z.string(), firstPage: z.number(), lastPage: z.number(),
+  values: z.array(z.object({ id: z.string(), value: z.number() })), extra: z.array(z.object({ label: z.string(), value: z.number() })), notes: z.string(), doubts: z.string() })) })
+export type AiReports = z.infer<typeof ReportsSchema>
 export type AiReport = z.infer<typeof ReportSchema>
 export type AiPost = z.infer<typeof PostSchema>
 
@@ -163,6 +166,47 @@ export function reportFromAi(a: AiReport, offices: string[], indicators: Indicat
   const values: Record<string, number> = {}
   for (const v of a.values) if (indicators.some(i => i.id === v.id) && Number.isFinite(v.value) && v.value >= 0) values[v.id] = v.value
   return { text: a.text, office: offices.find(o => o === a.office.trim()), month: /^\d{4}-(0[1-9]|1[0-2])$/.test(a.month) ? a.month : undefined, values, notes: text(a.notes) }
+}
+
+const REPORTS_TASK = (offices: string[], indicators: Indicator[], pages: number) => `هذا ملف من ${pages} صفحة فيه التقارير الشهرية لمكاتب التسوية: قد يكون تقرير مكتب واحد، أو تقارير المكاتب كلها مجموعة في ملف واحد، وكل تقرير في الغالب صفحتان على النموذج نفسه. اقرأ الصفحات كلها بالترتيب وأعد سطراً لكل تقرير.
+
+حدود كل تقرير: التقرير يبدأ بصفحة تحمل اسم المكتب وشهر التقرير، وما بعدها حتى اسم مكتب آخر تتمة له. تشابه النموذج لا يعني أنها تقرير واحد؛ اقرأ اسم المكتب في رأس كل صفحة.
+office: اسم المكتب مطابقاً حرفياً لأحد هذه: ${offices.join('، ')}. إن لم يكن أحدها فاتركه فارغاً. officeAsWritten: اسم المكتب كما هو مكتوب في التقرير.
+month: شهر التقرير بصيغة YYYY-MM كما هو مكتوب في التقرير نفسه.
+firstPage و lastPage: أول وآخر صفحة للتقرير في الملف (العدّ من 1 حسب ترتيب الصفحات).
+values: لكل بند من البنود التالية موجود في التقرير، أعد المعرّف id وقيمته الرقمية:
+${indicators.map(i => `- ${i.id}: ${i.label}`).join('\n')}
+طابق البند بمعناه ولو اختلفت صياغته قليلاً (مثل «عدد القطع المنجزة خلال الشهر» مع «القطع المنجزة»). إن كان للبند رقم شهري ورقم تراكمي فخذ رقم الشهر. لا تُدرج بنداً غير موجود في التقرير أو رقمه غير مقروء، ولا تضع صفراً مكان خانة فارغة؛ الصفر المكتوب صراحةً يُدرج.
+extra: كل بند رقمي آخر في التقرير لا يقابل أياً من البنود أعلاه: label اسمه كما هو مكتوب، و value قيمته. هذه بنود النموذج الحقيقي التي لم تُضف إلى الجدول بعد، فلا تهمل منها شيئاً. لا تُدرج هنا المجاميع التراكمية ولا أرقام الهواتف ولا التواريخ.
+notes: الملاحظات المكتوبة في التقرير، أو نص فارغ.
+doubts: الأرقام التي لم تتبيّنها أو تردّدت فيها (خط يد، ختم، شطب)، أو نص فارغ.
+انقل الأرقام رقماً رقماً من الصورة بالأرقام الغربية؛ الرقم الخاطئ في تقرير رسمي أسوأ من الخانة الفارغة.`
+
+/** Reads one office's report or all the offices' reports scanned together, with a second pass that re-checks every figure. */
+export async function readReports(file: File, offices: string[], indicators: Indicator[], pages: number, onStep: (m: string) => void = () => {}): Promise<AiReports> {
+  const task = REPORTS_TASK(offices, indicators, pages)
+  const first = await read(file, ReportsSchema, task)
+  if (!aiDouble() || !first.reports.length) return first
+  onStep('مراجعة الأرقام مرة ثانية…')
+  try {
+    return await read(file, ReportsSchema, `${task}
+
+هذه قراءة أولى للملف نفسه أجراها قارئ آخر:
+${JSON.stringify(first.reports, null, 1)}
+
+مهمتك مراجعتها مقابل الصور، لا تأكيدها. لكل تقرير: تحقق من اسم المكتب والشهر وحدود الصفحات، ثم أعد قراءة كل رقم من الصورة رقماً رقماً وقارنه، وتحقق أن كل رقم وُضع مع بنده لا مع البند الذي فوقه أو تحته، وأن أرقام مكتب لم تُنسب إلى مكتب آخر. صحّح ما تجده خطأ، وأضف ما فات من بنود، واحذف ما لا تسنده الصورة. أعد التقارير كلها بصيغتها النهائية، واذكر في doubts كل رقم غيّرته.`)
+  } catch { return first } // The first reading stands if the review cannot be completed.
+}
+
+/** Only well-formed values reach the register; a report whose office or month is not understood is returned apart for the user to place. */
+export function reportsFromAi(a: AiReports, offices: string[], indicators: Indicator[], pages: number) {
+  return a.reports.map(r => {
+    const values: Record<string, number> = {}
+    for (const v of r.values) if (indicators.some(i => i.id === v.id) && Number.isFinite(v.value) && v.value >= 0) values[v.id] = v.value
+    const extra = r.extra.filter(e => e.label.trim() && Number.isFinite(e.value) && e.value >= 0).map(e => ({ label: e.label.trim(), value: e.value }))
+    const span = Number.isInteger(r.firstPage) && Number.isInteger(r.lastPage) && r.firstPage >= 1 && r.lastPage >= r.firstPage && r.lastPage <= pages ? { firstPage: r.firstPage, lastPage: r.lastPage } : undefined
+    return { office: offices.find(o => o === r.office.trim()), officeAsWritten: text(r.officeAsWritten), month: /^\d{4}-(0[1-9]|1[0-2])$/.test(r.month) ? r.month : undefined, values, extra, notes: text(r.notes), doubts: text(r.doubts), ...span }
+  })
 }
 
 /** Reads one announcement or many: a photo, a PDF, or text copied from the department's Facebook page or the authority's website. */

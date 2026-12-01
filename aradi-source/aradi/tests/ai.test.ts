@@ -31,3 +31,14 @@ test('a held session and the coming one are kept apart, with the sentences they 
   // A "held" session dated after the coming one is a misreading: it is dropped, not saved.
   expect(docFromAi({ ...base, date: '', heldOn: '2026-12-01', nextHearing: '2026-11-24', beforeHearing: false, evidence: [] }).heldOn).toBeUndefined()
 })
+
+import { reportsFromAi } from '../src/lib/ai'
+test('a combined file of reports is taken office by office, with only well-formed figures', () => {
+  const offices = ['مكتب عزون', 'مكتب حجة'], indicators = [{ id: 'parcels', label: 'القطع المنجزة' }, { id: 'claims', label: 'الادعاءات' }]
+  const one = (x: object) => ({ office: '', officeAsWritten: '', month: '2026-11', firstPage: 1, lastPage: 2, values: [], extra: [], notes: '', doubts: '', ...x })
+  const r = reportsFromAi({ reports: [
+    one({ office: 'مكتب عزون', values: [{ id: 'parcels', value: 12 }, { id: 'unknown', value: 3 }, { id: 'claims', value: -1 }], extra: [{ label: ' المخططات ', value: 4 }, { label: '', value: 1 }], doubts: 'رقم الادعاءات غير واضح' }),
+    one({ office: 'مكتب نابلس', officeAsWritten: 'مكتب تسوية جيوس', month: 'تشرين', firstPage: 3, lastPage: 9, values: [{ id: 'claims', value: 0 }] })] }, offices, indicators, 4)
+  expect(r[0]).toEqual({ office: 'مكتب عزون', officeAsWritten: undefined, month: '2026-11', values: { parcels: 12 }, extra: [{ label: 'المخططات', value: 4 }], notes: undefined, doubts: 'رقم الادعاءات غير واضح', firstPage: 1, lastPage: 2 })
+  expect(r[1]).toEqual({ office: undefined, officeAsWritten: 'مكتب تسوية جيوس', month: undefined, values: { claims: 0 }, extra: [], notes: undefined, doubts: undefined }) // pages beyond the file are not trusted
+})
