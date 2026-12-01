@@ -318,3 +318,7 @@ a.pill { text-decoration: none; }
 a.srow.found { text-decoration: none; color: inherit; border-radius: 10px; }
 a.srow.found:hover, a.srow.found:focus-visible { background: color-mix(in srgb, var(--brand) 8%, transparent); }
 @media print { .topsearch { display: none; } }
+.pill.m-red { background: #fbd9d5; color: #a3271b; } .pill.m-orange { background: #ffdcb8; color: #9a4a00; } .pill.m-yellow { background: #fff3b0; color: #6b5600; }
+.seizealert.m-orange { border-color: #e08a2c; background: #fff1e0; } .seizealert.m-orange h3 { color: #9a4a00; }
+.seizealert.m-yellow { border-color: #d9bf3a; background: #fffbe0; } .seizealert.m-yellow h3 { color: #6b5600; }
+.editrow { padding: .4rem .6rem .8rem; }

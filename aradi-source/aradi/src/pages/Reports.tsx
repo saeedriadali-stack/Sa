@@ -25,18 +25,38 @@ export default function Reports() {
   const tpl = db.settings.reportTemplate; const tplInput = useRef<HTMLInputElement>(null); const [tplNote, setTplNote] = useState<{ ok: boolean; text: string } | null>(null)
   const [found, setFound] = useState<string[] | null>(null)
   const SHAPE = { columns: 'صف لكل بند وعمود لكل مكتب', rows: 'صف لكل مكتب وعمود لكل بند', single: 'قائمة بنود وخانة لكل بند' }
+  /** Reads the form: by the AI when it is on (it understands any layout from the form's text), else by the table's shape. */
+  const analyse = async (bytes: Uint8Array): Promise<string[]> => {
+    const T = await import('../lib/template')
+    if (aiOn()) try {
+      setTplNote({ ok: true, text: 'يحلّل الذكاء الاصطناعي نص النموذج…' })
+      const ai = await import('../lib/ai'); const got = await ai.readTemplate(T.outlineOf(bytes), offices); const map = T.checkMap(bytes, got, offices)
+      if (map.items.length) {
+        update(d => { d.settings.reportTemplateMap = map })
+        const noCell = map.items.filter(l => !map.cells.some(c => c.label === l)).length
+        setTplNote({ ok: true, text: `حلّل الذكاء الاصطناعي النموذج: ${map.items.length} بنداً، وحدّد ${map.cells.length} خانة للتعبئة${noCell ? `؛ ${noCell} بنداً لم يجد لها خانة فارغة` : ''}.${got.remarks.trim() ? ' ' + got.remarks.trim() : ''}` })
+        return map.items
+      }
+      setTplNote({ ok: false, text: 'لم يجد الذكاء الاصطناعي بنوداً رقمية في النموذج؛ قُرئ بشكل الجدول بدلاً من ذلك.' })
+    } catch (e) { setTplNote({ ok: false, text: `${e instanceof Error ? e.message : String(e)} قُرئ النموذج بشكل الجدول بدلاً من ذلك.` }) }
+    update(d => { delete d.settings.reportTemplateMap })
+    const got = T.templateItems(bytes, offices)
+    if (!got.labels.length) setTplNote(n => ({ ok: false, text: [n && !n.ok ? n.text : '', 'لم أجد في النموذج جدول بنود أتعرف عليه (جدول فيه أسماء المكاتب، أو قائمة بنود بجانب كل منها خانة فارغة). فعّل الذكاء الاصطناعي من الإعدادات ليحلّل نصه، أو أرسل النموذج لمُعدّ التطبيق.'].filter(Boolean).join(' ') }))
+    else setTplNote(n => ({ ok: !n || n.ok, text: [n && !n.ok ? n.text : '', `قُرئ النموذج: ${got.labels.length} بنداً، وشكل جدوله «${SHAPE[got.shape!]}»${got.shape !== 'single' ? `، وفيه ${got.offices} من ${offices.length} مكاتب` : ''}.${aiOn() ? '' : ' للتحليل بالذكاء الاصطناعي فعّله من الإعدادات.'}`].filter(Boolean).join(' ') }))
+    return got.labels
+  }
   const takeTemplate = async (list: FileList | null) => {
     const f = list?.[0]; if (!f) return
     try {
       if (!/\.docx$/i.test(f.name)) throw new Error('ارفع النموذج بصيغة ‎.docx‎. إن كان ‎.doc‎ قديماً فافتحه في Word واحفظه «مستند Word (‎.docx‎)».')
-      const { templateItems } = await import('../lib/template'); const got = templateItems(new Uint8Array(await f.arrayBuffer()), offices)
+      const bytes = new Uint8Array(await f.arrayBuffer()); (await import('../lib/template')).outlineOf(bytes) // refuses a file that is not a Word document before anything is stored
       const stored: DocFile = { id: uid(), name: f.name, type: f.type || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', size: f.size }
       await putFile(stored.id, f); if (tpl) await deleteFile(tpl.id).catch(() => {})
-      update(d => { d.settings.reportTemplate = stored })
-      if (!got.labels.length) { setFound(null); setTplNote({ ok: false, text: 'حُفظ النموذج، لكني لم أجد فيه جدول بنود أتعرف عليه (جدول فيه أسماء المكاتب، أو قائمة بنود بجانب كل منها خانة فارغة). سيُصدَّر كما هو بلا تعبئة؛ أرسل النموذج لمُعدّ التطبيق ليضبط قراءته.' }) }
-      else { setFound(got.labels); setTplNote({ ok: true, text: `قُرئ النموذج: ${got.labels.length} بنداً، وشكل جدوله «${SHAPE[got.shape!]}»${got.shape !== 'single' ? `، وفيه ${got.offices} من ${offices.length} مكاتب` : ''}.` }) }
+      update(d => { d.settings.reportTemplate = stored; delete d.settings.reportTemplateMap })
+      const labels = await analyse(bytes); setFound(labels.length ? labels : null)
     } catch (e) { setTplNote({ ok: false, text: e instanceof Error ? e.message : String(e) }) } finally { if (tplInput.current) tplInput.current.value = '' }
   }
+  const reanalyse = async () => { if (!tpl) return; const b = await getFile(tpl.id); if (!b) { setTplNote({ ok: false, text: 'ملف النموذج غير موجود على هذا الجهاز. ارفعه من جديد.' }); return } const labels = await analyse(new Uint8Array(await b.arrayBuffer())); setFound(labels.length ? labels : null) }
   /** The form's rows become the report's rows; a row already there under the same name keeps its figures. */
   const useFound = () => {
     if (!found) return
@@ -45,18 +65,36 @@ export default function Reports() {
     update(d => { d.settings.indicators = found.map(label => d.settings.indicators.find(i => i.label === label) ?? { id: 'i' + Math.random().toString(36).slice(2, 9), label }) })
     setFound(null); setTplNote({ ok: true, text: 'صارت بنود التقرير هي بنود النموذج. ما يُرفع من تقارير المكاتب يُقرأ على هذه البنود.' })
   }
-  const dropTemplate = async () => { if (!tpl || !confirm('حذف نموذج التقرير؟ يعود تصدير Word إلى الشكل العام.')) return; await deleteFile(tpl.id).catch(() => {}); update(d => { delete d.settings.reportTemplate }); setFound(null); setTplNote(null) }
+  const dropTemplate = async () => { if (!tpl || !confirm('حذف نموذج التقرير؟ يعود تصدير Word إلى الشكل العام.')) return; await deleteFile(tpl.id).catch(() => {}); update(d => { delete d.settings.reportTemplate; delete d.settings.reportTemplateMap }); setFound(null); setTplNote(null) }
+  const [exporting, setExporting] = useState('')
   const exportWord = async () => {
     if (!tpl) { download(`monthly-report-${month}.doc`, monthWord(db, month), 'application/msword'); return }
     try {
       const blob = await getFile(tpl.id); if (!blob) throw new Error('ملف النموذج غير موجود على هذا الجهاز. ارفعه من جديد.')
-      const { fillTemplate } = await import('../lib/template')
-      const r = fillTemplate(new Uint8Array(await blob.arrayBuffer()), { offices, rows: monthTable(db, month).map(x => ({ label: x.ind.label, cells: x.cells, total: x.total })),
-        fields: { 'الشهر': monthLabel(month), 'السنة': month.slice(0, 4), 'التاريخ': today(), 'الدائرة': db.settings.office.name, 'الملاحظات': db.monthNotes[month] ?? '' } })
-      await saveBlob(`التقرير-الشهري-${month}.docx`, new Blob([r.file as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }))
-      const gaps = [r.missingItems.length ? `بنود لها أرقام وليست في النموذج: ${r.missingItems.join('، ')}` : '', r.missingOffices.length ? `مكاتب ليس لها خانة في النموذج: ${r.missingOffices.join('، ')}` : ''].filter(Boolean)
-      setTplNote(r.shape ? { ok: !gaps.length, text: `عُبّئ النموذج: ${r.placed} رقماً في خاناته.${gaps.length ? ' لم يُوضع: ' + gaps.join('؛ ') + '.' : ''}` } : { ok: false, text: 'صُدّر النموذج كما هو: لم أجد فيه جدول بنود أعبّئه.' })
-    } catch (e) { setTplNote({ ok: false, text: e instanceof Error ? e.message : String(e) }) }
+      const T = await import('../lib/template'); const table = monthTable(db, month)
+      const fields = { 'الشهر': monthLabel(month), 'السنة': month.slice(0, 4), 'التاريخ': today(), 'الدائرة': db.settings.office.name, 'الملاحظات': db.monthNotes[month] ?? '' }
+      // First the figures, each to the cell worked out for its item and office: nothing here is left to a reader's judgement.
+      const r = T.fillTemplate(new Uint8Array(await blob.arrayBuffer()), { offices, rows: table.map(x => ({ label: x.ind.label, cells: x.cells, total: x.total })), fields }, db.settings.reportTemplateMap)
+      let file = r.file, placed = r.placed; const said: string[] = []
+      // Then, with the AI on, what is still empty: figures it can match by meaning, and the offices' own words gathered under the form's headings.
+      if (aiOn()) try {
+        setExporting('يُكمل الذكاء الاصطناعي تعبئة النموذج من تقارير المكاتب…')
+        const ai = await import('../lib/ai')
+        const data = { 'الشهر': monthLabel(month), 'السنة': month.slice(0, 4), 'تاريخ اليوم': today(), 'الدائرة': db.settings.office.name, 'السلطة': db.settings.office.authority || undefined, 'ملاحظات الدائرة': db.monthNotes[month] || undefined,
+          'البنود': table.map(x => ({ 'البند': x.ind.label, 'المجموع': x.total, 'المكاتب': Object.fromEntries(offices.map((o, i) => [o, x.cells[i]]).filter(([, v]) => v !== undefined)) })),
+          'ما كتبته المكاتب': offices.map(o => { const rep = reportFor(db, o, month); return rep && (rep.written?.length || rep.notes) ? { 'المكتب': o, 'نصوص': rep.written ?? [], 'ملاحظات': rep.notes } : undefined }).filter(Boolean),
+          'مكاتب لم يرد تقريرها': missingOffices(db, month) }
+        const plan = await ai.planFill(T.outlineOf(file), data)
+        const { keep, dropped } = T.safeFills(plan.cells, table.flatMap(x => [x.total, ...x.cells.filter((c): c is number => c !== undefined)]))
+        const done = T.applyFills(file, keep, plan.blanks); file = done.file; placed += done.placed
+        said.push(`أكمل الذكاء الاصطناعي ${done.placed} خانة من تقارير المكاتب`)
+        if (dropped.length) said.push(`ورُفض ${dropped.length} رقماً اقترحه وليس من أرقام الشهر`)
+        if (plan.remarks.trim()) said.push(`بقي فارغاً: ${plan.remarks.trim()}`)
+      } catch (e) { said.push(`تعذّر إكمال التعبئة بالذكاء الاصطناعي (${e instanceof Error ? e.message : String(e)})؛ صُدّر بالأرقام فقط`) } finally { setExporting('') }
+      await saveBlob(`التقرير-الشهري-${month}.docx`, new Blob([file as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }))
+      const gaps = [r.missingItems.length ? `بنود لها أرقام ولم أجد خانتها في النموذج: ${r.missingItems.join('، ')}` : '', r.missingOffices.length ? `مكاتب ليس لها خانة في النموذج: ${r.missingOffices.join('، ')}` : ''].filter(Boolean)
+      setTplNote(placed ? { ok: !gaps.length || aiOn(), text: [`عُبّئ النموذج: ${placed} خانة.`, ...said.map(x => x + '.'), gaps.length && !aiOn() ? 'لم يُوضع: ' + gaps.join('؛ ') + '.' : '', 'راجع الملف قبل اعتماده.'].filter(Boolean).join(' ') } : { ok: false, text: ['صُدّر النموذج كما هو: لم أجد فيه خانات أعبّئها.', ...said].join(' ') })
+    } catch (e) { setExporting(''); setTplNote({ ok: false, text: e instanceof Error ? e.message : String(e) }) }
   }
   const [edit, setEdit] = useState(false); const [overwrite, setOverwrite] = useState(false)
   /** Read from the last upload but not placed yet: rows the form does not have, and reports whose office is not in the list. */
@@ -71,7 +109,7 @@ export default function Reports() {
       const lib = await import('../lib/ai'); const got = lib.reportsFromAi(await lib.readReports(f, offices, indicators, pages, say), offices, indicators, pages)
       if (!got.length) out.push(`${f.name}: لم يجد الذكاء الاصطناعي تقريراً في الملف.`)
       for (const g of got) if (g.doubts) out.push(`${g.office ?? g.officeAsWritten ?? f.name}: غير مؤكد — ${g.doubts}`)
-      return got.map(g => ({ office: g.office ?? '', asWritten: g.officeAsWritten, month: g.month ?? month, noMonth: !g.month, values: g.values, extra: g.extra, notes: g.notes, firstPage: g.firstPage, lastPage: g.lastPage, byAi: true }))
+      return got.map(g => ({ office: g.office ?? '', asWritten: g.officeAsWritten, month: g.month ?? month, noMonth: !g.month, values: g.values, extra: g.extra, written: g.written, notes: g.notes, firstPage: g.firstPage, lastPage: g.lastPage, byAi: true }))
     } catch (e) { out.push(`${f.name}: ${e instanceof Error ? e.message : String(e)} قُرئ على الجهاز بدلاً من ذلك.`) }
     const { readFile } = await import('../lib/reader')
     if (pages <= 2) { const text = (await readFile(f, say, false, 'table')).text; const m = detectMonth(text); return [{ office: detectOffice(text, offices) ?? '', month: m ?? month, noMonth: !m, values: suggestValues(text, indicators), byAi: false }] }
@@ -153,7 +191,7 @@ export default function Reports() {
       <Section title={`تقرير ${monthLabel(month)}`} actions={<span className="noprint inline wrap">
         <input type="month" aria-label="الشهر" value={month} onChange={e => e.target.value && setMonth(e.target.value)} />
         <button className="btn small" onClick={() => download(`monthly-${month}.csv`, monthCsv(db, month), 'text/csv;charset=utf-8')}>Excel</button>
-        <button className="btn small primary" title={tpl ? 'يُعبّأ نموذجكم بأرقام الشهر' : 'تقرير بالشكل العام؛ ارفع نموذجكم ليُعبّأ هو'} onClick={exportWord}>{tpl ? 'Word (نموذجنا)' : 'Word'}</button>
+        <button className="btn small primary" title={tpl ? 'يُعبّأ نموذجكم بأرقام الشهر' : 'تقرير بالشكل العام؛ ارفع نموذجكم ليُعبّأ هو'} disabled={!!exporting} onClick={exportWord}>{exporting ? '…' : tpl ? 'Word (نموذجنا)' : 'Word'}</button>
         <button className="btn small" onClick={() => printPage(`التقرير-الشهري-${month}`)}>🖨️</button></span>}>
         {missing.length > 0 && <p className="todo">لم يرد بعد تقرير: {missing.join('، ')}.</p>}
         <div className="inline wrap noprint">
@@ -169,14 +207,15 @@ export default function Reports() {
         {!indicators.length && <p className="muted">لا بنود بعد. فعّل «تعديل البنود والمكاتب» ثم «＋ بند»، أو ارفع تقارير المكاتب ليقترح التطبيق بنودها.</p>}
       </Section>
 
-      <Section title="📄 نموذج التقرير (Word)" note="ارفع نموذج التقرير الشهري الفارغ المعتمد عندكم. يأخذ التطبيق بنوده لتكون هي ما يُقرأ من تقارير المكاتب، وعند التصدير يعبّئ النموذج نفسه بأرقام الشهر، كلٌّ في خانته، دون تغيير شكله.">
+      <Section title="📄 نموذج التقرير (Word)" note="ارفع نموذج التقرير الشهري الفارغ المعتمد عندكم. يحلّل الذكاء الاصطناعي نصه (إن كان مفعّلاً) فيأخذ بنوده لتكون هي ما يُقرأ من تقارير المكاتب، وعند التصدير يعبّئ النموذج نفسه بأرقام الشهر، كلٌّ في خانته، دون تغيير شكله.">
         <div className="inline wrap noprint">
           <input ref={tplInput} type="file" hidden accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={e => takeTemplate(e.target.files)} />
           <button className="btn primary" onClick={() => tplInput.current?.click()}>{tpl ? 'استبدل النموذج…' : '📎 ارفع النموذج الفارغ (‎.docx‎)…'}</button>
           {tpl && <><span className="fname">{tpl.name}</span><button className="btn small" onClick={async () => { const b = await getFile(tpl.id); if (b) await saveBlob(tpl.name, b); else setTplNote({ ok: false, text: 'ملف النموذج غير موجود على هذا الجهاز.' }) }}>نزّله</button>
-            <button className="btn small" onClick={async () => { const b = await getFile(tpl.id); if (!b) return; const { templateItems } = await import('../lib/template'); const g = templateItems(new Uint8Array(await b.arrayBuffer()), offices); setFound(g.labels.length ? g.labels : null); if (!g.labels.length) setTplNote({ ok: false, text: 'لم أجد في النموذج جدول بنود أتعرف عليه.' }) }}>اعرض بنوده</button>
+            <button className="btn small" onClick={reanalyse}>{aiOn() ? '✨ حلّله بالذكاء الاصطناعي' : 'اعرض بنوده'}</button>
             <button className="btn small danger" onClick={dropTemplate}>حذف</button></>}
         </div>
+        {exporting && <p className="reading" role="status"><span className="spin" aria-hidden />{exporting}</p>}
         {tplNote && <p className={tplNote.ok ? 'note' : 'todo'} role="status">{tplNote.text}</p>}
         {found && <div className="todo noprint"><b>بنود النموذج ({found.length})</b><ol className="plain">{found.map(l => <li key={l}>{l}{indicators.some(i => i.label === l) ? '' : ' — جديد'}</li>)}</ol>
           <div className="inline wrap"><button className="btn primary" onClick={useFound}>اجعلها بنود التقرير</button><button className="btn" onClick={() => setFound(null)}>ليس الآن</button></div></div>}
@@ -209,6 +248,7 @@ export default function Reports() {
             <button className="btn small" onClick={async () => { const b = await getFile(f.id); if (b) await openBlob(f.name, b); else setLog(['الملف غير موجود على هذا الجهاز.']) }}>فتح</button>
             <button className="btn small danger noprint" aria-label={`حذف ${f.name}`} onClick={() => removeFile(r!, f)}>✕</button></li>)}</ul>
           {r && Object.keys(r.values).length > 0 && <button className="btn small noprint" onClick={() => clearOffice(o)}>امسح أرقامه لهذا الشهر</button>}
+          {(r?.written ?? []).map((w, k) => <details key={k}><summary>{w.label}</summary><p className="muted">{w.text}</p></details>)}
           <textarea rows={2} aria-label={`ملاحظات ${o}`} placeholder="ملاحظات المكتب" value={r?.notes ?? ''} onChange={e => update(d => { ensure(d, o, month).notes = e.target.value || undefined })} />
         </div> })}</div>
       </Section>

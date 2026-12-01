@@ -28,8 +28,11 @@ export type AiSeizure = z.infer<typeof SeizureSchema>
 const SplitSchema = z.object({ pages: z.array(z.object({ page: z.number(), firstLine: z.string(), role: z.enum(['start', 'continuation', 'attachment']), caseNumber: z.string() })) })
 export type AiDoc = z.infer<typeof DocSchema>
 const ReportsSchema = z.object({ reports: z.array(z.object({ office: z.string(), officeAsWritten: z.string(), month: z.string(), firstPage: z.number(), lastPage: z.number(),
-  values: z.array(z.object({ id: z.string(), value: z.number() })), extra: z.array(z.object({ label: z.string(), value: z.number() })), notes: z.string(), doubts: z.string() })) })
+  values: z.array(z.object({ id: z.string(), value: z.number() })), extra: z.array(z.object({ label: z.string(), value: z.number() })), written: z.array(z.object({ label: z.string(), text: z.string() })), notes: z.string(), doubts: z.string() })) })
 export type AiReports = z.infer<typeof ReportsSchema>
+const TemplateSchema = z.object({ items: z.array(z.string()), cells: z.array(z.object({ label: z.string(), office: z.string(), table: z.number(), row: z.number(), col: z.number() })), remarks: z.string() })
+export type AiTemplate = z.infer<typeof TemplateSchema>
+const FillSchema = z.object({ cells: z.array(z.object({ table: z.number(), row: z.number(), col: z.number(), text: z.string() })), blanks: z.array(z.object({ find: z.string(), replace: z.string() })), remarks: z.string() })
 export type AiReport = z.infer<typeof ReportSchema>
 export type AiPost = z.infer<typeof PostSchema>
 
@@ -178,7 +181,8 @@ values: لكل بند من البنود التالية موجود في التق�
 ${indicators.map(i => `- ${i.id}: ${i.label}`).join('\n')}
 طابق البند بمعناه ولو اختلفت صياغته قليلاً (مثل «عدد القطع المنجزة خلال الشهر» مع «القطع المنجزة»). إن كان للبند رقم شهري ورقم تراكمي فخذ رقم الشهر. لا تُدرج بنداً غير موجود في التقرير أو رقمه غير مقروء، ولا تضع صفراً مكان خانة فارغة؛ الصفر المكتوب صراحةً يُدرج.
 extra: كل بند رقمي آخر في التقرير لا يقابل أياً من البنود أعلاه: label اسمه كما هو مكتوب، و value قيمته. هذه بنود النموذج الحقيقي التي لم تُضف إلى الجدول بعد، فلا تهمل منها شيئاً. لا تُدرج هنا المجاميع التراكمية ولا أرقام الهواتف ولا التواريخ.
-notes: الملاحظات المكتوبة في التقرير، أو نص فارغ.
+written: ما كتبه المكتب بالكلمات تحت عناوين النموذج غير الرقمية (مثل: الإنجازات، المعيقات، الاحتياجات، التوصيات، سير العمل): label العنوان كما هو، و text النص كما كتبه المكتب كاملاً دون تلخيص. لا تُدرج العناوين التي تُركت فارغة.
+notes: الملاحظات العامة المكتوبة في التقرير إن لم تكن تحت عنوان مما سبق، أو نص فارغ.
 doubts: الأرقام التي لم تتبيّنها أو تردّدت فيها (خط يد، ختم، شطب)، أو نص فارغ.
 انقل الأرقام رقماً رقماً من الصورة بالأرقام الغربية؛ الرقم الخاطئ في تقرير رسمي أسوأ من الخانة الفارغة.`
 
@@ -205,7 +209,8 @@ export function reportsFromAi(a: AiReports, offices: string[], indicators: Indic
     for (const v of r.values) if (indicators.some(i => i.id === v.id) && Number.isFinite(v.value) && v.value >= 0) values[v.id] = v.value
     const extra = r.extra.filter(e => e.label.trim() && Number.isFinite(e.value) && e.value >= 0).map(e => ({ label: e.label.trim(), value: e.value }))
     const span = Number.isInteger(r.firstPage) && Number.isInteger(r.lastPage) && r.firstPage >= 1 && r.lastPage >= r.firstPage && r.lastPage <= pages ? { firstPage: r.firstPage, lastPage: r.lastPage } : undefined
-    return { office: offices.find(o => o === r.office.trim()), officeAsWritten: text(r.officeAsWritten), month: /^\d{4}-(0[1-9]|1[0-2])$/.test(r.month) ? r.month : undefined, values, extra, notes: text(r.notes), doubts: text(r.doubts), ...span }
+    const written = r.written.filter(w => w.label.trim() && w.text.trim()).map(w => ({ label: w.label.trim(), text: w.text.trim() }))
+    return { office: offices.find(o => o === r.office.trim()), officeAsWritten: text(r.officeAsWritten), month: /^\d{4}-(0[1-9]|1[0-2])$/.test(r.month) ? r.month : undefined, values, extra, written, notes: text(r.notes), doubts: text(r.doubts), ...span }
   })
 }
 
@@ -251,3 +256,30 @@ caseNumber: رقم الاعتراض أو الدعوى أو الطلب الظاه
 - كتاب إحالة من المحكمة تتبعه لائحة الاعتراض التي يحيلها (الرقم نفسه) ورقة واحدة: صفحة الكتاب start وصفحات اللائحة attachment بالرقم نفسه.
 - إن لم يتبيّن هل الصفحة بداية ورقة جديدة أم مرفق، فاجعلها attachment.
 يجب أن تعيد ${pages} سطراً بالضبط، سطراً لكل صفحة.`)).pages
+
+/**
+ * Works out, from the text of the department's blank monthly report, which items it asks for and which empty cell takes each
+ * item's figure for each office. The form is sent as text with every table cell's position, since it is a Word file.
+ */
+export const readTemplate = (outline: string, offices: string[]) => read(outline, TemplateSchema, `النص أعلاه هو نموذج التقرير الشهري الفارغ لدائرة التسوية، مستخرج من ملف Word: فقراته، وجداوله مع موضع كل خانة (جدول، صف، خانة — العدّ من 1) وما فيها، والخانة الفارغة مكتوب فيها <فارغة>.
+
+المطلوب أمران:
+items: كل بند رقمي يطلبه النموذج، باسمه كما هو مكتوب فيه وبترتيبه. البند هو ما يُكتب أمامه عدد (عدد القطع، عدد الاعتراضات، المساحة…). لا تُدرج: عناوين الأعمدة، أسماء المكاتب، التسلسل «م»، صف أو عمود «المجموع»، التوقيعات، التاريخ، ولا البنود النصية كالملاحظات. إن كان البند مقسّماً إلى فروع (مثل «الاعتراضات: واردة / منجزة») فاجعل كل فرع بنداً باسم يجمع الأصل والفرع («الاعتراضات الواردة»).
+cells: لكل بند ولكل مكتب، الخانة الفارغة التي يُكتب فيها رقم ذلك البند لذلك المكتب: label اسم البند كما في items حرفياً، office اسم المكتب مطابقاً حرفياً لأحد هذه: ${offices.join('، ')}، و table و row و col موضع الخانة. وخانة مجموع البند (إن وُجدت) تُدرج بـ office نصاً فارغاً. إن كان النموذج لمكتب واحد أو بلا أعمدة مكاتب، فلكل بند خانة واحدة بـ office فارغ.
+لا تُدرج إلا خانات مكتوب فيها <فارغة>، ولا تخمّن موضعاً: إن لم تتبيّن خانة بند فاتركها. تنبّه للخانات المدمجة: عدد الخانات يختلف من صف إلى صف، فاعتمد أرقام الخانات المكتوبة في كل صف لا موضعها الظاهر.
+remarks: ما يلزم أن يعرفه المستخدم عن النموذج في سطر (مثل: بنود بلا خانات، أو مكاتب في القائمة ليست في النموذج)، أو نص فارغ.`)
+
+/**
+ * Completes the department's report form from the month's material: the form is given as text with its still-empty cells, and
+ * the offices' figures and what each wrote are given as data. Returns what to write where; the caller checks every figure.
+ */
+export const planFill = (outline: string, data: unknown) => read(`${outline}\n\n<بيانات الشهر>\n${JSON.stringify(data, null, 1)}\n</بيانات الشهر>`, FillSchema, `النص أعلاه جزءان: نموذج التقرير الشهري للدائرة (ملف Word) بفقراته وجداوله وموضع كل خانة، والخانة التي ما زالت فارغة مكتوب فيها <فارغة>؛ ثم «بيانات الشهر»: الشهر، والدائرة، وأرقام كل مكتب لكل بند مع المجاميع، وما كتبه كل مكتب بالكلمات، وملاحظات الدائرة.
+
+مهمتك أن تُكمل تعبئة النموذج ليصير هو تقرير الدائرة الجامع لتقارير المكاتب:
+cells: لكل خانة <فارغة> تستطيع ملأها من البيانات، موضعها (table, row, col — العدّ من 1) وما يُكتب فيها.
+- الخانة الرقمية: اكتب الرقم كما هو في البيانات بالضبط (رقم المكتب للبند، أو مجموع البند). لا تحسب رقماً جديداً ولا تقدّر؛ ما ليس في البيانات يبقى فارغاً. طابق البند بمعناه ولو اختلفت الصياغة بين النموذج والبيانات.
+- الخانة النصية (إنجازات، معيقات، احتياجات، توصيات، ملاحظات، سير العمل): اجمع فيها ما كتبته المكاتب تحت العنوان نفسه أو ما يقابله، مرتباً ومنسوباً: اذكر اسم المكتب ثم ما كتبه، وادمج المتكرر بين المكاتب في جملة واحدة تذكرها. إن كانت الخانة لمكتب بعينه فاكتب نصه وحده. لا تُضف معلومة لم يكتبها مكتب ولا ملاحظات الدائرة إلا في خانة الملاحظات العامة.
+- خانات التاريخ والشهر والسنة واسم الدائرة: من البيانات.
+- لا تملأ خانات التوقيع والأختام والأسماء، ولا خانة ليست فارغة.
+blanks: الفراغات المتروكة داخل الفقرات خارج الجداول (نقاط أو شرطات بعد «عن شهر» أو «التاريخ» مثلاً): find النص المراد استبداله كما هو مكتوب في النموذج حرفياً (النقاط نفسها)، و replace ما يُكتب مكانه. فقط حيث المعنى واضح.
+remarks: ما بقي فارغاً في النموذج ولم تجد له مادة في البيانات، في سطر واحد، أو نص فارغ.`)

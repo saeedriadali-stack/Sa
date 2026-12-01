@@ -139,7 +139,7 @@ export function groupPages(pages: string[], offices: string[]): { groups: Office
 }
 
 /** What was read for one office and month, from the AI or from the device. */
-export interface ReadReport { office: string; month: string; values: Record<string, number>; extra?: { label: string; value: number }[]; notes?: string }
+export interface ReadReport { office: string; month: string; values: Record<string, number>; extra?: { label: string; value: number }[]; notes?: string; written?: { label: string; text: string }[] }
 /** Puts read figures into the register. A cell already filled is the user's own entry and is kept unless `overwrite` is asked. */
 export function applyReport(db: Db, r: ReadReport, overwrite = false): { report: MonthlyReport; filled: number; kept: number } {
   let report = db.reports.find(x => x.office === r.office && x.month === r.month)
@@ -147,6 +147,7 @@ export function applyReport(db: Db, r: ReadReport, overwrite = false): { report:
   let filled = 0, kept = 0
   for (const [k, v] of Object.entries(r.values)) { if (report.values[k] === undefined || (overwrite && report.values[k] !== v)) { report.values[k] = v; filled++ } else if (report.values[k] !== v) kept++ }
   if (r.notes && (!report.notes || overwrite)) report.notes = r.notes
+  if (r.written?.length && (!report.written?.length || overwrite)) report.written = r.written
   return { report, filled, kept }
 }
 /** Rows the reports carry that the register does not have yet, with each office's figure, the same row spelled alike counted once. */

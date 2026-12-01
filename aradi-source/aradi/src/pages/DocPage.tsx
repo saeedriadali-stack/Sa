@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { checkLines } from '../lib/seizure'
+import { LEVEL, LEVEL_CLASS, checkLines } from '../lib/seizure'
 import { defaultDue, splitByHand } from '../ingest'
 import { aiOn } from '../lib/aikey'
 import { KIND, KIND_ICON, KIND_ORDER, SOURCE, SOURCE_ORDER, STATUS, docTitle, dueText, holdHearing, nextSerial, sourceLabel, statusOf, today } from '../lib/archive'
@@ -148,7 +148,7 @@ export default function DocPage({ id }: { id: string }) {
         <Field label="تاريخ الورود"><input type="date" value={d.receivedAt} onChange={e => set(x => { if (e.target.value) x.receivedAt = e.target.value })} /></Field>
         <Field label="الموضوع" wide><input {...text('subject')} /></Field>
         <Field label="الأطراف (المعترض / المستدعي)" wide><input {...text('parties')} /></Field>
-        {held.length > 0 && <p className="refuse" role="alert">⛔ من أطراف هذا الكتاب من عليه حجز قائم: {held.map(h => `${h.seizure.name}${h.level === 'likely' ? ' (محتمل)' : ''}${h.seizure.number ? ` — كتاب ${h.seizure.number}` : ''}`).join('؛ ')}. <a href="#/seizures">سجل الحجوزات</a></p>}
+        {held.length > 0 && <p className={'seizealert ' + LEVEL_CLASS[held[0].level]} role="alert">⛔ بين أطراف هذا الكتاب وسجل الحجوزات القائمة: {held.map((h, i) => <span key={i}><span className={'pill ' + LEVEL_CLASS[h.level]}>{LEVEL[h.level]}</span> {h.seizure.name}{h.seizure.number ? ` (كتاب ${h.seizure.number})` : ''}{i < held.length - 1 ? '؛ ' : ''}</span>)}. <a href="#/seizures">سجل الحجوزات</a></p>}
         <Field label="البلدة"><input {...text('locality')} /></Field>
         <Field label="رقم الحوض"><input inputMode="numeric" {...text('blockNo')} /></Field>
         <Field label="رقم القطعة"><input inputMode="numeric" {...text('parcelNo')} /></Field>

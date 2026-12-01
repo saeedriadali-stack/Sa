@@ -67,7 +67,11 @@ export interface Posting {
   endsAt?: string
 }
 /** One office's figures for one month; `values` is keyed by indicator id. */
-export interface MonthlyReport { id: string; office: string; month: string; values: Record<string, number>; notes?: string; files: DocFile[]; text?: string }
+export interface MonthlyReport {
+  id: string; office: string; month: string; values: Record<string, number>; notes?: string; files: DocFile[]; text?: string
+  /** What the office wrote in words under the form's headings (achievements, obstacles, needs), as read from its report. */
+  written?: { label: string; text: string }[]
+}
 /** One person named in a seizure order (حجز) on their property. A letter naming several people is several of these sharing its file. */
 export interface Seizure { id: string; name: string; idNo?: string; number?: string; date?: string; source?: string; amount?: string; notes?: string; lifted?: boolean; liftedAt?: string; files: DocFile[]; text?: string; addedAt: string }
 export interface Indicator { id: string; label: string }
@@ -88,6 +92,8 @@ export interface Settings {
   postingDays: number
   /** The department's own blank monthly report (Word), filled with the figures on export. */
   reportTemplate?: DocFile
+  /** Where each figure goes in that form, when the AI worked it out from the form's text. */
+  reportTemplateMap?: { items: string[]; cells: { label: string; office: string; table: number; row: number; col: number }[] }
   links: { facebook: string; authority: string }
 }
 export interface Db {
