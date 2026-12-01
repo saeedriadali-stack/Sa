@@ -50,6 +50,13 @@ export function saveText(name: string, text: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
 
+/** Save a file made in the app (a filled Word report): a download in the browser, the share sheet in the Android app. */
+export async function saveBlob(name: string, blob: Blob) {
+  if (isNative()) { await shareFile(name, blob); return }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}
+
 /** Show a stored file: a new tab in the browser, the share sheet (pick a viewer) in the Android app. */
 export async function openBlob(name: string, blob: Blob) {
   if (isNative()) { await shareFile(name, blob); return }

@@ -5,7 +5,7 @@ import { deleteFile, getFile, putFile } from '../lib/files'
 import { MONTH_NAME, addIndicator, applyReport, collectExtras, detectMonth, detectOffice, groupPages, missingOffices, renameOffice, type ReadReport, monthCsv, monthLabel, monthTable, monthWord, reportFor, suggestValues, yearCsv, yearTable } from '../lib/office'
 import { uid } from '../lib/store'
 import type { DocFile, MonthlyReport } from '../lib/types'
-import { openBlob, printPage } from '../native'
+import { openBlob, printPage, saveBlob } from '../native'
 import { useStore } from '../state'
 import { Section, download } from '../ui'
 
@@ -21,6 +21,43 @@ export default function Reports() {
   const ensure = (d: typeof db, of: string, m: string): MonthlyReport => { let r = d.reports.find(x => x.office === of && x.month === m); if (!r) { r = { id: uid(), office: of, month: m, values: {}, files: [] }; d.reports.push(r) } return r }
   const setValue = (of: string, id: string, text: string) => update(d => { const r = ensure(d, of, month); const v = Number(text); if (text.trim() === '' || !Number.isFinite(v)) delete r.values[id]; else r.values[id] = v })
 
+  // The department's own blank report: its table names the rows, and it is the file that gets filled on export.
+  const tpl = db.settings.reportTemplate; const tplInput = useRef<HTMLInputElement>(null); const [tplNote, setTplNote] = useState<{ ok: boolean; text: string } | null>(null)
+  const [found, setFound] = useState<string[] | null>(null)
+  const SHAPE = { columns: 'صف لكل بند وعمود لكل مكتب', rows: 'صف لكل مكتب وعمود لكل بند', single: 'قائمة بنود وخانة لكل بند' }
+  const takeTemplate = async (list: FileList | null) => {
+    const f = list?.[0]; if (!f) return
+    try {
+      if (!/\.docx$/i.test(f.name)) throw new Error('ارفع النموذج بصيغة ‎.docx‎. إن كان ‎.doc‎ قديماً فافتحه في Word واحفظه «مستند Word (‎.docx‎)».')
+      const { templateItems } = await import('../lib/template'); const got = templateItems(new Uint8Array(await f.arrayBuffer()), offices)
+      const stored: DocFile = { id: uid(), name: f.name, type: f.type || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', size: f.size }
+      await putFile(stored.id, f); if (tpl) await deleteFile(tpl.id).catch(() => {})
+      update(d => { d.settings.reportTemplate = stored })
+      if (!got.labels.length) { setFound(null); setTplNote({ ok: false, text: 'حُفظ النموذج، لكني لم أجد فيه جدول بنود أتعرف عليه (جدول فيه أسماء المكاتب، أو قائمة بنود بجانب كل منها خانة فارغة). سيُصدَّر كما هو بلا تعبئة؛ أرسل النموذج لمُعدّ التطبيق ليضبط قراءته.' }) }
+      else { setFound(got.labels); setTplNote({ ok: true, text: `قُرئ النموذج: ${got.labels.length} بنداً، وشكل جدوله «${SHAPE[got.shape!]}»${got.shape !== 'single' ? `، وفيه ${got.offices} من ${offices.length} مكاتب` : ''}.` }) }
+    } catch (e) { setTplNote({ ok: false, text: e instanceof Error ? e.message : String(e) }) } finally { if (tplInput.current) tplInput.current.value = '' }
+  }
+  /** The form's rows become the report's rows; a row already there under the same name keeps its figures. */
+  const useFound = () => {
+    if (!found) return
+    const gone = indicators.filter(i => !found.some(l => l === i.label)).length
+    if (gone && !confirm(`ستصير بنود التقرير هي بنود النموذج (${found.length}). ${gone} من البنود الحالية ليست في النموذج وستُخفى من الجدول (أرقامها تبقى محفوظة). متابعة؟`)) return
+    update(d => { d.settings.indicators = found.map(label => d.settings.indicators.find(i => i.label === label) ?? { id: 'i' + Math.random().toString(36).slice(2, 9), label }) })
+    setFound(null); setTplNote({ ok: true, text: 'صارت بنود التقرير هي بنود النموذج. ما يُرفع من تقارير المكاتب يُقرأ على هذه البنود.' })
+  }
+  const dropTemplate = async () => { if (!tpl || !confirm('حذف نموذج التقرير؟ يعود تصدير Word إلى الشكل العام.')) return; await deleteFile(tpl.id).catch(() => {}); update(d => { delete d.settings.reportTemplate }); setFound(null); setTplNote(null) }
+  const exportWord = async () => {
+    if (!tpl) { download(`monthly-report-${month}.doc`, monthWord(db, month), 'application/msword'); return }
+    try {
+      const blob = await getFile(tpl.id); if (!blob) throw new Error('ملف النموذج غير موجود على هذا الجهاز. ارفعه من جديد.')
+      const { fillTemplate } = await import('../lib/template')
+      const r = fillTemplate(new Uint8Array(await blob.arrayBuffer()), { offices, rows: monthTable(db, month).map(x => ({ label: x.ind.label, cells: x.cells, total: x.total })),
+        fields: { 'الشهر': monthLabel(month), 'السنة': month.slice(0, 4), 'التاريخ': today(), 'الدائرة': db.settings.office.name, 'الملاحظات': db.monthNotes[month] ?? '' } })
+      await saveBlob(`التقرير-الشهري-${month}.docx`, new Blob([r.file as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }))
+      const gaps = [r.missingItems.length ? `بنود لها أرقام وليست في النموذج: ${r.missingItems.join('، ')}` : '', r.missingOffices.length ? `مكاتب ليس لها خانة في النموذج: ${r.missingOffices.join('، ')}` : ''].filter(Boolean)
+      setTplNote(r.shape ? { ok: !gaps.length, text: `عُبّئ النموذج: ${r.placed} رقماً في خاناته.${gaps.length ? ' لم يُوضع: ' + gaps.join('؛ ') + '.' : ''}` } : { ok: false, text: 'صُدّر النموذج كما هو: لم أجد فيه جدول بنود أعبّئه.' })
+    } catch (e) { setTplNote({ ok: false, text: e instanceof Error ? e.message : String(e) }) }
+  }
   const [edit, setEdit] = useState(false); const [overwrite, setOverwrite] = useState(false)
   /** Read from the last upload but not placed yet: rows the form does not have, and reports whose office is not in the list. */
   const [extras, setExtras] = useState<ReturnType<typeof collectExtras>>([]); const [strays, setStrays] = useState<(ReadReport & { asWritten: string; stored?: DocFile })[]>([])
@@ -116,7 +153,7 @@ export default function Reports() {
       <Section title={`تقرير ${monthLabel(month)}`} actions={<span className="noprint inline wrap">
         <input type="month" aria-label="الشهر" value={month} onChange={e => e.target.value && setMonth(e.target.value)} />
         <button className="btn small" onClick={() => download(`monthly-${month}.csv`, monthCsv(db, month), 'text/csv;charset=utf-8')}>Excel</button>
-        <button className="btn small primary" onClick={() => download(`monthly-report-${month}.doc`, monthWord(db, month), 'application/msword')}>Word</button>
+        <button className="btn small primary" title={tpl ? 'يُعبّأ نموذجكم بأرقام الشهر' : 'تقرير بالشكل العام؛ ارفع نموذجكم ليُعبّأ هو'} onClick={exportWord}>{tpl ? 'Word (نموذجنا)' : 'Word'}</button>
         <button className="btn small" onClick={() => printPage(`التقرير-الشهري-${month}`)}>🖨️</button></span>}>
         {missing.length > 0 && <p className="todo">لم يرد بعد تقرير: {missing.join('، ')}.</p>}
         <div className="inline wrap noprint">
@@ -130,6 +167,20 @@ export default function Reports() {
             <td className="total">{r.total}</td></tr>)}
         </tbody></table></div>
         {!indicators.length && <p className="muted">لا بنود بعد. فعّل «تعديل البنود والمكاتب» ثم «＋ بند»، أو ارفع تقارير المكاتب ليقترح التطبيق بنودها.</p>}
+      </Section>
+
+      <Section title="📄 نموذج التقرير (Word)" note="ارفع نموذج التقرير الشهري الفارغ المعتمد عندكم. يأخذ التطبيق بنوده لتكون هي ما يُقرأ من تقارير المكاتب، وعند التصدير يعبّئ النموذج نفسه بأرقام الشهر، كلٌّ في خانته، دون تغيير شكله.">
+        <div className="inline wrap noprint">
+          <input ref={tplInput} type="file" hidden accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={e => takeTemplate(e.target.files)} />
+          <button className="btn primary" onClick={() => tplInput.current?.click()}>{tpl ? 'استبدل النموذج…' : '📎 ارفع النموذج الفارغ (‎.docx‎)…'}</button>
+          {tpl && <><span className="fname">{tpl.name}</span><button className="btn small" onClick={async () => { const b = await getFile(tpl.id); if (b) await saveBlob(tpl.name, b); else setTplNote({ ok: false, text: 'ملف النموذج غير موجود على هذا الجهاز.' }) }}>نزّله</button>
+            <button className="btn small" onClick={async () => { const b = await getFile(tpl.id); if (!b) return; const { templateItems } = await import('../lib/template'); const g = templateItems(new Uint8Array(await b.arrayBuffer()), offices); setFound(g.labels.length ? g.labels : null); if (!g.labels.length) setTplNote({ ok: false, text: 'لم أجد في النموذج جدول بنود أتعرف عليه.' }) }}>اعرض بنوده</button>
+            <button className="btn small danger" onClick={dropTemplate}>حذف</button></>}
+        </div>
+        {tplNote && <p className={tplNote.ok ? 'note' : 'todo'} role="status">{tplNote.text}</p>}
+        {found && <div className="todo noprint"><b>بنود النموذج ({found.length})</b><ol className="plain">{found.map(l => <li key={l}>{l}{indicators.some(i => i.label === l) ? '' : ' — جديد'}</li>)}</ol>
+          <div className="inline wrap"><button className="btn primary" onClick={useFound}>اجعلها بنود التقرير</button><button className="btn" onClick={() => setFound(null)}>ليس الآن</button></div></div>}
+        {tpl && <p className="muted">يمكن أن تكتب في النموذج بين قوسين معقوفين: {'{الشهر}'} {'{السنة}'} {'{التاريخ}'} {'{الدائرة}'} {'{الملاحظات}'} فتُستبدل عند التصدير.</p>}
       </Section>
 
       <Section title="رفع تقارير المكاتب" note={aiOn() ? 'ارفع ملفاً واحداً فيه تقارير المكاتب كلها (كل مكتب صفحتان مثلاً)، أو ملفاً لكل مكتب. يقرؤه الذكاء الاصطناعي، يفصل تقرير كل مكتب، ويضع أرقامه في الجدول ثم يراجعها مرة ثانية. راجع الأرقام بعده وعدّل ما يلزم بيدك.' : 'ارفع ملفاً واحداً فيه تقارير المكاتب كلها، أو ملفاً لكل مكتب. التطبيق يتعرّف على المكتب من رأس كل صفحة ويضع الأرقام التي يجدها بجانب أسماء البنود. القراءة أدق بكثير بتفعيل الذكاء الاصطناعي من الإعدادات.'}>

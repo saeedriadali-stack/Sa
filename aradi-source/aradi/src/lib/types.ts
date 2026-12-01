@@ -86,6 +86,8 @@ export interface Settings {
   localities: string[]
   /** Days allowed for objections after a table is posted. */
   postingDays: number
+  /** The department's own blank monthly report (Word), filled with the figures on export. */
+  reportTemplate?: DocFile
   links: { facebook: string; authority: string }
 }
 export interface Db {
