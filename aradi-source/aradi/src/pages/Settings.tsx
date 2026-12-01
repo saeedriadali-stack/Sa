@@ -43,7 +43,7 @@ export default function Settings() {
     <AiSettings />
     <Section title="النسخ الاحتياطي" note="البيانات محفوظة في هذا المتصفح فقط. مسح بيانات المتصفح يمحوها، فصدّر نسخة بعد كل عمل مهم.">
       <div className="inline wrap">
-        <button className="btn primary" onClick={async () => { download(`aradi-${new Date().toISOString().slice(0, 10)}.json`, exportJson(db, await dumpFiles([...new Set([...db.docs, ...db.reports, ...db.seizures].flatMap(d => d.files.map(f => f.id)))])), 'application/json'); stamp() }}>تصدير نسخة كاملة (مع الملفات)</button>
+        <button className="btn primary" onClick={async () => { download(`aradi-${new Date().toISOString().slice(0, 10)}.json`, exportJson(db, await dumpFiles([...new Set([...[...db.docs, ...db.reports, ...db.seizures].flatMap(d => d.files.map(f => f.id)), ...(db.settings.reportTemplate ? [db.settings.reportTemplate.id] : [])])])), 'application/json'); stamp() }}>تصدير نسخة كاملة (مع الملفات)</button>
         <button className="btn" onClick={() => download(`aradi-${new Date().toISOString().slice(0, 10)}-بلا-ملفات.json`, exportJson(db), 'application/json')}>تصدير البيانات فقط</button>
         <button className="btn" onClick={() => file.current?.click()}>استيراد نسخة…</button>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={e => load(e.target.files?.[0])} />
