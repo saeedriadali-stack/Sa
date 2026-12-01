@@ -41,7 +41,7 @@ export default function Reports() {
     } catch (e) { setTplNote({ ok: false, text: `${e instanceof Error ? e.message : String(e)} قُرئ النموذج بشكل الجدول بدلاً من ذلك.` }) }
     update(d => { delete d.settings.reportTemplateMap })
     const got = T.templateItems(bytes, offices)
-    if (!got.labels.length) setTplNote(n => ({ ok: false, text: [n && !n.ok ? n.text : '', 'لم أجد في النموذج جدول بنود أتعرف عليه (جدول فيه أسماء المكاتب، أو قائمة بنود بجانب كل منها خانة فارغة). فعّل الذكاء الاصطناعي من الإعدادات ليحلّل نصه، أو أرسل النموذج لمُعدّ التطبيق.'].filter(Boolean).join(' ') }))
+    if (!got.labels.length) setTplNote(n => ({ ok: false, text: [n && !n.ok ? n.text : '', aiOn() ? 'وبدون الذكاء الاصطناعي لم أتعرف على جدول البنود في النموذج من شكله. أعد «حلّله بالذكاء الاصطناعي» بعد حل المشكلة أعلاه.' : 'لم أجد في النموذج جدول بنود أتعرف عليه (جدول فيه أسماء المكاتب، أو قائمة بنود بجانب كل منها خانة فارغة). فعّل الذكاء الاصطناعي من الإعدادات ليحلّل نصه.'].filter(Boolean).join(' ') }))
     else setTplNote(n => ({ ok: !n || n.ok, text: [n && !n.ok ? n.text : '', `قُرئ النموذج: ${got.labels.length} بنداً، وشكل جدوله «${SHAPE[got.shape!]}»${got.shape !== 'single' ? `، وفيه ${got.offices} من ${offices.length} مكاتب` : ''}.${aiOn() ? '' : ' للتحليل بالذكاء الاصطناعي فعّله من الإعدادات.'}`].filter(Boolean).join(' ') }))
     return got.labels
   }
