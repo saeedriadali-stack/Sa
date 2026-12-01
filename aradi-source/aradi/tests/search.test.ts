@@ -24,7 +24,8 @@ test('one query reaches every kind of record, whatever the spelling', () => {
 
 test('results say when a seizure is involved', () => {
   const g = Object.fromEntries(searchAll(db(), 'احمد').map(x => [x.key, x.items[0]]))
-  expect([g.people.flag, g.parcels.flag, g.docs.flag, g.seizures.flag]).toEqual(['عليه حجز', 'صاحب حصة عليه حجز', 'طرف عليه حجز', 'قائم'])
+  expect([g.people.flag, g.parcels.flag, g.docs.flag, g.seizures.flag]).toEqual(['حجز — تطابق تام', 'صاحب حصة: حجز — تطابق تام', 'طرف: حجز — تطابق تام', 'قائم'])
+  expect([g.people.tone, g.parcels.tone, g.docs.tone]).toEqual(['m-red', 'm-red', 'm-red'])
   const lifted = db(); lifted.seizures[0].lifted = true
   expect(searchAll(lifted, 'احمد').map(x => x.items[0].flag)).toEqual(['رُفع', undefined, undefined, undefined])
 })

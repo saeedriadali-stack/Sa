@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { seizedPersons } from '../lib/seizure'
+import { LEVEL, LEVEL_CLASS, seizedPersons } from '../lib/seizure'
 import { blankDoc } from '../ingest'
 import { LAND, REGIME, REGISTRY, personName } from '../labels'
 import { KIND_ICON, STATUS, docTitle, dueText, sourceLabel, statusOf, today } from '../lib/archive'
@@ -160,7 +160,7 @@ export function SharesTable({ db, p, r }: { db: Db; p: Parcel; r: ParcelResult }
     <tbody>{r.holdings.map(h => {
       const person = db.persons.find(x => x.id === h.personId); const held = seized.get(h.personId)
       return <tr key={h.personId} className={h.unsettled ? 'unsettled' : ''}>
-        <td>{h.unsettled && <span className="tag warn">تركة غير محصورة</span>} {held && <a className="pill late" href="#/seizures" title={`الحجز باسم: ${held.seizure.name}${held.seizure.number ? ` — كتاب ${held.seizure.number}` : ''}`}>⛔ حجز{held.level === 'likely' ? ' (محتمل)' : ''}</a>} {person && isDead(db, person) ? <a href={'#/estate/' + h.personId}>{person.name}</a> : personName(db, h.personId)}</td>
+        <td>{h.unsettled && <span className="tag warn">تركة غير محصورة</span>} {held && <a className={'pill ' + LEVEL_CLASS[held.level]} href="#/seizures" title={`الحجز باسم: ${held.seizure.name}${held.seizure.number ? ` — كتاب ${held.seizure.number}` : ''}`}>⛔ حجز — {LEVEL[held.level]}</a>} {person && isDead(db, person) ? <a href={'#/estate/' + h.personId}>{person.name}</a> : personName(db, h.personId)}</td>
         <td><FracView f={h.share} /></td><td>{sharesOf(h.share, r.base)}</td><td>{percent(h.share)}</td><td>{area(h.share)}</td>
       </tr>
     })}</tbody>

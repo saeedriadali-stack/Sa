@@ -12,17 +12,24 @@ test('spelling variants of a name reduce to the same tokens', () => {
   expect(nameTokens('فاطمة بنت مصطفى')).toEqual(nameTokens('فاطمه مصطفي'))
 })
 
-test('a full name is an exact match wherever it sits in the line', () => {
+test('every name of the recorded name, in order, is a full match wherever it sits in the line', () => {
   expect(matchLine(S('أحمد محمود سعيد عودة'), '12  احمد محمود سعيد عوده  قلقيلية  0599')).toBe('exact')
-  expect(matchLine(S('أحمد محمود سعيد عودة'), 'محمود أحمد سعيد عودة')).toBeNull()
-  expect(matchLine(S('أحمد محمود سعيد عودة'), 'أحمد سعيد محمود شبيطة')).toBeNull()
+  expect(matchLine(S('أحمد محمود عودة'), 'السيد أحمد محمود عودة المحترم')).toBe('exact')
+  expect(matchLine(S('أحمد محمود سعيد عودة'), 'ليلى حسن خالد نزال')).toBeNull()
 })
 
-test('shorter and longer forms of the same name are a likely match', () => {
-  expect(matchLine(S('أحمد محمود سعيد عودة'), 'أحمد محمود عودة')).toBe('likely') // the list drops a middle name
-  expect(matchLine(S('أحمد محمود عودة'), 'أحمد محمود سعيد عودة')).toBe('likely') // the list has one more
-  expect(matchLine(S('أحمد عودة'), 'السيد أحمد عودة المحترم')).toBe('likely') // two parts only: many share it
-  expect(matchLine(S('أحمد محمود سعيد عودة'), 'أحمد خالد يوسف عودة')).toBeNull()
+test('three names in common is orange: a shorter form of the name, or a close relative', () => {
+  expect(matchLine(S('أحمد محمود سعيد عودة'), 'أحمد محمود عودة')).toBe('three') // the list drops a middle name
+  expect(matchLine(S('أحمد محمود سعيد عودة'), 'خالد محمود سعيد عودة')).toBe('three') // a brother
+  expect(matchLine(S('أحمد محمود سعيد عودة'), 'أحمد محمود سعيد شبيطة')).toBe('three')
+})
+
+test('two names in common is yellow, and one name alone is nothing', () => {
+  expect(matchLine(S('أحمد محمود سعيد عودة'), 'أحمد خالد يوسف عودة')).toBe('two')
+  expect(matchLine(S('أحمد عودة'), 'السيد أحمد عودة المحترم')).toBe('two') // a two-part name can never be more than two
+  expect(matchLine(S('أحمد محمود سعيد عودة'), 'أحمد خالد يوسف نزال')).toBeNull()
+  // names far apart in a paragraph belong to different people
+  expect(matchLine(S('أحمد محمود سعيد عودة'), 'حضر أحمد نزال وتغيّب كل من خالد يوسف وسامي حسن وليلى داود ثم حضر السيد عودة')).toBeNull()
 })
 
 test('an identity number settles it whatever the spelling', () => {
@@ -30,9 +37,9 @@ test('an identity number settles it whatever the spelling', () => {
   expect(matchLine(S('أحمد محمود عودة', { idNo: '912345678' }), 'خالد يوسف 9123456789')).toBeNull()
 })
 
-test('checking a list skips lifted seizures and puts sure matches first', () => {
-  const hits = checkLines([S('أحمد محمود سعيد عودة'), S('سامي خليل نزال حسن', { lifted: true }), S('منى يوسف داود')], textLines('منى يوسف خالد داود\nسامي خليل نزال حسن\nأحمد محمود سعيد عودة\nليلى حسن'))
-  expect(hits.map(h => [h.seizure.name, h.level, h.where])).toEqual([['أحمد محمود سعيد عودة', 'exact', 'سطر 3'], ['منى يوسف داود', 'likely', 'سطر 1']])
+test('checking a list skips lifted seizures and puts the surest matches first', () => {
+  const hits = checkLines([S('أحمد محمود سعيد عودة'), S('سامي خليل نزال حسن', { lifted: true }), S('منى يوسف داود عمر')], textLines('منى يوسف خالد نزال\nسامي خليل نزال حسن\nأحمد محمود سعيد عودة\nمنى يوسف داود\nليلى حسن'))
+  expect(hits.map(h => [h.seizure.name, h.level, h.where])).toEqual([['أحمد محمود سعيد عودة', 'exact', 'سطر 3'], ['منى يوسف داود عمر', 'three', 'سطر 4'], ['منى يوسف داود عمر', 'two', 'سطر 1']])
 })
 
 test('people already in the app are flagged', () => {

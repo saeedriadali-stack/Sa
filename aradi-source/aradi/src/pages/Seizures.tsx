@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { aiOn } from '../lib/aikey'
 import { today } from '../lib/archive'
 import { deleteFile, getFile, putFile } from '../lib/files'
-import { checkLines, namesFromText, seizedPersons, seizuresCsv, type Hit, type Line } from '../lib/seizure'
+import { LEVEL, LEVEL_CLASS, checkLines, namesFromText, seizedPersons, seizuresCsv, type Hit, type Line } from '../lib/seizure'
 import { uid } from '../lib/store'
 import type { DocFile, Seizure } from '../lib/types'
 import { openBlob } from '../native'
@@ -10,7 +10,6 @@ import { useStore } from '../state'
 import { Field, Section, download } from '../ui'
 
 interface Draft { number: string; date: string; source: string; text: string; file?: DocFile; people: { name: string; idNo: string; amount: string }[] }
-const LEVEL = { exact: 'مطابق', likely: 'محتمل' }
 
 /** Register of seizure orders (الحجوزات) by person, and a check of any list of names against it. */
 export default function Seizures() {
@@ -23,6 +22,8 @@ export default function Seizures() {
   const shown = useMemo(() => { const k = q.trim(); return db.seizures.filter(s => !k || [s.name, s.idNo, s.number, s.source].some(v => v?.includes(k))).slice().sort((a, b) => Number(!!a.lifted) - Number(!!b.lifted) || a.name.localeCompare(b.name, 'ar')) }, [db.seizures, q])
   const inApp = useMemo(() => [...seizedPersons(db)].map(([id, v]) => ({ person: db.persons.find(p => p.id === id)!, ...v })), [db])
   const set = (id: string, fn: (s: Seizure) => void) => update(d => fn(d.seizures.find(s => s.id === id)!))
+  const [editing, setEditing] = useState('')
+  const field = (x: Seizure, k: 'name' | 'idNo' | 'number' | 'date' | 'source' | 'amount' | 'notes') => ({ value: x[k] ?? '', onChange: (e: { target: { value: string } }) => set(x.id, y => { if (k === 'name') y.name = e.target.value; else y[k] = e.target.value || undefined }) })
 
   const readLetter = async (files: FileList | null) => {
     const picked = files?.[0]; if (!picked) return
@@ -82,13 +83,13 @@ export default function Seizures() {
       <button className="btn" disabled={!paste.trim() || !active} onClick={checkPaste}>افحص النص</button>
       {busy && !draft && <p className="muted" role="status">{busy}</p>}
       {checkNote && <p className="refuse" role="alert">{checkNote}</p>}
-      {result && (result.hits.length ? <div className="seizealert" role="alert">
-        <h3>⚠️ وُجد {result.hits.length} تطابق مع سجل الحجوزات في «{result.from}»</h3>
+      {result && (result.hits.length ? <div className={'seizealert ' + LEVEL_CLASS[result.hits[0].level]} role="alert">
+        <h3>⚠️ في «{result.from}»: {(['exact', 'three', 'two'] as const).map(l => { const n = result.hits.filter(h => h.level === l).length; return n ? `${n} ${LEVEL[l]}` : '' }).filter(Boolean).join('، ')}</h3>
         <ul className="rows">{result.hits.map((h, i) => <li key={i}><div className="srow">
-          <span className={'pill ' + (h.level === 'exact' ? 'late' : 'soon')}>{LEVEL[h.level]}</span>
+          <span className={'pill ' + LEVEL_CLASS[h.level]}>{LEVEL[h.level]}</span>
           <span className="rmain"><b>{h.seizure.name}</b><small>{[h.seizure.number && `كتاب ${h.seizure.number}`, h.seizure.date, h.seizure.source].filter(Boolean).join(' — ') || 'بلا بيانات كتاب'}</small><small>{h.where}: {h.text}</small></span>
         </div></li>)}</ul>
-        <p className="muted">«مطابق»: الاسم كاملاً أو رقم الهوية. «محتمل»: صيغة أقصر أو أطول للاسم نفسه، أو اسم من مقطعين؛ تحقق منه بنفسك.</p>
+        <p className="muted"><span className="pill m-red">أحمر</span> تطابق تام: الاسم المسجّل كله أو رقم الهوية. <span className="pill m-orange">برتقالي</span> تشابه في 3 أسماء: صيغة أقصر للاسم أو قريب له. <span className="pill m-yellow">أصفر</span> تشابه في اسمين: يشترك فيه كثيرون، فهو تنبيه للتحقق فقط.</p>
       </div> : <p className="note" role="status">✅ لا يوجد في «{result.from}» ({result.lines} سطر) اسم عليه حجز قائم. المطابقة بالاسم كما هو مكتوب؛ اسم كُتب بصيغة مختلفة كثيراً قد لا يُلتقط.</p>)}
     </Section>
 
@@ -118,7 +119,7 @@ export default function Seizures() {
     </Section>
 
     {inApp.length > 0 && <Section title="أشخاص في التطبيق عليهم حجز" note="ملاك أو ورثة مسجلون في «القطع والإرث» تطابق أسماؤهم سجل الحجوزات.">
-      <ul className="rows">{inApp.map(x => <li key={x.person.id}><div className="srow"><span className={'pill ' + (x.level === 'exact' ? 'late' : 'soon')}>{LEVEL[x.level]}</span><span className="rmain"><b>{x.person.name}</b><small>الحجز باسم: {x.seizure.name}{x.seizure.number ? ` — كتاب ${x.seizure.number}` : ''}</small></span><a className="btn small" href="#/people">الأشخاص</a></div></li>)}</ul>
+      <ul className="rows">{inApp.map(x => <li key={x.person.id}><div className="srow"><span className={'pill ' + LEVEL_CLASS[x.level]}>{LEVEL[x.level]}</span><span className="rmain"><b>{x.person.name}</b><small>الحجز باسم: {x.seizure.name}{x.seizure.number ? ` — كتاب ${x.seizure.number}` : ''}</small></span><a className="btn small" href="#/people">الأشخاص</a></div></li>)}</ul>
     </Section>}
 
     <Section title={`سجل الحجوزات (${db.seizures.length})`}>
@@ -128,9 +129,19 @@ export default function Seizures() {
         <span className={'pill ' + (s.lifted ? 'replied' : 'late')}>{s.lifted ? 'رُفع' : 'قائم'}</span>
         <span className="rmain"><b>{s.name}</b><small>{[s.idNo && `هوية ${s.idNo}`, s.number && `كتاب ${s.number}`, s.date, s.source, s.amount].filter(Boolean).join(' — ') || 'بلا تفاصيل'}</small>{s.lifted && s.liftedAt && <small>رُفع الحجز في {s.liftedAt}</small>}</span>
         {s.files.map(f => <button key={f.id} className="btn small" onClick={async () => { const b = await getFile(f.id); if (b) await openBlob(f.name, b); else setNote('ملف الكتاب غير موجود على هذا الجهاز.') }}>📎 الكتاب</button>)}
+        <button className="btn small" aria-expanded={editing === s.id} onClick={() => setEditing(editing === s.id ? '' : s.id)}>{editing === s.id ? 'تم' : '✏️ تعديل'}</button>
         <button className="btn small" onClick={() => set(s.id, x => { x.lifted = !x.lifted; x.liftedAt = x.lifted ? today() : undefined })}>{s.lifted ? 'أعده قائماً' : 'رُفع الحجز'}</button>
         <button className="btn small danger" aria-label={`حذف حجز ${s.name}`} onClick={() => remove(s)}>✕</button>
-      </div></li>)}</ul>
+      </div>
+        {editing === s.id && <div className="form editrow">
+          <Field label="الاسم" wide><input {...field(s, 'name')} /></Field>
+          <Field label="رقم الهوية"><input dir="ltr" inputMode="numeric" {...field(s, 'idNo')} /></Field>
+          <Field label="رقم الكتاب"><input dir="ltr" {...field(s, 'number')} /></Field>
+          <Field label="تاريخه"><input type="date" {...field(s, 'date')} /></Field>
+          <Field label="الجهة المصدرة"><input {...field(s, 'source')} /></Field>
+          <Field label="المبلغ"><input {...field(s, 'amount')} /></Field>
+          <Field label="ملاحظات" wide><input {...field(s, 'notes')} /></Field>
+        </div>}</li>)}</ul>
     </Section>
   </>
 }

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { computeParcel, isDead } from '../lib/parcel'
 import { personUse, removePersons } from '../lib/people'
-import { seizedPersons } from '../lib/seizure'
+import { LEVEL, LEVEL_CLASS, seizedPersons } from '../lib/seizure'
 import { uid } from '../lib/store'
 import type { Person } from '../lib/types'
 import { useStore } from '../state'
@@ -37,7 +37,7 @@ export default function People() {
         <label className="field check narrow"><input type="checkbox" checked={isDead(db, p)} disabled={!!p.deathDate || db.estates.some(e => e.personId === p.id)} onChange={e => set(p.id, x => { x.deceased = e.target.checked })} /><span>متوفى</span></label>
       </div>
       <div className="inline wrap">
-        {seized.has(p.id) && <a className="pill late" href="#/seizures" title={`الحجز باسم: ${seized.get(p.id)!.seizure.name}`}>⛔ عليه حجز{seized.get(p.id)!.level === 'likely' ? ' (محتمل)' : ''}</a>}
+        {seized.has(p.id) && <a className={'pill ' + LEVEL_CLASS[seized.get(p.id)!.level]} href="#/seizures" title={`الحجز باسم: ${seized.get(p.id)!.seizure.name}`}>⛔ حجز — {LEVEL[seized.get(p.id)!.level]}</a>}
         {(holdings.get(p.id) ?? []).map((h, i) => <a key={i} className="chip" href={h.href}>{h.label} <FracView f={h.share} /></a>)}
         {isDead(db, p) && <a className="btn small" href={'#/estate/' + p.id}>{db.estates.some(e => e.personId === p.id) ? 'تركته' : 'احصر تركته'}</a>}
         <button className="btn small danger" aria-label={`حذف ${p.name || 'شخص بلا اسم'}`} onClick={() => remove(p)}>🗑 حذف</button>

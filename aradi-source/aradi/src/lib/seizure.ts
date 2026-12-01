@@ -11,32 +11,39 @@ export function nameTokens(name: string): string[] {
   return s.split(' ').filter(t => t && !TITLES.has(t))
 }
 
-export type Level = 'exact' | 'likely'
-const within = (hay: string[], needle: string[]) => { for (let i = 0; i + needle.length <= hay.length; i++) if (needle.every((t, j) => hay[i + j] === t)) return true; return false }
-/** How many of `needle`, in order, are found in `hay`. */
-const inOrder = (hay: string[], needle: string[]) => { let at = 0, n = 0; for (const t of needle) { const i = hay.indexOf(t, at); if (i >= 0) { n++; at = i + 1 } } return n }
+/** How closely a line names a person under seizure: the whole recorded name, three of its names, or two. */
+export type Level = 'exact' | 'three' | 'two'
+export const LEVEL: Record<Level, string> = { exact: 'تطابق تام', three: 'تشابه في 3 أسماء', two: 'تشابه في اسمين' }
+/** Red for a full match, orange for three names, yellow for two. */
+export const LEVEL_CLASS: Record<Level, string> = { exact: 'm-red', three: 'm-orange', two: 'm-yellow' }
+const RANK: Record<Level, number> = { exact: 0, three: 1, two: 2 }
+
+/** The most names of `want` found, in their order, among any stretch of the line about as long as a full name. */
+function namesShared(want: string[], have: string[]): number {
+  let best = 0; const span = want.length + 2
+  for (let at = 0; at < have.length; at++) {
+    if (!want.includes(have[at])) continue
+    // Longest run of the recorded names met in order inside this stretch: the names of one person sit together.
+    const part = have.slice(at, at + span); const lcs = Array(want.length + 1).fill(0)
+    for (const h of part) for (let k = want.length; k >= 1; k--) if (want[k - 1] === h) lcs[k] = Math.max(lcs[k], Math.max(...lcs.slice(0, k)) + 1)
+    best = Math.max(best, ...lcs)
+  }
+  return best
+}
 
 /**
  * Does this line of text name this person?
- * exact: the whole name as written, or the identity number. likely: a shorter or longer form of the same name
- * (first, father's and family name agree and at most one other name is missing), or a two-part name, which many people share.
+ * exact (red): the identity number, or every name of the recorded name (three or more) in order. three (orange): three of the
+ * names agree in order, as with a shorter form of the name or a close relative. two (yellow): two names agree, which many
+ * unrelated people share, so it is only a pointer to look.
  */
 export function matchLine(s: Pick<Seizure, 'name' | 'idNo'>, line: string): Level | null {
   const id = s.idNo?.replace(/\D/g, '')
   if (id && id.length >= 7 && clean(line).replace(/[^\d]+/g, ' ').split(' ').includes(id)) return 'exact'
   const want = nameTokens(s.name), have = nameTokens(line)
   if (want.length < 2 || have.length < 2) return null
-  if (within(have, want)) return want.length >= 3 ? 'exact' : 'likely'
-  if (want.length >= 3) {
-    const first = have.indexOf(want[0]); const last = have.lastIndexOf(want[want.length - 1])
-    if (first >= 0 && last > first && last - first <= want.length && have[first + 1] === want[1] && inOrder(have.slice(first, last + 1), want) >= want.length - 1) return 'likely'
-    // The list gives a shorter form (three names) of a longer recorded name (four).
-    if (have.length >= 3 && have.length <= 6) for (let i = 0; i + 3 <= have.length; i++) for (let n = Math.min(have.length - i, want.length - 1); n >= 3; n--) {
-      const part = have.slice(i, i + n)
-      if (part[0] === want[0] && part[1] === want[1] && part[n - 1] === want[want.length - 1] && inOrder(want, part) === n) return 'likely'
-    }
-  }
-  return null
+  const n = namesShared(want, have)
+  return n >= 3 && n === want.length ? 'exact' : n >= 3 ? 'three' : n === 2 ? 'two' : null
 }
 
 export interface Line { where: string; text: string }
@@ -45,13 +52,13 @@ export interface Hit { seizure: Seizure; level: Level; where: string; text: stri
 export function checkLines(seizures: Seizure[], lines: Line[]): Hit[] {
   const out: Hit[] = []
   for (const s of seizures) { if (s.lifted) continue; for (const l of lines) { const level = matchLine(s, l.text); if (level) out.push({ seizure: s, level, where: l.where, text: l.text.trim().slice(0, 160) }) } }
-  return out.sort((a, b) => (a.level === b.level ? 0 : a.level === 'exact' ? -1 : 1))
+  return out.sort((a, b) => RANK[a.level] - RANK[b.level])
 }
 
 /** People already in the app (owners, heirs) who are named in a seizure still in force. */
 export function seizedPersons(db: Db): Map<string, { seizure: Seizure; level: Level }> {
   const m = new Map<string, { seizure: Seizure; level: Level }>()
-  for (const p of db.persons) for (const s of db.seizures) { if (s.lifted || !p.name.trim()) continue; const level = matchLine(s, p.name); if (level && (!m.has(p.id) || level === 'exact')) m.set(p.id, { seizure: s, level }) }
+  for (const p of db.persons) for (const s of db.seizures) { if (s.lifted || !p.name.trim()) continue; const level = matchLine(s, p.name); if (level && (!m.has(p.id) || RANK[level] < RANK[m.get(p.id)!.level])) m.set(p.id, { seizure: s, level }) }
   return m
 }
 

@@ -15,7 +15,7 @@ export default function Search({ query }: { query: string }) {
     {groups.map(g => <Section key={g.key} title={`${g.icon} ${g.label} (${g.total})`} note={g.total > g.items.length ? `تظهر أول ${g.items.length}؛ أضف كلمة لتضييق البحث.` : undefined}>
       <ul className="rows">{g.items.map((r, i) => <li key={i}><a className="srow found" href={r.href}>
         <span className="rmain"><b>{r.title}</b>{r.sub && <small>{r.sub}</small>}</span>
-        {r.flag && <span className={'pill ' + (r.flag === 'رُفع' ? 'replied' : 'late')}>{r.flag === 'رُفع' ? r.flag : `⛔ ${r.flag}`}</span>}
+        {r.flag && <span className={'pill ' + (r.tone ?? 'm-red')}>{r.flag === 'رُفع' ? r.flag : `⛔ ${r.flag}`}</span>}
       </a></li>)}</ul>
     </Section>)}
   </>
