@@ -42,3 +42,6 @@ test('a combined file of reports is taken office by office, with only well-forme
   expect(r[0]).toEqual({ office: 'مكتب عزون', officeAsWritten: undefined, month: '2026-11', values: { parcels: 12 }, extra: [{ label: 'المخططات', value: 4 }], written: [], notes: undefined, doubts: 'رقم الادعاءات غير واضح', firstPage: 1, lastPage: 2 })
   expect(r[1]).toEqual({ office: undefined, officeAsWritten: 'مكتب تسوية جيوس', month: undefined, values: { claims: 0 }, extra: [], written: [], notes: undefined, doubts: undefined }) // pages beyond the file are not trusted
 })
+
+import { NO_CREDIT } from '../src/lib/ai'
+test('the out-of-credit message tells the user what to do, in Arabic', () => { expect(NO_CREDIT).toContain('اشحن الرصيد'); expect(NO_CREDIT).toContain('Plans & Billing') })

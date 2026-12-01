@@ -66,7 +66,12 @@ async function fileBlock(file: File): Promise<Anthropic.DocumentBlockParam | Ant
 }
 
 /** A message the user can act on, for each way the request can fail. */
+/** The account behind the key has run out of paid credit: nothing is wrong with the key or the file. */
+export const NO_CREDIT = 'رصيد حساب Anthropic المرتبط بالمفتاح لا يكفي، فلم يُقرأ شيء بالذكاء الاصطناعي. اشحن الرصيد من صفحة Plans & Billing في platform.claude.com ثم أعد المحاولة. المفتاح نفسه سليم.'
+const noCredit = (e: unknown) => e instanceof Anthropic.APIError && /credit balance is too low|purchase credits/i.test(e.message)
+
 function explain(e: unknown): Error {
+  if (noCredit(e)) return new Error(NO_CREDIT)
   if (e instanceof Anthropic.AuthenticationError) return new Error('مفتاح الذكاء الاصطناعي غير صحيح أو أُلغي. راجعه في الإعدادات.')
   if (e instanceof Anthropic.PermissionDeniedError) return new Error('المفتاح لا يملك صلاحية استعمال هذا النموذج.')
   if (e instanceof Anthropic.RateLimitError) return new Error('تجاوزت حد الاستعمال المسموح للمفتاح الآن. انتظر قليلاً ثم أعد المحاولة.')
@@ -91,16 +96,20 @@ async function read<S extends z.ZodType>(file: File | string, schema: S, task: s
       // If a safety classifier declines the request, the API re-runs it once on a fallback model instead of returning nothing.
       return finish(await client().beta.messages.parse({ ...base, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'high', format: betaZodOutputFormat(schema) } }))
     } catch (e) {
-      if (!(e instanceof Anthropic.BadRequestError)) throw e
+      if (!(e instanceof Anthropic.BadRequestError) || noCredit(e)) throw e
       // The fallback beta is not accepted for this key or request shape: send the plain request.
       return finish(await client().messages.parse({ ...base, output_config: { effort: 'high', format: zodOutputFormat(schema) } }))
     }
   } catch (e) { throw explain(e) }
 }
 
-/** Confirms the key works without spending tokens. */
+/** Confirms the key works and that its account can pay for a reading, with one tiny request (a fraction of a cent). */
 export async function testKey(): Promise<string> {
-  try { const m = await client().models.retrieve(model()); return `المفتاح يعمل. النموذج: ${m.display_name}.` } catch (e) { throw explain(e) }
+  try {
+    const m = await client().models.retrieve(model())
+    await client().messages.create({ model: model(), max_tokens: 16, messages: [{ role: 'user', content: 'أجب بكلمة: نعم' }] })
+    return `المفتاح يعمل والرصيد متاح. النموذج: ${m.display_name}.`
+  } catch (e) { throw explain(e) }
 }
 
 const iso = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? s : undefined), text = (s: string) => s.trim() || undefined
