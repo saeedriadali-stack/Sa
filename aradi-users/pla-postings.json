@@ -1,14 +1,46 @@
 {
  "source": "https://www.pla.pna.ps/ar/Work/8/%D9%82%D9%84%D9%82%D9%8A%D9%84%D9%8A%D8%A9",
  "governorate": "قلقيلية",
- "fetchedAt": "2026-11-30T20:28:55.569Z",
+ "fetchedAt": "2026-12-01T21:38:17.225Z",
  "items": [
+  {
+   "village": "عزون",
+   "blockNo": "39",
+   "quarterNo": "1",
+   "postedAt": "2026-11-30",
+   "title": "جدول حقوق عزون حوض 39 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=744-1796117754.pdf"
+  },
   {
    "village": "حجة",
    "blockNo": "15",
    "postedAt": "2026-11-25",
    "title": "جدول حقوق حجة حوض 15",
    "pdf": "https://docs.pla.pna.ps/?file=305-1773307139.pdf"
+  },
+  {
+   "village": "كفر ثلث",
+   "blockNo": "29",
+   "quarterNo": "2",
+   "postedAt": "2026-11-25",
+   "title": "جدول حقوق كفر ثلث حوض 29 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=138-1796116657.pdf"
+  },
+  {
+   "village": "كفر ثلث",
+   "blockNo": "29",
+   "quarterNo": "3",
+   "postedAt": "2026-11-25",
+   "title": "جدول حقوق كفر ثلث حوض 29 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=988-1796117536.pdf"
+  },
+  {
+   "village": "جينصافوط",
+   "blockNo": "25",
+   "quarterNo": "2",
+   "postedAt": "2026-11-17",
+   "title": "جدول حقوق جينصافوط حوض 25 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=477-1796116585.pdf"
   },
   {
    "village": "عزون",
