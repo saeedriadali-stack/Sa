@@ -67,3 +67,36 @@ test('an older backup without seizures still loads', () => {
   const old = JSON.parse(JSON.stringify(emptyDb())); delete old.seizures
   expect(importJson(JSON.stringify(old)).seizures).toEqual([])
 })
+
+import { csvRows, xlsxRows } from '../src/lib/officefile'
+import { alreadyListed, seizuresFromRows } from '../src/lib/seizure'
+test('a sheet with headings becomes register rows, whatever order its columns are in', () => {
+  const r = seizuresFromRows([['كشف المحجوز عليهم'], ['م', 'رقم الهوية', 'اسم المحجوز عليه', 'تاريخ الكتاب', 'رقم الكتاب', 'الجهة', 'المبلغ', 'مكان السكن', 'ملاحظات'],
+    ['1', '912345678', 'أحمد محمود سعيد عودة', '15/11/2026', '512/2026', 'دائرة تنفيذ قلقيلية', '5000 شيكل', 'عزون', 'تحفظي'], ['2', '', 'سامي خليل نزال', '46341', '', '', '', '', ''], ['', '', 'المجموع', '', '', '', '', '', ''], ['3', '123', 'ليلى', '', '', '', '', '', '']])
+  expect(r.headed).toBe(true); expect(r.skipped).toBe(2)
+  expect(r.list).toEqual([{ name: 'أحمد محمود سعيد عودة', idNo: '912345678', date: '2026-11-15', number: '512/2026', source: 'دائرة تنفيذ قلقيلية', amount: '5000 شيكل', notes: 'تحفظي — مكان السكن: عزون' },
+    { name: 'سامي خليل نزال', date: '2026-11-15' }]) // Excel keeps a date as a day count
+})
+
+test('a name split over columns is joined, and a sheet without headings is still read', () => {
+  expect(seizuresFromRows([['الاسم الأول', 'اسم الأب', 'اسم الجد', 'اسم العائلة', 'الهوية'], ['أحمد', 'محمود', 'سعيد', 'عودة', '٩١٢٣٤٥٦٧٨']]).list).toEqual([{ name: 'أحمد محمود سعيد عودة', idNo: '912345678' }])
+  const bare = seizuresFromRows([['1', 'أحمد محمود سعيد عودة', '912345678'], ['2', 'منى يوسف داود', '987654321']])
+  expect(bare.headed).toBe(false); expect(bare.list).toEqual([{ name: 'أحمد محمود سعيد عودة', idNo: '912345678' }, { name: 'منى يوسف داود', idNo: '987654321' }])
+})
+
+test('someone already in the register is not added twice', () => {
+  const have = [S('أحمد محمود سعيد عودة', { idNo: '912345678' }), S('منى يوسف داود', { number: '7/2026' })]
+  expect(alreadyListed(have, { name: 'احمد محمود عوده', idNo: '912345678' })).toBe(true)
+  expect(alreadyListed(have, { name: 'منى يوسف داود', number: '7/2026' })).toBe(true); expect(alreadyListed(have, { name: 'منى يوسف داود', number: '9/2026' })).toBe(false)
+  expect(alreadyListed(have, { name: 'أحمد محمود سعيد عودة', idNo: '111111111' })).toBe(false)
+  // a second letter against the same person is a second seizure
+  expect(alreadyListed([S('أحمد محمود عودة', { idNo: '912345678', number: '512/2026' })], { name: 'أحمد محمود عودة', idNo: '912345678', number: '600/2026' })).toBe(false)
+})
+
+test('cells keep their columns when read from Excel and from CSV', () => {
+  const xlsx = zipSync({ 'xl/sharedStrings.xml': strToU8('<sst><si><t>الاسم</t></si><si><t>الهوية</t></si><si><t>أحمد محمود عودة</t></si></sst>'),
+    'xl/worksheets/sheet1.xml': strToU8('<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="C1" t="s"><v>1</v></c></row><row r="2"><c r="A2" t="s"><v>2</v></c><c r="C2"><v>912345678</v></c></row><row r="3"/></sheetData></worksheet>') })
+  expect(xlsxRows(xlsx)).toEqual([['الاسم', '', 'الهوية'], ['أحمد محمود عودة', '', '912345678']])
+  expect(csvRows('\ufeffالاسم,ملاحظات\r\n"عودة, أحمد محمود","قال ""لا"""\n\nمنى يوسف,')).toEqual([['الاسم', 'ملاحظات'], ['عودة, أحمد محمود', 'قال "لا"'], ['منى يوسف', '']])
+  expect(csvRows('الاسم;الهوية\nأحمد محمود;912345678')).toEqual([['الاسم', 'الهوية'], ['أحمد محمود', '912345678']])
+})

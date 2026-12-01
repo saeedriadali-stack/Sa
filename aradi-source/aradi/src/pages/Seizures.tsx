@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { aiOn } from '../lib/aikey'
 import { today } from '../lib/archive'
 import { deleteFile, getFile, putFile } from '../lib/files'
-import { LEVEL, LEVEL_CLASS, checkLines, namesFromText, seizedPersons, seizuresCsv, type Hit, type Line } from '../lib/seizure'
+import { LEVEL, LEVEL_CLASS, alreadyListed, checkLines, namesFromText, seizedPersons, seizuresCsv, seizuresFromRows, type Hit, type Line, type SeizureRow } from '../lib/seizure'
 import { uid } from '../lib/store'
 import type { DocFile, Seizure } from '../lib/types'
 import { openBlob } from '../native'
@@ -23,6 +23,21 @@ export default function Seizures() {
   const inApp = useMemo(() => [...seizedPersons(db)].map(([id, v]) => ({ person: db.persons.find(p => p.id === id)!, ...v })), [db])
   const set = (id: string, fn: (s: Seizure) => void) => update(d => fn(d.seizures.find(s => s.id === id)!))
   const [editing, setEditing] = useState('')
+  // A whole list of people brought in from an Excel sheet, shown for a look before it is saved.
+  const sheet = useRef<HTMLInputElement>(null); const [incoming, setIncoming] = useState<{ from: string; list: SeizureRow[]; skipped: number; headed: boolean } | null>(null); const [sheetNote, setSheetNote] = useState<{ ok: boolean; text: string } | null>(null)
+  const readSheet = async (files: FileList | null) => {
+    const f = files?.[0]; if (!f) return
+    setSheetNote(null); setIncoming(null)
+    try { const { tableRows } = await import('../lib/officefile'); const got = seizuresFromRows(await tableRows(f)); if (!got.list.length) throw new Error('لم أجد أسماء في الملف. اجعل في الصف الأول عناوين الأعمدة (الاسم، رقم الهوية…) أو نزّل القالب واملأه.'); setIncoming({ from: f.name, ...got }) }
+    catch (e) { setSheetNote({ ok: false, text: e instanceof Error ? e.message : String(e) }) } finally { if (sheet.current) sheet.current.value = '' }
+  }
+  const fresh = incoming ? incoming.list.filter((x, i) => !alreadyListed(db.seizures, x) && incoming.list.findIndex(o => (o.idNo && x.idNo ? o.idNo === x.idNo : o.name === x.name) && (o.number ?? '') === (x.number ?? '')) === i) : []
+  const saveSheet = () => {
+    if (!incoming) return
+    update(d => { d.seizures.push(...fresh.map(x => ({ ...x, id: uid(), files: [], addedAt: today() }))) })
+    setSheetNote({ ok: true, text: `أُضيف ${fresh.length} اسماً إلى سجل الحجوزات${incoming.list.length > fresh.length ? `، وتُرك ${incoming.list.length - fresh.length} موجوداً من قبل أو مكرراً في الملف` : ''}.` }); setIncoming(null)
+  }
+  const TEMPLATE = '\ufeffالاسم,رقم الهوية,رقم الكتاب,التاريخ,الجهة المصدرة,المبلغ,ملاحظات\r\nأحمد محمود سعيد عودة,912345678,512/2026,15/11/2026,دائرة تنفيذ قلقيلية,5000 شيكل,\r\n'
   const field = (x: Seizure, k: 'name' | 'idNo' | 'number' | 'date' | 'source' | 'amount' | 'notes') => ({ value: x[k] ?? '', onChange: (e: { target: { value: string } }) => set(x.id, y => { if (k === 'name') y.name = e.target.value; else y[k] = e.target.value || undefined }) })
 
   const readLetter = async (files: FileList | null) => {
@@ -91,6 +106,22 @@ export default function Seizures() {
         </div></li>)}</ul>
         <p className="muted"><span className="pill m-red">أحمر</span> تطابق تام: الاسم المسجّل كله أو رقم الهوية. <span className="pill m-orange">برتقالي</span> تشابه في 3 أسماء: صيغة أقصر للاسم أو قريب له. <span className="pill m-yellow">أصفر</span> تشابه في اسمين: يشترك فيه كثيرون، فهو تنبيه للتحقق فقط.</p>
       </div> : <p className="note" role="status">✅ لا يوجد في «{result.from}» ({result.lines} سطر) اسم عليه حجز قائم. المطابقة بالاسم كما هو مكتوب؛ اسم كُتب بصيغة مختلفة كثيراً قد لا يُلتقط.</p>)}
+    </Section>
+
+    <Section title="📊 استيراد قائمة من Excel" note="ارفع ملف Excel ‎(.xlsx)‎ أو CSV فيه الأسماء المحجوز عليها، وأرقام هوياتهم وأي أعمدة أخرى تريدها. الأعمدة تُعرف من عناوينها في الصف الأول (الاسم، رقم الهوية، رقم الكتاب، التاريخ، الجهة، المبلغ، ملاحظات)، وأي عمود آخر يُحفظ في الملاحظات.">
+      <div className="inline wrap">
+        <input ref={sheet} type="file" hidden accept=".xlsx,.xlsm,.csv,.txt" onChange={e => readSheet(e.target.files)} />
+        <button className="btn primary" onClick={() => sheet.current?.click()}>📊 اختر ملف Excel…</button>
+        <button className="btn small" onClick={() => download('قالب-الحجوزات.csv', TEMPLATE, 'text/csv;charset=utf-8')}>نزّل قالباً فارغاً</button>
+      </div>
+      {sheetNote && <p className={sheetNote.ok ? 'note' : 'refuse'} role="status">{sheetNote.text}</p>}
+      {incoming && <div className="gateform">
+        <p className="ref">«{incoming.from}»: {incoming.list.length} اسماً{incoming.headed ? '' : ' (بلا صف عناوين؛ خمّنت عمود الاسم وعمود الهوية)'}{incoming.skipped ? `، وتُرك ${incoming.skipped} سطراً بلا اسم واضح` : ''}. الجديد منها {fresh.length}.</p>
+        <div className="scroll"><table className="shares"><thead><tr><th>الاسم</th><th>الهوية</th><th>رقم الكتاب</th><th>التاريخ</th><th>الجهة</th><th>المبلغ</th><th>ملاحظات</th></tr></thead><tbody>
+          {incoming.list.slice(0, 15).map((x, i) => <tr key={i} className={fresh.includes(x) ? '' : 'gone'}><td>{x.name}{!fresh.includes(x) && <span className="tag warn"> موجود</span>}</td><td dir="ltr">{x.idNo ?? ''}</td><td dir="ltr">{x.number ?? ''}</td><td>{x.date ?? ''}</td><td>{x.source ?? ''}</td><td>{x.amount ?? ''}</td><td>{x.notes ?? ''}</td></tr>)}
+        </tbody></table>{incoming.list.length > 15 && <p className="muted">… و{incoming.list.length - 15} أخرى.</p>}</div>
+        <div className="inline wrap"><button className="btn primary" disabled={!fresh.length} onClick={saveSheet}>احفظ {fresh.length} اسماً في السجل</button><button className="btn" onClick={() => setIncoming(null)}>إلغاء</button></div>
+      </div>}
     </Section>
 
     <Section title="إضافة كتاب حجز" note={aiOn() ? 'ارفع كتاب الحجز (PDF أو صورة) فيقرؤه الذكاء الاصطناعي ويستخرج الأسماء لتراجعها قبل الحفظ.' : 'ارفع كتاب الحجز (PDF أو صورة) فيقرؤه التطبيق ويقترح الأسماء. القراءة أدق بتفعيل الذكاء الاصطناعي من الإعدادات.'}>
