@@ -28,7 +28,7 @@ export type AiSeizure = z.infer<typeof SeizureSchema>
 const SplitSchema = z.object({ pages: z.array(z.object({ page: z.number(), firstLine: z.string(), role: z.enum(['start', 'continuation', 'attachment']), caseNumber: z.string() })) })
 export type AiDoc = z.infer<typeof DocSchema>
 const ReportsSchema = z.object({ reports: z.array(z.object({ office: z.string(), officeAsWritten: z.string(), month: z.string(), firstPage: z.number(), lastPage: z.number(),
-  values: z.array(z.object({ id: z.string(), value: z.number() })), extra: z.array(z.object({ label: z.string(), value: z.number() })), written: z.array(z.object({ label: z.string(), text: z.string() })), notes: z.string(), doubts: z.string() })) })
+  values: z.array(z.object({ id: z.string(), value: z.number() })), lists: z.array(z.object({ id: z.string(), rows: z.array(z.array(z.string())) })), extra: z.array(z.object({ label: z.string(), value: z.number() })), written: z.array(z.object({ label: z.string(), text: z.string() })), notes: z.string(), doubts: z.string() })) })
 export type AiReports = z.infer<typeof ReportsSchema>
 const TemplateSchema = z.object({ items: z.array(z.string()), cells: z.array(z.object({ label: z.string(), office: z.string(), table: z.number(), row: z.number(), col: z.number() })), remarks: z.string() })
 export type AiTemplate = z.infer<typeof TemplateSchema>
@@ -186,8 +186,10 @@ const REPORTS_TASK = (offices: string[], indicators: Indicator[], pages: number)
 office: اسم المكتب مطابقاً حرفياً لأحد هذه: ${offices.join('، ')}. إن لم يكن أحدها فاتركه فارغاً. officeAsWritten: اسم المكتب كما هو مكتوب في التقرير.
 month: شهر التقرير بصيغة YYYY-MM كما هو مكتوب في التقرير نفسه.
 firstPage و lastPage: أول وآخر صفحة للتقرير في الملف (العدّ من 1 حسب ترتيب الصفحات).
-values: لكل بند من البنود التالية موجود في التقرير، أعد المعرّف id وقيمته الرقمية:
-${indicators.map(i => `- ${i.id}: ${i.label}`).join('\n')}
+values: لكل بند من البنود الرقمية التالية موجود في التقرير، أعد المعرّف id وقيمته الرقمية:
+${indicators.filter(i => i.kind !== 'list').map(i => `- ${i.id}: ${i.label}`).join('\n') || '(لا بنود رقمية)'}
+lists: البنود التالية ليست رقماً واحداً بل قائمة مدخلات (حوض وبلدته ومساحته مثلاً). لكل بند منها موجود في التقرير أعد المعرّف id و rows: مصفوفة لكل مدخل، خاناتها بترتيب أعمدة البند المذكورة بين القوسين بالضبط، وكل خانة نص كما هو مكتوب (الأرقام بالأرقام الغربية، والخانة غير المذكورة نص فارغ). مدخل لكل حوض: إن ذكر التقرير عدة أحواض في سطر واحد («الأحواض 12 و15 و20») فافصلها إلى مدخل لكل حوض، وإن ذُكرت مساحة إجمالية واحدة لها فضعها مع الأول واترك مساحة الباقي فارغة. «البلد» هو البلدة التي يقع فيها الحوض؛ إن لم تُذكر فهي بلدة المكتب صاحب التقرير. إن كتب المكتب «لا يوجد» أو ترك البند فارغاً فلا تُدرج البند.
+${indicators.filter(i => i.kind === 'list').map(i => `- ${i.id}: ${i.label} [الأعمدة: ${(i.columns ?? []).join(' | ')}]`).join('\n') || '(لا بنود قوائم)'}
 طابق البند بمعناه ولو اختلفت صياغته قليلاً (مثل «عدد القطع المنجزة خلال الشهر» مع «القطع المنجزة»). إن كان للبند رقم شهري ورقم تراكمي فخذ رقم الشهر. لا تُدرج بنداً غير موجود في التقرير أو رقمه غير مقروء، ولا تضع صفراً مكان خانة فارغة؛ الصفر المكتوب صراحةً يُدرج.
 extra: كل بند رقمي آخر في التقرير لا يقابل أياً من البنود أعلاه: label اسمه كما هو مكتوب، و value قيمته. هذه بنود النموذج الحقيقي التي لم تُضف إلى الجدول بعد، فلا تهمل منها شيئاً. لا تُدرج هنا المجاميع التراكمية ولا أرقام الهواتف ولا التواريخ.
 written: ما كتبه المكتب بالكلمات تحت عناوين النموذج غير الرقمية (مثل: الإنجازات، المعيقات، الاحتياجات، التوصيات، سير العمل): label العنوان كما هو، و text النص كما كتبه المكتب كاملاً دون تلخيص. لا تُدرج العناوين التي تُركت فارغة.
@@ -216,10 +218,13 @@ export function reportsFromAi(a: AiReports, offices: string[], indicators: Indic
   return a.reports.map(r => {
     const values: Record<string, number> = {}
     for (const v of r.values) if (indicators.some(i => i.id === v.id) && Number.isFinite(v.value) && v.value >= 0) values[v.id] = v.value
+    const lists: Record<string, string[][]> = {}
+    for (const l of r.lists) { const ind = indicators.find(i => i.id === l.id && i.kind === 'list'); if (!ind) continue; const width = ind.columns?.length || 1
+      const rows = l.rows.map(row => Array.from({ length: width }, (_, k) => String(row[k] ?? '').trim())).filter(row => row.some(Boolean)); if (rows.length) lists[l.id] = rows }
     const extra = r.extra.filter(e => e.label.trim() && Number.isFinite(e.value) && e.value >= 0).map(e => ({ label: e.label.trim(), value: e.value }))
     const span = Number.isInteger(r.firstPage) && Number.isInteger(r.lastPage) && r.firstPage >= 1 && r.lastPage >= r.firstPage && r.lastPage <= pages ? { firstPage: r.firstPage, lastPage: r.lastPage } : undefined
     const written = r.written.filter(w => w.label.trim() && w.text.trim()).map(w => ({ label: w.label.trim(), text: w.text.trim() }))
-    return { office: offices.find(o => o === r.office.trim()), officeAsWritten: text(r.officeAsWritten), month: /^\d{4}-(0[1-9]|1[0-2])$/.test(r.month) ? r.month : undefined, values, extra, written, notes: text(r.notes), doubts: text(r.doubts), ...span }
+    return { office: offices.find(o => o === r.office.trim()), officeAsWritten: text(r.officeAsWritten), month: /^\d{4}-(0[1-9]|1[0-2])$/.test(r.month) ? r.month : undefined, values, lists, extra, written, notes: text(r.notes), doubts: text(r.doubts), ...span }
   })
 }
 

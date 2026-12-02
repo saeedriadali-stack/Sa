@@ -322,3 +322,5 @@ a.srow.found:hover, a.srow.found:focus-visible { background: color-mix(in srgb, 
 .seizealert.m-orange { border-color: #e08a2c; background: #fff1e0; } .seizealert.m-orange h3 { color: #9a4a00; }
 .seizealert.m-yellow { border-color: #d9bf3a; background: #fffbe0; } .seizealert.m-yellow h3 { color: #6b5600; }
 .editrow { padding: .4rem .6rem .8rem; }
+.listitem { margin: 1rem 0 1.4rem; } .listitem h3 { font-size: 1rem; margin: 0 0 .4rem; }
+.listitem table input { width: 100%; min-width: 5rem; }

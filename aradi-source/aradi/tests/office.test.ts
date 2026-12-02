@@ -112,3 +112,16 @@ test('renaming an office takes its past reports with it', () => {
   expect(renameOffice(db, 'مكتب عزون', 'مكتب عزون والنبي الياس')).toBe(true); expect(db.reports[0].office).toBe('مكتب عزون والنبي الياس'); expect(db.settings.offices[0]).toBe('مكتب عزون والنبي الياس')
   expect(renameOffice(db, 'مكتب حجة', 'مكتب كفر ثلث')).toBe(false); expect(renameOffice(db, 'مكتب حجة', ' ')).toBe(false)
 })
+
+import { monthList } from '../src/lib/office'
+test('a list item gathers the offices\' entries; an all-number item becomes one line of sums', () => {
+  const db = emptyDb(); const blocks = { id: 'b', label: 'الأحواض المعلقة', kind: 'list' as const, columns: ['البلد', 'الحوض', 'المساحة'] }, fees = { id: 'f', label: 'المعاملات والرسوم', kind: 'list' as const, columns: ['عدد المعاملات', 'الرسوم'] }
+  db.settings.indicators = [blocks, fees, { id: 'n', label: 'أوامر التصحيح' }]
+  db.reports = [{ id: '1', office: 'مكتب حجة', month: '2026-11', values: { n: 2 }, files: [], lists: { b: [['حجة', '15', '120.5']], f: [['10', '300']] } },
+    { id: '2', office: 'مكتب عزون', month: '2026-11', values: { n: 3 }, files: [], lists: { b: [['عزون', '24', ' 350 '], ['', '', ''], ['عزون', '10']], f: [['32', '960.5']] } },
+    { id: '3', office: 'مكتب عزون', month: '2026-10', values: {}, files: [], lists: { b: [['عزون', '1', '1']] } }]
+  expect(monthList(db, '2026-11', blocks)).toEqual([['عزون', '24', '350'], ['عزون', '10', ''], ['حجة', '15', '120.5']]) // in the offices' order, blanks dropped
+  expect(monthList(db, '2026-11', fees)).toEqual([['42', '1260.5']])
+  expect(monthTable(db, '2026-11').map(r => [r.ind.id, r.total])).toEqual([['n', 5]]) // list items are not rows of the figures grid
+  expect(monthList(db, '2026-09', blocks)).toEqual([])
+})

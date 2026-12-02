@@ -139,7 +139,7 @@ export function groupPages(pages: string[], offices: string[]): { groups: Office
 }
 
 /** What was read for one office and month, from the AI or from the device. */
-export interface ReadReport { office: string; month: string; values: Record<string, number>; extra?: { label: string; value: number }[]; notes?: string; written?: { label: string; text: string }[] }
+export interface ReadReport { office: string; month: string; values: Record<string, number>; lists?: Record<string, string[][]>; extra?: { label: string; value: number }[]; notes?: string; written?: { label: string; text: string }[] }
 /** Puts read figures into the register. A cell already filled is the user's own entry and is kept unless `overwrite` is asked. */
 export function applyReport(db: Db, r: ReadReport, overwrite = false): { report: MonthlyReport; filled: number; kept: number } {
   let report = db.reports.find(x => x.office === r.office && x.month === r.month)
@@ -148,6 +148,7 @@ export function applyReport(db: Db, r: ReadReport, overwrite = false): { report:
   for (const [k, v] of Object.entries(r.values)) { if (report.values[k] === undefined || (overwrite && report.values[k] !== v)) { report.values[k] = v; filled++ } else if (report.values[k] !== v) kept++ }
   if (r.notes && (!report.notes || overwrite)) report.notes = r.notes
   if (r.written?.length && (!report.written?.length || overwrite)) report.written = r.written
+  for (const [k, rows] of Object.entries(r.lists ?? {})) { if (!rows.length) continue; report.lists ??= {}; if (!report.lists[k]?.length || overwrite) { report.lists[k] = rows; filled += rows.length } }
   return { report, filled, kept }
 }
 /** Rows the reports carry that the register does not have yet, with each office's figure, the same row spelled alike counted once. */
@@ -173,15 +174,29 @@ export function renameOffice(db: Db, from: string, to: string): boolean {
 
 export const reportFor = (db: Db, office: string, month: string): MonthlyReport | undefined => db.reports.find(r => r.office === office && r.month === month)
 /** indicator id → { per office, total } for one month. */
+const numeric = (s: string) => /^\s*\d[\d,٬]*(?:\.\d+)?\s*$/.test(s)
+/**
+ * The month's entries for a list item, all offices together in the offices' order. An item whose every cell is a number (how many
+ * transactions, how much in fees) is one line of sums; an item of named entries (a town's block and its area) keeps every entry.
+ */
+export function monthList(db: Db, month: string, ind: Indicator): string[][] {
+  const width = ind.columns?.length ?? 0
+  const rows = db.settings.offices.flatMap(o => reportFor(db, o, month)?.lists?.[ind.id] ?? []).map(r => Array.from({ length: width || r.length }, (_, i) => (r[i] ?? '').trim())).filter(r => r.some(Boolean))
+  if (rows.length > 1 && rows.every(r => r.every(c => c === '' || numeric(c)))) return [Array.from({ length: rows[0].length }, (_, i) => String(Math.round(rows.reduce((a, r) => a + Number((r[i] || '0').replace(/[,٬]/g, '')), 0) * 1000) / 1000))]
+  return rows
+}
+/** Indicators that take one figure per office: the rows of the monthly grid. */
+export const valueItems = (db: Db) => db.settings.indicators.filter(i => i.kind !== 'list')
+
 export function monthTable(db: Db, month: string) {
-  return db.settings.indicators.map(ind => {
+  return valueItems(db).map(ind => {
     const cells = db.settings.offices.map(o => reportFor(db, o, month)?.values[ind.id])
     return { ind, cells, total: cells.reduce<number>((a, v) => a + (v ?? 0), 0) }
   })
 }
 /** indicator × 12 months for a year, for one office or (office = '') all of them summed. */
 export function yearTable(db: Db, year: string, office = '') {
-  return db.settings.indicators.map(ind => {
+  return valueItems(db).map(ind => {
     const months = Array.from({ length: 12 }, (_, i) => {
       const m = `${year}-${String(i + 1).padStart(2, '0')}`
       const list = db.reports.filter(r => r.month === m && (!office || r.office === office))

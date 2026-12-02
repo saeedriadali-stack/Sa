@@ -71,10 +71,16 @@ export interface MonthlyReport {
   id: string; office: string; month: string; values: Record<string, number>; notes?: string; files: DocFile[]; text?: string
   /** What the office wrote in words under the form's headings (achievements, obstacles, needs), as read from its report. */
   written?: { label: string; text: string }[]
+  /** The office's entries for each list item, keyed by indicator id: one array of cells per entry, in the item's column order. */
+  lists?: Record<string, string[][]>
 }
 /** One person named in a seizure order (حجز) on their property. A letter naming several people is several of these sharing its file. */
 export interface Seizure { id: string; name: string; idNo?: string; number?: string; date?: string; source?: string; amount?: string; notes?: string; lifted?: boolean; liftedAt?: string; files: DocFile[]; text?: string; addedAt: string }
-export interface Indicator { id: string; label: string }
+/**
+ * A row of the monthly report. Most take one figure per office; a 'list' item takes entries instead (a block, its town, its area),
+ * under the column headings the department's form gives it.
+ */
+export interface Indicator { id: string; label: string; kind?: 'value' | 'list'; columns?: string[] }
 
 export interface Office { name: string; authority: string; signatory: string; title: string }
 export interface Settings {
