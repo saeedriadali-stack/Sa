@@ -1,8 +1,16 @@
 {
  "source": "https://www.pla.pna.ps/ar/Work/8/%D9%82%D9%84%D9%82%D9%8A%D9%84%D9%8A%D8%A9",
  "governorate": "قلقيلية",
- "fetchedAt": "2026-12-01T21:38:17.225Z",
+ "fetchedAt": "2026-12-08T14:42:20.571Z",
  "items": [
+  {
+   "village": "كفر ثلث",
+   "blockNo": "1",
+   "quarterNo": "3",
+   "postedAt": "2026-12-01",
+   "title": "جدول حقوق كفر ثلث حوض 1 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=795-1796719367.pdf"
+  },
   {
    "village": "عزون",
    "blockNo": "39",
