@@ -324,3 +324,18 @@ a.srow.found:hover, a.srow.found:focus-visible { background: color-mix(in srgb, 
 .editrow { padding: .4rem .6rem .8rem; }
 .listitem { margin: 1rem 0 1.4rem; } .listitem h3 { font-size: 1rem; margin: 0 0 .4rem; }
 .listitem table input { width: 100%; min-width: 5rem; }
+
+/* ---------- office account: employees and permissions ---------- */
+.whopick { margin-bottom: .8rem; }
+.whopick select { font-weight: 700; }
+.denied { position: fixed; inset-inline: 12px; bottom: 14px; z-index: 60; margin-inline: auto; max-width: 34rem; background: var(--clay-bg); color: var(--bad); border: 1px solid currentColor; padding: .6rem .9rem; border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .2); font-size: .95rem; }
+.readonly { margin-bottom: .8rem; }
+.team li { display: block; padding-block: .6rem; }
+.team li.off { opacity: .65; }
+.teamhead .grow { flex: 1; }
+.permsum { font-size: .85rem; margin: .3rem 0 0; }
+.perms { display: grid; gap: .35rem; margin-top: .5rem; padding: .6rem; border: 1px solid var(--line); border-radius: 10px; }
+.permrow { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; max-width: 30rem; }
+.permrow select { min-width: 9rem; }
+.teamadd { margin-top: 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--line); padding-top: .8rem; }
+.teamadd h3 { margin: 0; }

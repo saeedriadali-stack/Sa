@@ -3,6 +3,7 @@ import { biometricAsked, biometricAvailable, biometricOn, biometricVerify, markB
 import { today } from './lib/archive'
 import { OFFLINE_DAYS, checkActivation, checkPass, deriveDevKey, issue, makePass, makeRequest, mergeList, standing, verifyList, type DevKey, type Grant, type PassHash, type RequestInfo, type RevocationState } from './lib/license'
 import { uid } from './lib/store'
+import { canEnter, checkMember, loadTeam, logged, patchMember, saveTeam, type Area, type Level, type Member } from './lib/team'
 import { download } from './ui'
 
 const KEY = 'aradi-auth-v1'
@@ -35,6 +36,12 @@ async function refreshStopList(pub: string): Promise<RevocationState | null> {
 const UNLOCKED = 'aradi-unlocked'
 const isUnlocked = (device: string) => { try { return sessionStorage.getItem(UNLOCKED) === device } catch { return false } }
 const setUnlocked = (device: string) => { try { if (device) sessionStorage.setItem(UNLOCKED, device); else sessionStorage.removeItem(UNLOCKED) } catch { /* storage blocked */ } }
+/** Which employee of the office is in, for this browser session; empty for the account's manager. */
+const MEMBER = 'aradi-member'
+const sessionMember = () => { try { return sessionStorage.getItem(MEMBER) ?? '' } catch { return '' } }
+const setSessionMember = (id: string) => { try { if (id) sessionStorage.setItem(MEMBER, id); else sessionStorage.removeItem(MEMBER) } catch { /* storage blocked */ } }
+/** Who came in last on this device, so the entry screen opens on their name. */
+const LAST_WHO = 'aradi-last-who'
 /** Where users send their request code; an email address when the developer chose to publish one. */
 /** The developer's WhatsApp number, digits with the country code; empty when this copy has none. */
 export const devWhatsapp = () => { const n = meta('aradi-dev-whatsapp'); return /^\d{8,15}$/.test(n) ? n : '' }
@@ -47,7 +54,13 @@ function load(): Saved {
 }
 function save(s: Saved) { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* storage blocked: registration will not persist */ } }
 
-interface Auth { grant: Grant; isDeveloper: boolean; device: string; devKey: DevKey | null; unlock(password: string): Promise<boolean>; signOut(): void; lock(): void; profile: { office?: string; phone?: string } }
+interface Auth {
+  grant: Grant; isDeveloper: boolean; device: string; devKey: DevKey | null; unlock(password: string): Promise<boolean>; signOut(): void; lock(): void; profile: { office?: string; phone?: string }
+  /** The employee who is in, or null when it is the account's manager. */
+  member: Member | null
+  /** What the person who is in may do with a part of the work; the manager may do everything. */
+  level(area: Area): Level
+}
 const Ctx = createContext<Auth>(null!)
 export const useAuth = () => useContext(Ctx)
 
@@ -67,8 +80,11 @@ export function Gate({ children }: { children: ReactNode }) {
   const [rev, setRev] = useState<{ state: RevocationState | null; done: boolean }>({ state: loadRev(), done: !registryRepo() })
   const [devKey, setDevKey] = useState<DevKey | null>(null)
   const [unlocked, setOpen] = useState(() => isUnlocked(saved.device))
+  const [memberId, setMemberId] = useState(sessionMember)
   const put = (s: Saved) => { save(s); setSaved(s) }
-  const open = () => { setUnlocked(saved.device); setOpen(true) }
+  // An employee always starts from the home page, not from whatever page the last person left open.
+  const enter = (id: string) => { if (id) location.hash = '#/'; setSessionMember(id); setMemberId(id); try { localStorage.setItem(LAST_WHO, id) } catch { /* storage blocked */ } setUnlocked(saved.device); setOpen(true) }
+  const open = () => enter('')
 
   useEffect(() => {
     if (!pub) return
@@ -92,9 +108,10 @@ export function Gate({ children }: { children: ReactNode }) {
     return true
   }
   if (!state.grant) return <Welcome saved={saved} put={put} reason={state.reason} unlock={unlock} />
-  const isDeveloper = state.grant.role === 'developer'
-  const signOut = () => { setDevKey(null); setUnlocked(''); setOpen(false); put({ device: saved.device, request: saved.request }) }
-  const lock = () => { setDevKey(null); setUnlocked(''); setOpen(false) }
+  const grant = state.grant
+  const isDeveloper = grant.role === 'developer'
+  const signOut = () => { setDevKey(null); setUnlocked(''); setSessionMember(''); setMemberId(''); setOpen(false); put({ device: saved.device, request: saved.request }) }
+  const lock = () => { setDevKey(null); setUnlocked(''); setSessionMember(''); setMemberId(''); setOpen(false) }
   /** A forgotten password cannot be reset on the device: it becomes a new device that the developer must approve again. */
   const forgot = () => { setUnlocked(''); setOpen(false); put({ device: uid() + uid(), request: saved.request ? { ...saved.request, device: '' } : undefined }) }
 
@@ -104,12 +121,28 @@ export function Gate({ children }: { children: ReactNode }) {
     if (st === 'revoked') return <Shell><h1>الحساب موقوف</h1><p className="refuse" role="alert">أوقف المطوّر{devName() ? ` (${devName()})` : ''} استعمال هذا الحساب على هذا الجهاز.</p><p className="muted">بياناتك ما زالت محفوظة على الجهاز. راجع المطوّر لإعادة التفعيل، ثم اضغط «أعد التحقق».</p><button className="btn primary" onClick={recheck}>أعد التحقق</button></Shell>
     if (st === 'stale') return <Shell><h1>يلزم اتصال بالإنترنت</h1><p className="todo">مرّ أكثر من {OFFLINE_DAYS} يوماً دون التحقق من صلاحية الحساب. اتصل بالإنترنت مرة واحدة ثم اضغط «أعد التحقق».</p><button className="btn primary" onClick={recheck}>أعد التحقق</button></Shell>
   }
-  if (!unlocked) return isDeveloper
-    ? <Unlock title="دخول المطوّر" label="كلمة سر المطوّر" check={unlock} onForgot={undefined} />
-    : !saved.pass
-      ? <SetPassword name={state.grant.name} onSet={async pw => { put({ ...saved, pass: await makePass(pw), activatedAt: saved.activatedAt ?? new Date().toISOString() }); open() }} />
-      : <Unlock title={`مرحباً ${state.grant.name}`} label="كلمة السر" check={async (pw, hold) => { const ok = await checkPass(pw, saved.pass!); if (ok && !hold) open(); return ok }} onForgot={forgot} onBiometric={open} />
-  return <Ctx.Provider value={{ grant: state.grant, isDeveloper, device: saved.device, devKey, unlock, signOut, lock, profile: { office: saved.request?.office || undefined, phone: saved.request?.phone || undefined } }}>{children}</Ctx.Provider>
+  const team = loadTeam()
+  const member = memberId ? team.members.find(m => m.id === memberId) : undefined
+  // An employee who was removed or stopped while in is out at once.
+  const inside = unlocked && (!memberId || canEnter(member))
+  if (!inside) {
+    const manager = (top?: ReactNode) => isDeveloper
+      ? <Unlock top={top} title="دخول المطوّر" label="كلمة سر المطوّر" check={unlock} onForgot={undefined} />
+      : !saved.pass
+        ? <SetPassword name={grant.name} onSet={async pw => { put({ ...saved, pass: await makePass(pw), activatedAt: saved.activatedAt ?? new Date().toISOString() }); open() }} />
+        : <Unlock top={top} title={`مرحباً ${grant.name}`} label="كلمة السر" check={async (pw, hold) => { const ok = await checkPass(pw, saved.pass!); if (ok && !hold) open(); return ok }} onForgot={forgot} onBiometric={open} />
+    const staff = team.members.filter(canEnter)
+    // Employees appear only once the manager has a password of their own to come in with.
+    if (!staff.length || (!isDeveloper && !saved.pass)) return manager()
+    return <TeamUnlock managerName={grant.name} staff={staff} manager={manager} onStaff={async (id, pw) => {
+      const now = loadTeam(); const m = now.members.find(x => x.id === id)
+      if (!(await checkMember(m, pw))) return false
+      const at = new Date().toISOString()
+      saveTeam(logged(patchMember(now, id, { lastIn: at }), m!.name, 'in', at)); enter(id); return true
+    }} />
+  }
+  const level = (area: Area): Level => member ? member.perms[area] ?? 'none' : 'edit'
+  return <Ctx.Provider value={{ grant: state.grant, isDeveloper, device: saved.device, devKey, unlock, signOut, lock, profile: { office: saved.request?.office || undefined, phone: saved.request?.phone || undefined }, member: member ?? null, level }}>{children}</Ctx.Provider>
 }
 
 /** First entry after the developer's approval: the user picks the password asked for on every later entry. */
@@ -131,7 +164,7 @@ function SetPassword({ name, onSet }: { name: string; onSet(pw: string): Promise
     </form></Shell>
 }
 
-function Unlock({ title, label, check, onForgot, onBiometric }: { title: string; label: string; check(pw: string, hold?: boolean): Promise<boolean>; onForgot?: () => void; onBiometric?: () => void }) {
+function Unlock({ title, label, check, onForgot, onBiometric, hint, top }: { title: string; label: string; check(pw: string, hold?: boolean): Promise<boolean>; onForgot?: () => void; onBiometric?: () => void; hint?: string; top?: ReactNode }) {
   const [pw, setPw] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false)
   const [finger, setFinger] = useState(false)
   const byFinger = async () => { if (await biometricVerify()) onBiometric?.(); else setError('لم يتم التحقق بالبصمة. أدخل كلمة السر.') }
@@ -144,14 +177,27 @@ function Unlock({ title, label, check, onForgot, onBiometric }: { title: string;
     if (offer) { markBiometricAsked(); if (await check(pw, true).catch(() => false)) { if (confirm('هل تريد الدخول ببصمة الإصبع في المرات القادمة بدل كلمة السر؟ يمكنك تغيير ذلك من الإعدادات.')) setBiometric(true); onBiometric!(); return } setBusy(false); setError('كلمة السر غير صحيحة.'); setPw(''); return }
     const ok = await check(pw).catch(() => false); setBusy(false); if (!ok) { setError('كلمة السر غير صحيحة.'); setPw('') }
   }
-  return <Shell><h1>{title}</h1>
+  return <Shell>{top}<h1>{title}</h1>
     <form onSubmit={submit} className="gateform">
       <label className="field"><span>{label}</span><input type="password" autoFocus autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} required /></label>
       {error && <p className="refuse" role="alert">{error}</p>}
+      {hint && <p className="muted">{hint}</p>}
       <button className="btn primary" disabled={busy}>{busy ? 'جارٍ التحقق…' : 'دخول'}</button>
       {finger && biometricOn() && <button type="button" className="btn" onClick={byFinger}>👆 الدخول بالبصمة</button>}
       {onForgot && <button type="button" className="btn small" onClick={() => { if (confirm('لا يمكن استرجاع كلمة السر. المتابعة تُلغي تفعيل هذا الجهاز وتطلب موافقة المطوّر من جديد؛ بياناتك تبقى محفوظة. متابعة؟')) onForgot() }}>نسيت كلمة السر</button>}
     </form></Shell>
+}
+
+/** The entry screen of an office account: pick who is coming in, then that person's own password. */
+function TeamUnlock({ managerName, staff, manager, onStaff }: { managerName: string; staff: Member[]; manager(top: ReactNode): ReactNode; onStaff(id: string, pw: string): Promise<boolean> }) {
+  const [who, setWho] = useState(() => { try { const w = localStorage.getItem(LAST_WHO) ?? ''; return staff.some(m => m.id === w) ? w : '' } catch { return '' } })
+  const pick = <label className="field whopick"><span>من يدخل؟</span><select value={who} onChange={e => setWho(e.target.value)} aria-label="من يدخل؟">
+    <option value="">👑 {managerName} — مدير الحساب</option>
+    {staff.map(m => <option key={m.id} value={m.id}>👤 {m.name}</option>)}
+  </select></label>
+  const m = staff.find(x => x.id === who)
+  if (!m) return <div key="manager">{manager(pick)}</div>
+  return <div key={m.id}><Unlock top={pick} title={`مرحباً ${m.name}`} label="كلمة السر الفرعية" check={pw => onStaff(m.id, pw)} hint="كلمة السر الفرعية يعطيك إياها مدير الحساب، وهو من يغيّرها إن نسيتها." /></div>
 }
 
 function Shell({ children }: { children: ReactNode }) {

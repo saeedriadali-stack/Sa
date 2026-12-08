@@ -9,6 +9,7 @@ import { isNative } from '../native'
 import { sampleDb } from '../sample'
 import { useStore } from '../state'
 import { Section, download } from '../ui'
+import Team from './Team'
 
 const RULES: ['grandfatherBlocksSiblings' | 'mushtaraka' | 'raddToSpouse', string, string][] = [
   ['grandfatherBlocksSiblings', 'الجد يحجب الإخوة', 'قول أبي حنيفة. عند إيقافه لا يحسب التطبيق مسائل الجد مع الإخوة ويطلب إدخالها يدوياً.'],
@@ -38,6 +39,7 @@ export default function Settings() {
       <p>{auth.isDeveloper ? '🛡️ مطوّر' : '👤 مستخدم مسجَّل'}: <b>{auth.grant.name}</b> — {auth.grant.expires ? `التفعيل سارٍ حتى ${auth.grant.expires} (باقٍ ${daysBetween(today(), auth.grant.expires)} يوماً)` : 'تفعيل بلا تاريخ انتهاء'}.</p>
       <button className="btn" onClick={() => { if (confirm('الخروج يقفل التطبيق على هذا الجهاز حتى إدخال رمز التفعيل أو كلمة سر المطوّر من جديد. بياناتك تبقى محفوظة. متابعة؟')) auth.signOut() }}>تسجيل الخروج من هذا الجهاز</button>
     </Section>
+    <Team />
     <Fingerprint />
     <Install />
     <AiSettings />
