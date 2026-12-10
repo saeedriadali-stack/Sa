@@ -144,6 +144,7 @@ input[type='text'], input[type='search']:not(.search input), select, textarea { 
 button { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 7px 14px; cursor: pointer; }
 button.primary { background: var(--green); border-color: var(--green); color: var(--on-green); font-weight: 600; }
 button:disabled { opacity: .5; cursor: default; }
+button.big:disabled { opacity: .75; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 10px; }
 .export textarea { width: 100%; font-size: .75rem; direction: ltr; }
 .export { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
@@ -171,6 +172,7 @@ button:disabled { opacity: .5; cursor: default; }
 .update-bar button { background: var(--amber); border-color: var(--amber); color: #2B1B00; }
 
 /* AI assistant */
+.page > .ai-door + .symptom-door, .page > .symptom-door + .ai-door { margin-block-start: 10px; }
 .ai-door { margin-block: 4px 16px; border-inline-start: 6px solid var(--green-2); }
 .assistant-head { display: flex; align-items: center; gap: 12px; margin-block: 6px 4px; }
 .bot { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; color: var(--link); background: color-mix(in srgb, var(--link) 12%, transparent); flex-shrink: 0; }

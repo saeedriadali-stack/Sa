@@ -127,7 +127,7 @@ export function Assistant() {
         <label className="field"><span>أمراض مزمنة أو أدوية تأخذها دائماً (اختياري)</span><input id="ai-cond" type="text" value={d.conditions} onChange={set('conditions')} /></label>
         <p className="note">ما تكتبه يُرسَل إلى خدمة ذكاء اصطناعي لتحليله ولا يُحفظ في التطبيق. لا تكتب اسمك أو رقم هويتك.</p>
         {error && <p className="error" role="alert">{error}</p>}
-        <div className="actions"><button type="submit" className="primary big" disabled={!ready || !online || busy}>{busy ? 'يحلّل الأعراض…' : online ? 'حلّل الأعراض' : 'يحتاج اتصالاً بالإنترنت'}</button></div>
+        <div className="actions"><button type="submit" className="primary big" disabled={!ready || !online || busy}>{!ready ? 'التحليل غير مفعّل بعد' : busy ? 'يحلّل الأعراض…' : online ? 'حلّل الأعراض' : 'يحتاج اتصالاً بالإنترنت'}</button></div>
       </form>
 
       {result && <Result a={result} age={d.age} />}

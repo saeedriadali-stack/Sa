@@ -76,6 +76,14 @@ export function Home() {
           </>
         )}
 
+        <a className="symptom-door ai-door" href="#/assistant">
+          <span>
+            <strong>حلّل أعراضك بالذكاء الاصطناعي</strong>
+            <span>اكتب ما تشعر به بكلماتك، ويقترح المساعد احتمالات تناقشها مع الطبيب.</span>
+          </span>
+          <span className="door-go" aria-hidden="true">‹</span>
+        </a>
+
         {pharmacist && (
           <a className="symptom-door manage" href="#/shop">
             <span><strong>إدارة الصيدلية</strong><span>البيع بالباركود، المخزون، المشتريات والحسابات.</span></span>
