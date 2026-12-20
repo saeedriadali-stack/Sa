@@ -13,8 +13,9 @@
 ;;;  Commands
 ;;;    TF        ONE COMMAND: asks the sheet data first (Enter keeps the saved
 ;;;              value), then select the parcels and the whole sheet is
-;;;              finished: numbers, areas, road names, side lengths, points,
-;;;              frame with the data written in it
+;;;              finished: numbers, areas, road names, side lengths (curved
+;;;              sides: chord and offset), points, boundary lines between
+;;;              the points, frame with the data written in it
 ;;;    TFALL     the same without the sheet data questions, but it asks how
 ;;;              to number parcels and points
 ;;;    TFDATA    sheet data (governorate, town, block name/number, names ...)
@@ -27,6 +28,8 @@
 ;;;    TFROADS   road names found automatically between the selected parcels
 ;;;    TFROAD    road label along two picked points (width / irregular road /
 ;;;              road yard / free text)
+;;;    TFLINK    boundary lines between the corner points on layer B-PARCEL,
+;;;              from circle to circle (TF draws them by itself)
 ;;;    TFDASH    make the boundaries you select dashed (silsal)
 ;;;    TFSOLID   make them continuous again (wall)
 ;;;    TFCTABLE  coordinates table of the numbered points (+ CSV file)
@@ -97,6 +100,8 @@
     ("ROAD_RND"   . 0.3)     ; a width farther than this from a whole metre is irregular (m)
     ("ROAD_GAP"   . 45.0)    ; distance between two names along the same road
     ("LTS_DASH"   . 2.0)     ; linetype scale of the dashed (silsal) boundaries at 1:1000
+    ("LINK_ON"    . 1.0)     ; 1 = TF draws the boundary lines between the points, 0 = no
+    ("LINK_MOVE"  . 1.0)     ; 1 = closed outlines on B-PARCEL go to layer "parcel area1"
     ("NORTH_TXT"  . 0.0)     ; 1 = letter above the north arrow (block 35 has none)
     ("DEC_DIST"   . 2.0)     ; decimals of side lengths
     ("DEC_AREA"   . 0.0)     ; decimals of areas
@@ -124,6 +129,8 @@
     ("ROAD_RND"   "Width farther than this from a whole metre is irregular (m)")
     ("ROAD_GAP"   "Distance between two names along the same road (paper mm)")
     ("LTS_DASH"   "Linetype scale of dashed (silsal) boundaries at 1:1000")
+    ("LINK_ON"    "TF draws the boundary lines between the points (1 = yes, 0 = no)")
+    ("LINK_MOVE"  "Move closed outlines from the boundary layer to the area layer (1 = yes, 0 = no)")
     ("NORTH_TXT"  "Letter above the north arrow (1 = yes, 0 = no)")
     ("H_TABLE"    "Table text height (paper mm)")
     ("DEC_DIST"   "Decimals of side lengths")
@@ -327,6 +334,8 @@
 ;;;   G-ROAD:<width>  road name written by TF / TFROADS (0 = irregular)
 ;;;   A-ADJ  A-ROAD   T-TABLE      (A-ROAD = road name placed by hand)
 ;;;   B-SIDE          one parcel side drawn again as silsal / wall
+;;;   G-LINK          boundary line between two corner points (layer B-PARCEL)
+;;;   G-CH:<side>     chord, offset and their lengths of a curved side
 
 (defun tf:xd (kind)
   (list -3 (list "TAFNISH" (cons 1000 kind))))
@@ -362,6 +371,42 @@
           (progn
             (setq p (vl-string-search ":" k))
             (if (member (substr k (+ p 2)) handles) (entdel e))))))))
+
+;; the parcel polylines the user selects. What TAFNISH drew itself (the
+;; boundary lines between the points, chords, the frame ...) is taken out
+;; of the selection, so a window over the whole sheet can be used again.
+(defun tf:sel-parcels (/ ss i e k)
+  (if (setq ss (ssget '((0 . "LWPOLYLINE"))))
+    (progn
+      (setq i (sslength ss))
+      (while (> i 0)
+        (setq i (1- i)
+              e (ssname ss i)
+              k (tf:xdget e))
+        (if (and k (not (wcmatch k "P:*"))) (ssdel e ss)))
+      (if (> (sslength ss) 0) ss))))
+
+;; linetype scale of a dashed object so that it looks the same at every
+;; plot scale and LTSCALE
+(defun tf:lts ()
+  (/ (* (tf:get "LTS_DASH") (/ (tf:get "SCALE") 1000.0))
+     (max 1e-6 (getvar "LTSCALE"))))
+
+;; a dashed line from A to B, colour and lineweight of its layer
+(defun tf:dline (a b lay kind)
+  (tf:dashed)
+  (entmake
+    (list '(0 . "LWPOLYLINE")
+          '(100 . "AcDbEntity")
+          (cons 8 lay)
+          '(6 . "DASHED")
+          (cons 48 (tf:lts))
+          '(100 . "AcDbPolyline")
+          '(90 . 2)
+          '(70 . 0)
+          (list 10 (car a) (cadr a))
+          (list 10 (car b) (cadr b))
+          (tf:xd kind))))
 
 ;; just: 0 left baseline, 1 middle centre, 2 right baseline, 3 centre baseline
 (defun tf:text (pt h str ang lay just col kind / p)
@@ -883,6 +928,7 @@
   (princ "\n TFADJ     name of a neighbouring block")
   (princ "\n TFROADS   road names found automatically between the selected parcels")
   (princ "\n TFROAD    road label by hand (width / irregular road / road yard / text)")
+  (princ "\n TFLINK    boundary lines between the points, from circle to circle")
   (princ "\n TFDASH    selected boundaries become dashed (silsal)")
   (princ "\n TFSOLID   selected boundaries become continuous (wall)")
   (princ "\n TFCTABLE  coordinates table + CSV")
@@ -909,14 +955,15 @@
 
 (defun c:TFCLEAR (/ k n)
   (tf:begin)
-  (initget "Dimensions Points parcelNumbers Roads Frame Marks Tables All")
-  (setq k (getkword "\nErase [Dimensions/Points/parcelNumbers/Roads/Frame/Marks/Tables/All] <Marks>: "))
+  (initget "Dimensions Points parcelNumbers Roads Lines Frame Marks Tables All")
+  (setq k (getkword "\nErase [Dimensions/Points/parcelNumbers/Roads/Lines/Frame/Marks/Tables/All] <Marks>: "))
   (setq n (tf:erase
             (cond
-              ((= k "Dimensions") "G-DIST")
+              ((= k "Dimensions") "G-DIST,G-CH:*")
               ((= k "Points") "G-PTNO*,N:*")
               ((= k "parcelNumbers") "G-PNO:*,G-AREA:*")
               ((= k "Roads") "G-ROAD*")
+              ((= k "Lines") "G-LINK")
               ((= k "Frame") "G-FRAME")
               ((= k "Tables") "T-TABLE")
               ((= k "All") "G-*,N:*,A-*,T-*")
@@ -1158,7 +1205,7 @@
 (defun c:TFPARCEL (/ ss pl nl)
   (tf:begin)
   (princ "\nSelect the parcels (closed polylines): ")
-  (if (setq ss (ssget '((0 . "LWPOLYLINE"))))
+  (if (setq ss (tf:sel-parcels))
     (if (setq pl (tf:plist ss))
       (if (setq nl (tf:number-parcels pl))
         (progn
@@ -1176,59 +1223,107 @@
 
 ;; erase the lengths written before along the sides SEGS only; the lengths
 ;; of the parcels that are not selected stay. A length sits at most 5 text
-;; heights from its side. Returns the number erased.
-(defun tf:erase-dists (segs / ss i e d c r n)
+;; heights from its side; the chord and offset of a curved side carry the
+;; key of that side. Returns the number erased.
+(defun tf:erase-dists (segs / ss i e d c r n k keys)
   (setq n 0)
   (tf:grid-init (tf:mm 8.0))
   (tf:reg-segs segs)
-  (if (setq ss (ssget "_X" '((0 . "TEXT") (-3 ("TAFNISH")))))
+  (foreach s segs
+    (setq keys (cons (tf:key (cadddr s) 2) keys)))
+  (if (setq ss (ssget "_X" '((0 . "TEXT,LWPOLYLINE") (-3 ("TAFNISH")))))
     (progn
       (setq i 0)
       (repeat (sslength ss)
         (setq e (ssname ss i)
-              i (1+ i))
-        (if (= (tf:xdget e) "G-DIST")
-          (progn
-            (setq d (entget e)
-                  c (cdr (assoc 11 d))
-                  r (* 5.1 (cdr (assoc 40 d))))
-            (if (not (tf:free (tf:rect (- (car c) r) (- (cadr c) r)
-                                       (+ (car c) r) (+ (cadr c) r))))
-              (progn (entdel e) (setq n (1+ n)))))))))
+              i (1+ i)
+              k (tf:xdget e))
+        (cond
+          ((null k))
+          ((wcmatch k "G-CH:*")
+           (if (member (substr k 6) keys)
+             (progn (entdel e) (setq n (1+ n)))))
+          ((= k "G-DIST")
+           (setq d (entget e))
+           (if (= (cdr (assoc 0 d)) "TEXT")
+             (progn
+               (setq c (cdr (assoc 11 d))
+                     r (* 5.1 (cdr (assoc 40 d))))
+               (if (not (tf:free (tf:rect (- (car c) r) (- (cadr c) r)
+                                          (+ (car c) r) (+ (cadr c) r))))
+                 (progn (entdel e) (setq n (1+ n)))))))))))
   n)
 
-;; place the length of one side; 1 = clear place found
-(defun tf:place-dist (s h0 dec lay col / p q d pm a str h w sl c bx done best k)
-  (setq p (car s)
-        q (cadr s)
-        d (caddr s)
-        pm (cadddr s)
-        a (tf:readable (angle p q))
-        str (rtos d 2 dec))
+;; write STR next to the point PM, along the angle A. OFFS = distances from
+;; the line in text heights, SIDES = the side tried first and the other one
+;; (1.0 = left of A), SL0 = length the text may slide along.
+;; 1 = clear place found
+(defun tf:put-dist (pm a str h0 offs sides sl0 lay col kind / h w sl c bx done best k)
   (foreach hf '(1.0 0.85 0.75 0.65 0.55)
     (if (not done)
       (progn
         (setq h (* hf h0)
               w (tf:tw str h)
-              sl (if (tf:arc-p s) 0.0 (max 0.0 (- d w))))
+              sl (max 0.0 (- sl0 w)))
         ;; next to the line first, then farther away; middle of the side first,
         ;; then slid along it; both sides of the line
-        (foreach off '(0.9 2.2 3.5 5.0)
+        (foreach off offs
           (foreach f '(0.0 0.25 -0.25 0.45 -0.45)
             (if (or (= f 0.0) (> sl 1e-6))
-              (foreach sd '(1.0 -1.0)
+              (foreach sd sides
                 (if (not done)
                   (progn
                     (setq c (polar (polar pm a (* f sl)) (+ a (/ pi 2.0)) (* sd off h))
                           bx (tf:box c a (+ w (* 0.2 h)) (* 1.2 h)))
                     (if (tf:free bx) (setq done (list c h bx)))
-                    (if (and (= f 0.0) (= sd 1.0) (= off 0.9))
-                      (setq best (list c h bx))))))))))))
+                    (if (null best) (setq best (list c h bx))))))))))))
   (setq k (if done done best))
-  (tf:text (car k) (cadr k) str a lay 1 col "G-DIST")
+  (tf:text (car k) (cadr k) str a lay 1 col kind)
   (tf:reg (caddr k))
   (if (not done) (tf:flag (car k)))
   (if done 1 0))
+
+;; a curved side, as on the model sheet: the straight chord between its two
+;; points is drawn dashed, from circle to circle, with the chord length;
+;; the offset from the middle of the chord to the curve is drawn dashed
+;; with its length. The texts go on the side of the chord away from the curve.
+(defun tf:place-arc (s h0 dec lay col / p q pm c cm sag a r sd kind a1 a2 n)
+  (setq p (car s)
+        q (cadr s)
+        pm (cadddr s)
+        c (distance p q)
+        cm (list (/ (+ (car p) (car q)) 2.0) (/ (+ (cadr p) (cadr q)) 2.0))
+        sag (distance cm pm)
+        a (tf:readable (angle p q))
+        r (tf:h "R_PT")
+        kind (strcat "G-CH:" (tf:key pm 2))
+        sd (if (> (+ (* (- (car pm) (car cm)) (cos (+ a (/ pi 2.0))))
+                     (* (- (cadr pm) (cadr cm)) (sin (+ a (/ pi 2.0)))))
+                  0.0)
+             -1.0
+             1.0))
+  (if (> c (+ (* 2.0 r) (tf:mm 0.1)))
+    (progn
+      (setq a1 (polar p (angle p q) r)
+            a2 (polar q (angle q p) r))
+      (tf:dline a1 a2 lay kind)
+      (tf:reg (list a1 a2))))
+  (tf:dline cm pm lay kind)
+  (tf:reg (list cm pm))
+  (setq n (tf:put-dist cm a (rtos c 2 dec) h0 '(0.9 2.2 3.5 5.0)
+                       (list sd (- sd)) 0.0 lay col kind))
+  (if (>= sag (tf:get "MIN_DIST"))
+    (tf:put-dist cm a (rtos sag 2 dec) h0 '(2.2 3.5 5.0 0.9)
+                 (list sd (- sd)) 0.0 lay col kind))
+  n)
+
+;; place the length of one side; 1 = clear place found
+(defun tf:place-dist (s h0 dec lay col)
+  (if (and (tf:arc-p s) (> (distance (car s) (cadr s)) 0.005))
+    (tf:place-arc s h0 dec lay col)
+    (tf:put-dist (cadddr s) (tf:readable (angle (car s) (cadr s)))
+                 (rtos (caddr s) 2 dec) h0 '(0.9 2.2 3.5 5.0) '(1.0 -1.0)
+                 (if (tf:arc-p s) 0.0 (caddr s)) lay col "G-DIST")))
 
 (defun tf:label-dists (segs / h dec lay col mn n)
   (princ "\nSide lengths ...")
@@ -1249,7 +1344,7 @@
 (defun c:TFDIST (/ ss segs)
   (tf:begin)
   (princ "\nSelect parcel boundaries (polylines): ")
-  (if (setq ss (ssget '((0 . "LWPOLYLINE"))))
+  (if (setq ss (tf:sel-parcels))
     (progn
       (setq segs (tf:segs ss))
       (if (> (tf:erase-dists segs) 0)
@@ -1417,7 +1512,7 @@
 (defun c:TFPTS (/ ss np)
   (tf:begin)
   (princ "\nSelect parcel boundaries (polylines): ")
-  (if (setq ss (ssget '((0 . "LWPOLYLINE"))))
+  (if (setq ss (tf:sel-parcels))
     (progn
       (setq np (tf:number-points ss))
       (if (car np)
@@ -1443,8 +1538,11 @@
 ;;;    - the three distances differ by more than 3 m: a junction or an open
 ;;;      place, nothing is written
 ;;;  The name is written on the centre line of the road, along the road.
-;;;  A road whose other side is not a selected parcel (the edge of the
-;;;  block) is NOT found: name it by hand with TFROAD.
+;;;  A CLOSED polyline is a parcel, never a road: a strip whose middle lies
+;;;  inside a closed polyline (a selected parcel, or any closed polyline on
+;;;  the layers of the selected parcels) gets no name. The other side of a
+;;;  road may also be an OPEN line on the boundary layer or on the block
+;;;  boundary layer (edge of the block).
 ;;; ===========================================================================
 
 ;; angle between two directions, 0 .. pi/2
@@ -1467,7 +1565,8 @@
         tt))))
 
 ;; the first parcel side met from S along N within RMAX.
-;; RL = list of (index bounding-box outline).
+;; RL = list of (index bounding-box outline [open]); an open outline is
+;; not closed back to its first point.
 ;; Returns (distance index angle-of-that-side) or nil
 (defun tf:road-cast (s n rl rmax / x2 y2 lx ly hx hy bb a d best)
   (setq x2 (+ (car s) (* rmax (car n)))
@@ -1481,26 +1580,86 @@
     (if (and (<= (car bb) hx) (>= (caddr bb) lx)
              (<= (cadr bb) hy) (>= (cadddr bb) ly))
       (progn
-        (setq a (last (caddr r)))
-        (foreach q (caddr r)
+        (setq a (if (cadddr r) (car (caddr r)) (last (caddr r))))
+        (foreach q (if (cadddr r) (cdr (caddr r)) (caddr r))
           (setq d (tf:ray s n a q))
-          (if (and d (<= d rmax) (or (null best) (< d (car best))))
+          (if (and d (<= d rmax) (or (null best) (< d (- (car best) 1e-4))))
             (setq best (list d (car r) (angle a q))))
           (setq a q)))))
   best)
 
-;; the road strips next to the parcels PL (items of tf:plist); each one:
+;; T when the point C lies inside one of CL = list of (bounding-box outline)
+(defun tf:in-any (c cl / in b)
+  (foreach x cl
+    (setq b (car x))
+    (if (and (not in)
+             (>= (car c) (car b)) (<= (car c) (caddr b))
+             (>= (cadr c) (cadr b)) (<= (cadr c) (cadddr b))
+             (tf:inside c (cadr x)))
+      (setq in T)))
+  in)
+
+;; what the roads are measured against, besides the selected parcels PL:
+;; (closed open)
+;;   closed = (bounding-box outline) of the selected parcels and of every
+;;            other closed polyline on their layers: a road never lies in one
+;;   open   = outlines of the open polylines and lines on the boundary layer
+;;            and on the block boundary layer: the far side of a road
+(defun tf:road-env (pl / lays ol own cl ss i e d k la pts)
+  (foreach it pl
+    (setq cl (cons (list (tf:bb (cadr it)) (cadr it)) cl)
+          d (entget (car it))
+          own (cons (cdr (assoc 5 d)) own)
+          la (strcase (cdr (assoc 8 d))))
+    (if (not (member la lays)) (setq lays (cons la lays))))
+  (setq ol (list (strcase (cadr (assoc "PARCEL" *tf:layers*)))
+                 (strcase (cadr (assoc "BLOCK" *tf:layers*)))))
+  (if (setq ss (ssget "_X" '((0 . "LWPOLYLINE,LINE") (410 . "Model"))))
+    (progn
+      (setq i 0)
+      (repeat (sslength ss)
+        (setq e (ssname ss i)
+              i (1+ i)
+              d (entget e)
+              k (tf:xdget e)
+              la (strcase (cdr (assoc 8 d))))
+        (cond
+          ((member (cdr (assoc 5 d)) own))
+          ;; drawn by TAFNISH itself
+          ((and k (not (wcmatch k "P:*"))))
+          ((tf:hidden (cdr (assoc 8 d))))
+          ((= (cdr (assoc 0 d)) "LINE")
+           (if (member la ol)
+             (setq pts (cons (list (tf:2d (cdr (assoc 10 d))) (tf:2d (cdr (assoc 11 d)))) pts))))
+          ((or (vlax-curve-isClosed e)
+               (equal (vlax-curve-getStartPoint e) (vlax-curve-getEndPoint e) 1e-3))
+           (if (member la lays)
+             (progn
+               (setq k (tf:poly e))
+               (if (> (length k) 2)
+                 (setq cl (cons (list (tf:bb k) k) cl))))))
+          ((member la ol)
+           (setq pts (cons (append (tf:poly e) (list (tf:2d (vlax-curve-getEndPoint e)))) pts)))))))
+  (list cl pts))
+
+;; the road strips next to the parcels PL (items of tf:plist); CL and OL
+;; come from tf:road-env. Each strip:
 ;; (side-length centre angle width width-change narrowest-width)
-(defun tf:road-cands (pl / rmin rmax par rl i a l n ang mid ds ok s h mn mx r)
+(defun tf:road-cands (pl cl ol / rmin rmax par rl prl i a l n ang mid ds ok s h mn mx r)
   (setq rmin (tf:get "ROAD_MIN")
         rmax (tf:get "ROAD_MAX")
         par (* pi (/ 25.0 180.0))
         i 0)
   (foreach it pl
-    (setq rl (cons (list i (tf:bb (cadr it)) (cadr it)) rl)
+    (setq prl (cons (list i (tf:bb (cadr it)) (cadr it)) prl)
           i (1+ i)))
-  (setq rl (reverse rl))
-  (foreach it rl
+  (setq prl (reverse prl)
+        rl prl
+        i 0)
+  (foreach o ol
+    (setq i (1- i)
+          rl (cons (list i (tf:bb o) o T) rl)))
+  (foreach it prl
     (setq a (last (caddr it)))
     (foreach b (caddr it)
       (setq l (distance a b))
@@ -1523,7 +1682,11 @@
                 (if (and h
                          (/= (cadr h) (car it))
                          (>= (car h) rmin)
-                         (<= (tf:adiff (caddr h) ang) par))
+                         (<= (tf:adiff (caddr h) ang) par)
+                         ;; a closed polyline is a parcel, not a road
+                         (not (tf:in-any (list (+ (car s) (* 0.5 (car h) (car n)))
+                                               (+ (cadr s) (* 0.5 (car h) (cadr n))))
+                                         cl)))
                   (setq ds (cons (car h) ds))
                   (setq ok nil)))))
           (if ok
@@ -1569,7 +1732,7 @@
 ;; along one road a name is repeated every ROAD_GAP. A place that is
 ;; already taken (for example by a name written by hand) is left alone.
 (defun tf:label-roads (pl / tol rnd gap h0 h4 lay col cands acc c a w n irr h
-                          blocked dd off a2 bx nw ni nb)
+                          blocked dd off a2 bx nw ni nb env)
   (princ "\nRoad names ...")
   (setq tol (tf:get "ROAD_TOL")
         rnd (tf:get "ROAD_RND")
@@ -1578,7 +1741,8 @@
         h4 (tf:h "H_ROAD4")
         lay (tf:lay "ROAD")
         col (tf:col "ROAD")
-        cands (tf:road-cands pl)
+        env (tf:road-env pl)
+        cands (tf:road-cands pl (car env) (cadr env))
         cands (tf:pick cands (vl-sort-i cands '(lambda (x y) (> (car x) (car y)))))
         nw 0
         ni 0
@@ -1620,12 +1784,12 @@
   (princ (strcat " " (itoa nw) " road name(s) with a width, " (itoa ni) " irregular road(s)."))
   (if (> nb 0)
     (princ (strcat "\n" (itoa nb) " road place(s) were already taken by a text and got no name.")))
-  (princ "\nCheck the road widths: they are measured between the selected parcels only."))
+  (princ "\nCheck the road widths: they are measured between the selected parcels and the open boundary lines."))
 
 (defun c:TFROADS (/ ss pl segs)
   (tf:begin)
   (princ "\nSelect the parcels on both sides of the roads (closed polylines): ")
-  (if (setq ss (ssget '((0 . "LWPOLYLINE"))))
+  (if (setq ss (tf:sel-parcels))
     (if (setq pl (tf:plist ss))
       (progn
         (setq segs (tf:segs ss))
@@ -1680,8 +1844,7 @@
 ;; T when it worked (nil for an object on a locked layer)
 (defun tf:edge-look (e dash / o lts)
   (setq o (vlax-ename->vla-object e)
-        lts (/ (* (tf:get "LTS_DASH") (/ (tf:get "SCALE") 1000.0))
-               (max 1e-6 (getvar "LTSCALE"))))
+        lts (tf:lts))
   (if dash (tf:dashed))
   (not
     (vl-catch-all-error-p
@@ -1782,6 +1945,130 @@
 
 (defun c:TFDASH () (tf:edge-cmd T))
 (defun c:TFSOLID () (tf:edge-cmd nil))
+
+;;; ===========================================================================
+;;;  boundary lines between the corner points
+;;;
+;;;  On the model sheet layer B-PARCEL does not hold the closed outlines
+;;;  (these are on layer "parcel area1"): every side is a line of its own,
+;;;  from the circle of one corner point to the circle of the next, so no
+;;;  line crosses a circle. A curved side keeps its curve. A side that is
+;;;  not longer than two circle radii gets no line. A side shared by two
+;;;  parcels is drawn once. These lines are the objects to make dashed
+;;;  with TFDASH; a line that was dashed stays dashed when it is drawn again.
+;;; ===========================================================================
+
+;; erase the boundary lines drawn before on the sides SEGS (and the single
+;; sides made by older TFDASH runs); returns the keys of the dashed ones
+(defun tf:erase-links (segs / keys ss i e k m dk)
+  (foreach s segs
+    (setq keys (cons (tf:key (cadddr s) 2) keys)))
+  (if (setq ss (ssget "_X" '((0 . "LWPOLYLINE") (-3 ("TAFNISH")))))
+    (progn
+      (setq i 0)
+      (repeat (sslength ss)
+        (setq e (ssname ss i)
+              i (1+ i)
+              k (tf:xdget e))
+        (if (member k '("G-LINK" "B-SIDE"))
+          (progn
+            (setq m (tf:key (vlax-curve-getPointAtParam e 0.5) 2))
+            (if (member m keys)
+              (progn
+                (setq k (cdr (assoc 6 (entget e))))
+                (if (and k (= (strcase k) "DASHED"))
+                  (setq dk (cons m dk)))
+                (entdel e))))))))
+  dk)
+
+;; on the model sheet the closed outlines are on the area layer; the ones
+;; of SS that are on the boundary layer are moved there. Returns how many.
+(defun tf:outlines-move (ss / from to i e d n)
+  (setq from (strcase (tf:lay "PARCEL"))
+        to (tf:lay "AREA")
+        i 0
+        n 0)
+  (repeat (sslength ss)
+    (setq e (ssname ss i)
+          i (1+ i)
+          d (entget e))
+    (if (and (vlax-curve-isClosed e)
+             (= (strcase (cdr (assoc 8 d))) from)
+             (entmod (subst (cons 8 to) (assoc 8 d) d)))
+      (setq n (1+ n))))
+  n)
+
+;; the two ends and the bulge of the boundary line of side S, cut back by R
+;; at both ends: (start end bulge), or nil for a side that is too short
+(defun tf:link-geom (s r / p q d pm c cm sag b th rr x ph e d1 cr)
+  (setq p (car s)
+        q (cadr s)
+        d (caddr s)
+        pm (cadddr s)
+        c (distance p q))
+  (cond
+    ((<= c (+ (* 2.0 r) (tf:mm 0.1))) nil)
+    ((not (tf:arc-p s))
+     (list (polar p (angle p q) r) (polar q (angle q p) r) 0.0))
+    (T
+     (setq cm (list (/ (+ (car p) (car q)) 2.0) (/ (+ (cadr p) (cadr q)) 2.0))
+           sag (distance cm pm)
+           b (/ (* 2.0 sag) c)                       ; size of the bulge
+           th (* 4.0 (atan b))                       ; angle of the arc
+           rr (/ c (* 2.0 (sin (/ th 2.0))))         ; its radius
+           x (/ r (* 2.0 rr))
+           ph (* 2.0 (atan x (sqrt (- 1.0 (* x x)))))  ; angle cut at each end
+           th (- th (* 2.0 ph)))
+     (if (> th 1e-3)
+       (progn
+         (setq e (nth 4 s)
+               d1 (vlax-curve-getDistAtParam e (nth 5 s))
+               b (/ (sin (/ th 4.0)) (cos (/ th 4.0)))
+               ;; the curve lies right of P -> Q when it turns left
+               cr (- (* (- (car q) (car p)) (- (cadr pm) (cadr p)))
+                     (* (- (cadr q) (cadr p)) (- (car pm) (car p)))))
+         (list (tf:2d (vlax-curve-getPointAtDist e (+ d1 (* rr ph))))
+               (tf:2d (vlax-curve-getPointAtDist e (- (+ d1 d) (* rr ph))))
+               (if (< cr 0.0) b (- b))))))))
+
+;; draw the boundary lines of the sides SEGS; DK = keys of the sides that
+;; were dashed before
+(defun tf:link-sides (ss segs dk / r lay n nd ns g)
+  (princ "\nBoundary lines between the points ...")
+  (setq r (tf:h "R_PT")
+        lay (tf:lay "PARCEL")
+        n 0
+        nd 0
+        ns 0)
+  (foreach s segs
+    (if (setq g (tf:link-geom s r))
+      (progn
+        (tf:plw (list (list (car (car g)) (cadr (car g)) 0.0 0.0 (caddr g))
+                      (list (car (cadr g)) (cadr (cadr g)) 0.0 0.0 0.0))
+                lay nil "G-LINK")
+        (setq n (1+ n))
+        (if (and (member (tf:key (cadddr s) 2) dk)
+                 (tf:edge-look (entlast) T))
+          (setq nd (1+ nd))))
+      (setq ns (1+ ns))))
+  (princ (strcat " " (itoa n) " line(s) on layer " lay "."))
+  (if (> nd 0)
+    (princ (strcat "\n" (itoa nd) " of them were dashed before and are dashed again.")))
+  (if (> ns 0)
+    (princ (strcat "\n" (itoa ns) " side(s) are shorter than two circles and got no line.")))
+  (if (> (tf:get "LINK_MOVE") 0.5)
+    (if (> (setq n (tf:outlines-move ss)) 0)
+      (princ (strcat "\n" (itoa n) " closed outline(s) moved from layer " lay " to layer "
+                     (tf:lay "AREA") ", as on the model sheet (setting LINK_MOVE).")))))
+
+(defun c:TFLINK (/ ss segs)
+  (tf:begin)
+  (princ "\nSelect the parcels (closed polylines): ")
+  (if (setq ss (tf:sel-parcels))
+    (progn
+      (setq segs (tf:segs ss))
+      (tf:link-sides ss segs (tf:erase-links segs))))
+  (tf:end))
 
 ;;; ===========================================================================
 ;;;  frame : sheet and scale chosen automatically
@@ -2033,7 +2320,7 @@
 (defun c:TFFRAME (/ ss segs sc r)
   (tf:begin)
   (princ "\nSelect the parcels / the block boundary (polylines): ")
-  (if (setq ss (ssget '((0 . "LWPOLYLINE"))))
+  (if (setq ss (tf:sel-parcels))
     (progn
       (setq segs (tf:segs ss))
       (initget 6 "Auto")
@@ -2050,6 +2337,7 @@
 
 ;; erase what an earlier run drew for the selection only, so the labels of
 ;; the parcels that are not selected stay: the side lengths along SEGS, the
+;; boundary lines between the points of these sides, the
 ;; road names between the selected parcels, the circles and numbers of the
 ;; points on the selected corners, the check marks around the selection,
 ;; and the frame.
@@ -2071,6 +2359,7 @@
   ;; tf:erase-dists leaves the selected sides in the register
   (tf:erase-dists segs)
   (tf:erase-roads)
+  (setq *tf:dk* (if (> (tf:get "LINK_ON") 0.5) (tf:erase-links segs)))
   (if (setq sx (ssget "_X" '((-3 ("TAFNISH")))))
     (progn
       (setq i 0)
@@ -2099,7 +2388,7 @@
   (tf:begin)
   (if ask (tf:ask-data))
   (princ "\nSelect all the parcels of the block (closed polylines): ")
-  (if (setq ss (ssget '((0 . "LWPOLYLINE"))))
+  (if (setq ss (tf:sel-parcels))
     (progn
       (setq segs (tf:segs ss)
             pl (tf:plist ss))
@@ -2115,6 +2404,7 @@
       (if (and pl (> (tf:get "ROAD_ON") 0.5)) (tf:label-roads pl))
       (tf:label-dists segs)
       (tf:make-points (append redo (car np)))
+      (if (> (tf:get "LINK_ON") 0.5) (tf:link-sides ss segs *tf:dk*))
       (tf:frame-draw r)
       (tf:report)
       (vla-ZoomWindow (vlax-get-acad-object)
