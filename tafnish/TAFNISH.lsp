@@ -7,12 +7,16 @@
 ;;;  AutoCAD version and Windows language.
 ;;;
 ;;;  Drawing units are METRES (grid coordinates E, N).
-;;;  Layers, colours and text heights follow the model sheet (block 35, 1:1000).
+;;;  Layers, colours, lineweights, text styles and text heights follow the
+;;;  model sheet (block 35, 1:1000), measured from its DXF file.
 ;;;
 ;;;  Commands
-;;;    TF        ONE COMMAND, NO QUESTIONS: select the parcels and the whole
-;;;              sheet is finished (frame with empty data fields)
-;;;    TFALL     the same, but asks how to number parcels and points
+;;;    TF        ONE COMMAND: asks the sheet data first (Enter keeps the saved
+;;;              value), then select the parcels and the whole sheet is
+;;;              finished: numbers, areas, road names, side lengths, points,
+;;;              frame with the data written in it
+;;;    TFALL     the same without the sheet data questions, but it asks how
+;;;              to number parcels and points
 ;;;    TFDATA    sheet data (governorate, town, block name/number, names ...)
 ;;;    TFFRAME   frame chosen automatically (sheet size + scale), grid,
 ;;;              north arrow and all fixed/variable sheet texts
@@ -20,32 +24,57 @@
 ;;;    TFDIST    side lengths (shared sides once), arranged without overlap
 ;;;    TFPTS     corner point circles + numbers (sequential or survey numbers)
 ;;;    TFADJ     name of a neighbouring block (two lines)
-;;;    TFROAD    road label along two picked points
+;;;    TFROADS   road names found automatically between the selected parcels
+;;;    TFROAD    road label along two picked points (width / irregular road /
+;;;              road yard / free text)
+;;;    TFDASH    make the boundaries you select dashed (silsal)
+;;;    TFSOLID   make them continuous again (wall)
 ;;;    TFCTABLE  coordinates table of the numbered points (+ CSV file)
 ;;;    TFATABLE  areas table of the numbered parcels (+ CSV file)
 ;;;    TFCLEAR   erase what TAFNISH has drawn (by kind)
 ;;;    TFSET     settings (text heights, decimals ...)
-;;;    TFLAY     create the finishing layers
+;;;    TFLAY     create the layers of the model sheet (and, when asked,
+;;;              give existing layers the model colours and lineweights)
 ;;;
 ;;;  EDIT THE LISTS BELOW to match the approved finishing specification.
 ;;; ===========================================================================
 
 (vl-load-com)
 
-;;; --- layers:  key  layer-name  layer-colour  entity-colour (nil = ByLayer) ---
+;;; --- text styles:  name  font file  (a style already in the drawing is
+;;;     used as it is; a missing one is made with the font of the model sheet)
+(setq *tf:styles*
+  '(("TF-ARABIC"   "arial.ttf")     ; Arabic words: frame, road names, tables
+    ("DESCRIPTION" "swissc.ttf")    ; parcel numbers, point numbers, grid values
+    ("diminsion"   "simplex.shx")   ; side lengths
+    ("Standard"    "txt")))         ; parcel areas
+
+;;; --- layers ------------------------------------------------------------------
+;;;   key  layer-name  layer-colour  layer-lineweight (1/100 mm, -3 = default)
+;;;   entity-colour (nil = ByLayer)  entity-lineweight (nil = ByLayer)  style
 (setq *tf:layers*
-  '(("PARCEL" "B-PARCEL"           1   nil)  ; parcel boundaries
-    ("PNO"    "Num-Parcel"         7   nil)  ; parcel numbers
-    ("AREA"   "parcel area1"       7   3)    ; parcel areas
-    ("DIST"   "Dimension"          50  2)    ; side lengths
-    ("PT"     "Circle"             141 nil)  ; corner point circles
-    ("PTNO"   "Description-Points" 8   150)  ; corner point numbers
-    ("GRID"   "grid"               1   8)    ; grid crosses
-    ("GRIDT"  "grid"               1   7)    ; grid ticks and coordinates
-    ("FRAME"  "frame"              7   nil)  ; frame, sheet texts, north arrow
-    ("ROAD"   "Rode name"          7   nil)  ; road names
-    ("TABLE"  "TF-TABLE"           7   nil)  ; tables
-    ("CHECK"  "TF-CHECK"           6   nil))); marks on labels to check by hand
+  '(("PARCEL" "B-PARCEL"              1   30 nil nil nil)            ; parcel boundaries
+    ("PNO"    "Num-Parcel"            7   -3 nil 9   "DESCRIPTION")  ; parcel numbers
+    ("AREA"   "parcel area1"          7   -3 3   nil "Standard")     ; parcel areas
+    ("DIST"   "Dimension"             50  13 2   nil "diminsion")    ; side lengths
+    ("PT"     "Circle"                141 -3 nil 9   nil)            ; corner point circles
+    ("PTNO"   "Description-Points"    8   -3 150 18  "DESCRIPTION")  ; corner point numbers
+    ("GRID"   "grid"                  1   -3 8   nil nil)            ; grid crosses
+    ("GRIDT"  "grid"                  1   -3 7   nil "DESCRIPTION")  ; grid ticks and values
+    ("FRAME"  "frame"                 7   -3 nil nil nil)            ; frame and sheet texts
+    ("NORTH"  "frame"                 7   -3 nil 9   nil)            ; north arrow, neighbour names
+    ("ROAD"   "Rode name"             7   -3 nil 9   nil)            ; road names
+    ("BLOCK"  "B-BLOCK"               3   53 nil nil nil)            ; block boundary
+    ("BLD"    "Buildings"             4   13 nil nil nil)            ; buildings
+    ("BLDN"   "Buildings Name"        7   -3 nil 9   nil)            ; building names
+    ("CWALL"  "Cwall"                 40  13 nil nil nil)            ; walls
+    ("STORE"  "Stores-Brix-Well-Cave" 3   13 nil nil nil)            ; stores, wells, caves
+    ("BSIGN"  "block sign"            1   -3 nil nil nil)            ; block signs
+    ("BOJ"    "BO-J"                  1   -3 nil nil nil)            ; (not in the block 35 file)
+    ("PRESS"  "press sign"            222 -3 nil nil nil)
+    ("NOAT"   "noat"                  220 -3 nil nil nil)
+    ("TABLE"  "TF-TABLE"              7   -3 nil nil nil)            ; tables
+    ("CHECK"  "TF-CHECK"              6   -3 nil nil nil)))          ; marks on labels to check by hand
 
 ;;; --- default settings (heights and sizes are PAPER millimetres) -------------
 (setq *tf:defaults*
@@ -59,6 +88,16 @@
     ("R_PT"       . 0.75)    ; point circle radius
     ("H_TABLE"    . 2.5)     ; table text height
     ("H_ROAD"     . 2.0)     ; road name text height
+    ("H_ROAD4"    . 1.5)     ; road name text height, roads up to 4 m and irregular roads
+    ("H_YARD"     . 1.0)     ; text height of "road yard"
+    ("ROAD_ON"    . 1.0)     ; 1 = TF writes the road names by itself, 0 = no
+    ("ROAD_MIN"   . 2.0)     ; narrowest gap between parcels taken as a road (m)
+    ("ROAD_MAX"   . 15.0)    ; widest gap between parcels taken as a road (m)
+    ("ROAD_TOL"   . 0.5)     ; width change along a side that makes a road irregular (m)
+    ("ROAD_RND"   . 0.3)     ; a width farther than this from a whole metre is irregular (m)
+    ("ROAD_GAP"   . 45.0)    ; distance between two names along the same road
+    ("LTS_DASH"   . 2.0)     ; linetype scale of the dashed (silsal) boundaries at 1:1000
+    ("NORTH_TXT"  . 0.0)     ; 1 = letter above the north arrow (block 35 has none)
     ("DEC_DIST"   . 2.0)     ; decimals of side lengths
     ("DEC_AREA"   . 0.0)     ; decimals of areas
     ("DEC_COORD"  . 2.0)     ; decimals of coordinates
@@ -76,6 +115,16 @@
     ("H_PT"       "Point number text height (paper mm)")
     ("R_PT"       "Point circle radius (paper mm)")
     ("H_ROAD"     "Road name text height (paper mm)")
+    ("H_ROAD4"    "Road name text height, roads up to 4 m and irregular roads (paper mm)")
+    ("H_YARD"     "Road yard text height (paper mm)")
+    ("ROAD_ON"    "TF writes the road names by itself (1 = yes, 0 = no)")
+    ("ROAD_MIN"   "Narrowest gap between parcels taken as a road (m)")
+    ("ROAD_MAX"   "Widest gap between parcels taken as a road (m)")
+    ("ROAD_TOL"   "Width change along a side that makes a road irregular (m)")
+    ("ROAD_RND"   "Width farther than this from a whole metre is irregular (m)")
+    ("ROAD_GAP"   "Distance between two names along the same road (paper mm)")
+    ("LTS_DASH"   "Linetype scale of dashed (silsal) boundaries at 1:1000")
+    ("NORTH_TXT"  "Letter above the north arrow (1 = yes, 0 = no)")
     ("H_TABLE"    "Table text height (paper mm)")
     ("DEC_DIST"   "Decimals of side lengths")
     ("DEC_AREA"   "Decimals of areas")
@@ -92,21 +141,22 @@
                     ("A1" 841.0 594.0) ("A0" 1189.0 841.0)))
 (setq *tf:scales* '(500 1000 1250 2500 5000 10000))
 
-;;; --- sheet data asked by TFDATA:  key  prompt  default ----------------------
+;;; --- sheet data asked by TF and TFDATA:  key  prompt  default  carry
+;;; carry = T: the last value typed is also offered in the next drawing
 (setq *tf:datalist*
-  '(("GOV"     "Governorate"                          "")
-    ("TOWN"    "Town / village"                       "")
-    ("BNAME"   "Block name"                           "")
-    ("BNO"     "Block number"                         "")
-    ("DATE1"   "Demarcation from (date)"              "")
-    ("DATE2"   "Demarcation to (date)"                "")
-    ("OFFICER" "Settlement officer (name)"            "")
-    ("FIELD"   "Field measurements by"                "")
-    ("CALC"    "Computations and drafting by"         "")
-    ("AUDIT"   "Checked by (department)"              "")
-    ("AUDITN"  "Checked by (names)"                   "")
-    ("CHAIR"   "Head of the Land Authority (name)"    "")
-    ("RM"      "Type of the points not described"     "RM")))
+  '(("GOV"     "Governorate"                          ""   T)
+    ("TOWN"    "Town / village"                       ""   T)
+    ("BNAME"   "Block name"                           ""   nil)
+    ("BNO"     "Block number"                         ""   nil)
+    ("DATE1"   "Demarcation from (date)"              ""   nil)
+    ("DATE2"   "Demarcation to (date)"                ""   nil)
+    ("OFFICER" "Settlement officer (name)"            ""   T)
+    ("FIELD"   "Field measurements by"                ""   T)
+    ("CALC"    "Computations and drafting by"         ""   T)
+    ("AUDIT"   "Checked by (department)"              ""   T)
+    ("AUDITN"  "Checked by (names)"                   ""   T)
+    ("CHAIR"   "Head of the Land Authority (name)"    ""   T)
+    ("RM"      "Type of the points not described"     "RM" T)))
 
 ;;; --- fixed texts of the sheet ------------------------------------------------
 ;;; A part that starts with $ is replaced by sheet data ($AREA and $COUNT are
@@ -134,6 +184,8 @@
 (setq *tf:w-block* "\\U+062D\\U+0648\\U+0636 ")
 (setq *tf:w-road1* "\\U+0637\\U+0631\\U+064A\\U+0642 \\U+0639\\U+0631\\U+0636 ")
 (setq *tf:w-road2* " \\U+0645\\U+062A\\U+0631")
+(setq *tf:w-road-irr*  "\\U+0637\\U+0631\\U+064A\\U+0642 \\U+063A\\U+064A\\U+0631 \\U+0645\\U+0646\\U+062A\\U+0638\\U+0645")
+(setq *tf:w-road-yard* "\\U+0633\\U+0627\\U+062D\\U+0629 \\U+0637\\U+0631\\U+064A\\U+0642")
 (setq *tf:w-ctab*  "\\U+062C\\U+062F\\U+0648\\U+0644 \\U+0627\\U+0644\\U+0625\\U+062D\\U+062F\\U+0627\\U+062B\\U+064A\\U+0627\\U+062A")
 (setq *tf:w-ctabh* '("\\U+0631\\U+0642\\U+0645 \\U+0627\\U+0644\\U+0646\\U+0642\\U+0637\\U+0629" "\\U+0634\\U+0631\\U+0642\\U+064A\\U+0627\\U+062A" "\\U+0634\\U+0645\\U+0627\\U+0644\\U+064A\\U+0627\\U+062A"))
 (setq *tf:w-atab*  "\\U+062C\\U+062F\\U+0648\\U+0644 \\U+0627\\U+0644\\U+0645\\U+0633\\U+0627\\U+062D\\U+0627\\U+062A")
@@ -155,9 +207,18 @@
 
 (defun tf:put (key val) (vlax-ldata-put "TAFNISH" key val) val)
 
-(defun tf:dget (key / v)
-  (setq v (vlax-ldata-get "TAFNISH" (strcat "D_" key)))
-  (if (null v) (caddr (assoc key *tf:datalist*)) v))
+(defun tf:dget (key / v rec)
+  (setq rec (assoc key *tf:datalist*))
+  (cond
+    ((setq v (vlax-ldata-get "TAFNISH" (strcat "D_" key))) v)
+    ((and (cadddr rec) (setq v (getenv (strcat "TAFNISH_" key)))) v)
+    (T (caddr rec))))
+
+(defun tf:dput (key val)
+  (vlax-ldata-put "TAFNISH" (strcat "D_" key) val)
+  (if (cadddr (assoc key *tf:datalist*))
+    (setenv (strcat "TAFNISH_" key) val))
+  val)
 
 ;; paper millimetres -> drawing units (metres)
 (defun tf:mm (mm) (* mm (/ (tf:get "SCALE") 1000.0)))
@@ -195,34 +256,77 @@
             (cons 2 name)
             '(70 . 0)
             (cons 62 (caddr rec))
-            '(6 . "Continuous"))))
+            '(6 . "Continuous")
+            (cons 370 (cadddr rec)))))
   name)
 
-(defun tf:col (key) (cadddr (assoc key *tf:layers*)))
+;; what the objects of a layer key get: (colour lineweight style), nil = ByLayer
+(defun tf:col (key) (cddddr (assoc key *tf:layers*)))
 
-(defun tf:style ()
-  (if (not (tblsearch "STYLE" "TF-ARABIC"))
+;; colour and lineweight groups of C = nil, a colour number or a tf:col list
+(defun tf:cl (c)
+  (cond
+    ((null c) nil)
+    ((listp c)
+     (append (if (car c) (list (cons 62 (car c))))
+             (if (cadr c) (list (cons 370 (cadr c))))))
+    (T (list (cons 62 c)))))
+
+;; a text style of *tf:styles*; made when the drawing does not have it
+(defun tf:sty (name / rec)
+  (if (and (not (tblsearch "STYLE" name))
+           (setq rec (assoc name *tf:styles*)))
     (entmake
       (list '(0 . "STYLE")
             '(100 . "AcDbSymbolTableRecord")
             '(100 . "AcDbTextStyleTableRecord")
-            '(2 . "TF-ARABIC")
+            (cons 2 name)
             '(70 . 0)
             '(40 . 0.0)
             '(41 . 1.0)
             '(50 . 0.0)
             '(71 . 0)
             '(42 . 2.5)
-            '(3 . "arial.ttf")
+            (cons 3 (cadr rec))
             '(4 . ""))))
-  "TF-ARABIC")
+  (if (tblsearch "STYLE" name) name "Standard"))
+
+;; the style of the Arabic words
+(defun tf:style () (tf:sty "TF-ARABIC"))
+
+;; the style of C (a tf:col list); the Arabic style when it names none
+(defun tf:styof (c)
+  (if (and c (listp c) (caddr c))
+    (tf:sty (caddr c))
+    (tf:style)))
+
+;; the DASHED linetype of the model sheet (dash 0.5, gap 0.25)
+(defun tf:dashed ()
+  (if (not (tblsearch "LTYPE" "DASHED"))
+    (entmake
+      (list '(0 . "LTYPE")
+            '(100 . "AcDbSymbolTableRecord")
+            '(100 . "AcDbLinetypeTableRecord")
+            '(2 . "DASHED")
+            '(70 . 0)
+            '(3 . "Dashed __ __ __ __ __ __ __ __ __ __ __ __ __ _")
+            '(72 . 65)
+            '(73 . 2)
+            '(40 . 0.75)
+            '(49 . 0.5)
+            '(74 . 0)
+            '(49 . -0.25)
+            '(74 . 0))))
+  "DASHED")
 
 ;;; --- what TAFNISH draws is tagged, so it can be found and replaced ----------
 ;;;   P:<no>          parcel polyline that carries a parcel number
 ;;;   N:<no>          point circle that carries a point number
 ;;;   G-PTNO:<no>     number text of that point (plain G-PTNO in older drawings)
 ;;;   G-PNO:<handle>  G-AREA:<handle>  G-DIST  G-FRAME  G-FLAG
-;;;   A-ADJ  A-ROAD   T-TABLE
+;;;   G-ROAD:<width>  road name written by TF / TFROADS (0 = irregular)
+;;;   A-ADJ  A-ROAD   T-TABLE      (A-ROAD = road name placed by hand)
+;;;   B-SIDE          one parcel side drawn again as silsal / wall
 
 (defun tf:xd (kind)
   (list -3 (list "TAFNISH" (cons 1000 kind))))
@@ -265,12 +369,12 @@
   (entmake
     (append
       (list '(0 . "TEXT") (cons 8 lay))
-      (if col (list (cons 62 col)))
+      (tf:cl col)
       (list (cons 10 p)
             (cons 40 h)
             (cons 1 str)
             (cons 50 ang)
-            (cons 7 (tf:style)))
+            (cons 7 (tf:styof col)))
       (cond
         ((= just 1) (list '(72 . 1) (cons 11 p) '(73 . 2)))
         ((= just 2) (list '(72 . 2) (cons 11 p) '(73 . 0)))
@@ -282,7 +386,7 @@
   (entmake
     (append
       (list '(0 . "LINE") (cons 8 lay))
-      (if col (list (cons 62 col)))
+      (tf:cl col)
       (list (list 10 (car p1) (cadr p1) 0.0)
             (list 11 (car p2) (cadr p2) 0.0)
             (tf:xd kind)))))
@@ -300,11 +404,52 @@
       (mapcar '(lambda (p) (list 10 (car p) (cadr p))) pts)
       (list (tf:xd kind)))))
 
+;; a multiline text centred on PT (the road names of the model sheet are
+;; MTEXT in Arial)
+(defun tf:mtext (pt h str ang lay col kind)
+  (entmake
+    (append
+      (list '(0 . "MTEXT")
+            '(100 . "AcDbEntity")
+            (cons 8 lay))
+      (tf:cl col)
+      (list '(100 . "AcDbMText")
+            (list 10 (car pt) (cadr pt) 0.0)
+            (cons 40 h)
+            '(41 . 0.0)
+            '(71 . 5)
+            '(72 . 5)
+            (cons 1 str)
+            (cons 7 (tf:styof col))
+            (cons 50 ang)
+            (tf:xd kind)))))
+
+;; an open polyline with a width and a bulge at every vertex;
+;; VS = list of (x y start-width end-width bulge)
+(defun tf:plw (vs lay col kind)
+  (entmake
+    (append
+      (list '(0 . "LWPOLYLINE")
+            '(100 . "AcDbEntity")
+            (cons 8 lay))
+      (tf:cl col)
+      (list '(100 . "AcDbPolyline")
+            (cons 90 (length vs))
+            '(70 . 0))
+      (apply 'append
+        (mapcar '(lambda (v)
+                   (list (list 10 (car v) (cadr v))
+                         (cons 40 (caddr v))
+                         (cons 41 (cadddr v))
+                         (cons 42 (nth 4 v))))
+                vs))
+      (list (tf:xd kind)))))
+
 (defun tf:circle (c r lay col kind)
   (entmake
     (append
       (list '(0 . "CIRCLE") (cons 8 lay))
-      (if col (list (cons 62 col)))
+      (tf:cl col)
       (list (list 10 (car c) (cadr c) 0.0)
             (cons 40 r)
             (tf:xd kind)))))
@@ -706,36 +851,56 @@
   (princ "\nSettings saved in this drawing.")
   (princ))
 
-(defun c:TFLAY ()
+(defun c:TFLAY (/ k rec e d)
   (foreach l *tf:layers* (tf:lay (car l)))
-  (tf:style)
-  (princ "\nThe finishing layers are ready.")
+  (foreach st *tf:styles* (tf:sty (car st)))
+  (tf:dashed)
+  (initget "Yes No")
+  (setq k (getkword "\nGive the layers that were already in the drawing the colours and lineweights of the model sheet? [Yes/No] <No>: "))
+  (if (= k "Yes")
+    (foreach rec *tf:layers*
+      (if (setq e (tblobjname "LAYER" (cadr rec)))
+        (progn
+          (setq d (entget e)
+                d (subst (cons 62 (if (< (cdr (assoc 62 d)) 0) (- (caddr rec)) (caddr rec)))
+                         (assoc 62 d) d)
+                d (if (assoc 370 d)
+                    (subst (cons 370 (cadddr rec)) (assoc 370 d) d)
+                    (append d (list (cons 370 (cadddr rec))))))
+          (entmod d)))))
+  (princ "\nThe layers, text styles and the DASHED linetype of the model sheet are ready.")
   (princ))
 
 (defun c:TFHELP ()
   (princ "\n--- TAFNISH 2 : finishing of settlement block sheets ---")
-  (princ "\n TF        ONE COMMAND, no questions: select the parcels, all is done")
-  (princ "\n TFALL     the same, but asks how to number parcels and points")
+  (princ "\n TF        ONE COMMAND: asks the sheet data, then select the parcels")
+  (princ "\n TFALL     the same without the data questions; asks how to number")
   (princ "\n TFDATA    sheet data (governorate, town, block name and number ...)")
   (princ "\n TFFRAME   automatic frame + grid + north arrow + sheet texts")
   (princ "\n TFPARCEL  parcel numbers + areas")
   (princ "\n TFDIST    side lengths")
   (princ "\n TFPTS     corner point circles + numbers")
   (princ "\n TFADJ     name of a neighbouring block")
-  (princ "\n TFROAD    road label")
+  (princ "\n TFROADS   road names found automatically between the selected parcels")
+  (princ "\n TFROAD    road label by hand (width / irregular road / road yard / text)")
+  (princ "\n TFDASH    selected boundaries become dashed (silsal)")
+  (princ "\n TFSOLID   selected boundaries become continuous (wall)")
   (princ "\n TFCTABLE  coordinates table + CSV")
   (princ "\n TFATABLE  areas table + CSV")
   (princ "\n TFCLEAR   erase what TAFNISH has drawn")
-  (princ "\n TFSET     settings      TFLAY  create the layers")
+  (princ "\n TFSET     settings      TFLAY  layers, styles, linetype")
   (princ))
 
+;; ask every value that is written on the sheet. Enter keeps the value
+;; shown, a single - empties the field.
 (defun tf:ask-data (/ v cur)
-  (princ "\nSheet data (Enter keeps the value shown):")
+  (princ "\nSheet data (Enter keeps the value shown, - empties it):")
   (foreach d *tf:datalist*
     (setq cur (tf:dget (car d))
           v (getstring T (strcat "\n" (cadr d) " <" cur ">: ")))
-    (if (/= v "")
-      (vlax-ldata-put "TAFNISH" (strcat "D_" (car d)) v))))
+    (cond
+      ((= v "-") (tf:dput (car d) ""))
+      ((/= v "") (tf:dput (car d) v)))))
 
 (defun c:TFDATA ()
   (tf:ask-data)
@@ -744,13 +909,14 @@
 
 (defun c:TFCLEAR (/ k n)
   (tf:begin)
-  (initget "Dimensions Points parcelNumbers Frame Marks Tables All")
-  (setq k (getkword "\nErase [Dimensions/Points/parcelNumbers/Frame/Marks/Tables/All] <Marks>: "))
+  (initget "Dimensions Points parcelNumbers Roads Frame Marks Tables All")
+  (setq k (getkword "\nErase [Dimensions/Points/parcelNumbers/Roads/Frame/Marks/Tables/All] <Marks>: "))
   (setq n (tf:erase
             (cond
               ((= k "Dimensions") "G-DIST")
               ((= k "Points") "G-PTNO*,N:*")
               ((= k "parcelNumbers") "G-PNO:*,G-AREA:*")
+              ((= k "Roads") "G-ROAD*")
               ((= k "Frame") "G-FRAME")
               ((= k "Tables") "T-TABLE")
               ((= k "All") "G-*,N:*,A-*,T-*")
@@ -1263,6 +1429,361 @@
   (tf:end))
 
 ;;; ===========================================================================
+;;;  road names, found automatically
+;;;
+;;;  A road is the open strip between two parcels: it is not a polyline and
+;;;  it has no layer. From three places on every parcel side (15 %, 50 % and
+;;;  85 % of its length) a line is sent outwards, square to the side. When
+;;;  all three meet a side of ANOTHER selected parcel that runs the same way
+;;;  (within 25 degrees) at ROAD_MIN .. ROAD_MAX metres, the strip between
+;;;  them is a road and the three distances are its width.
+;;;    - width the same along the side (within ROAD_TOL) and a whole number
+;;;      of metres (within ROAD_RND)  ->  "road, width N metres"
+;;;    - otherwise                    ->  "irregular road"
+;;;    - the three distances differ by more than 3 m: a junction or an open
+;;;      place, nothing is written
+;;;  The name is written on the centre line of the road, along the road.
+;;;  A road whose other side is not a selected parcel (the edge of the
+;;;  block) is NOT found: name it by hand with TFROAD.
+;;; ===========================================================================
+
+;; angle between two directions, 0 .. pi/2
+(defun tf:adiff (a b / d)
+  (setq d (rem (abs (- a b)) pi))
+  (min d (- pi d)))
+
+;; distance along the unit direction N from S to the segment P-Q, or nil
+(defun tf:ray (s n p q / ex ey den wx wy tt v)
+  (setq ex (- (car q) (car p))
+        ey (- (cadr q) (cadr p))
+        den (- (* (car n) ey) (* (cadr n) ex)))
+  (if (> (abs den) 1e-12)
+    (progn
+      (setq wx (- (car p) (car s))
+            wy (- (cadr p) (cadr s))
+            tt (/ (- (* wx ey) (* wy ex)) den)
+            v (/ (- (* wx (cadr n)) (* wy (car n))) den))
+      (if (and (> tt 1e-6) (>= v -1e-9) (<= v (+ 1.0 1e-9)))
+        tt))))
+
+;; the first parcel side met from S along N within RMAX.
+;; RL = list of (index bounding-box outline).
+;; Returns (distance index angle-of-that-side) or nil
+(defun tf:road-cast (s n rl rmax / x2 y2 lx ly hx hy bb a d best)
+  (setq x2 (+ (car s) (* rmax (car n)))
+        y2 (+ (cadr s) (* rmax (cadr n)))
+        lx (min (car s) x2)
+        hx (max (car s) x2)
+        ly (min (cadr s) y2)
+        hy (max (cadr s) y2))
+  (foreach r rl
+    (setq bb (cadr r))
+    (if (and (<= (car bb) hx) (>= (caddr bb) lx)
+             (<= (cadr bb) hy) (>= (cadddr bb) ly))
+      (progn
+        (setq a (last (caddr r)))
+        (foreach q (caddr r)
+          (setq d (tf:ray s n a q))
+          (if (and d (<= d rmax) (or (null best) (< d (car best))))
+            (setq best (list d (car r) (angle a q))))
+          (setq a q)))))
+  best)
+
+;; the road strips next to the parcels PL (items of tf:plist); each one:
+;; (side-length centre angle width width-change narrowest-width)
+(defun tf:road-cands (pl / rmin rmax par rl i a l n ang mid ds ok s h mn mx r)
+  (setq rmin (tf:get "ROAD_MIN")
+        rmax (tf:get "ROAD_MAX")
+        par (* pi (/ 25.0 180.0))
+        i 0)
+  (foreach it pl
+    (setq rl (cons (list i (tf:bb (cadr it)) (cadr it)) rl)
+          i (1+ i)))
+  (setq rl (reverse rl))
+  (foreach it rl
+    (setq a (last (caddr it)))
+    (foreach b (caddr it)
+      (setq l (distance a b))
+      (if (>= l 6.0)
+        (progn
+          (setq n (list (/ (- (cadr b) (cadr a)) l) (/ (- (car a) (car b)) l))
+                ang (angle a b)
+                mid (list (/ (+ (car a) (car b)) 2.0) (/ (+ (cadr a) (cadr b)) 2.0)))
+          ;; N must point out of the parcel
+          (if (tf:inside (list (+ (car mid) (* 0.05 (car n))) (+ (cadr mid) (* 0.05 (cadr n))))
+                         (caddr it))
+            (setq n (list (- (car n)) (- (cadr n)))))
+          (setq ds nil ok T)
+          (foreach f '(0.15 0.5 0.85)
+            (if ok
+              (progn
+                (setq s (list (+ (car a) (* f (- (car b) (car a))))
+                              (+ (cadr a) (* f (- (cadr b) (cadr a)))))
+                      h (tf:road-cast s n rl rmax))
+                (if (and h
+                         (/= (cadr h) (car it))
+                         (>= (car h) rmin)
+                         (<= (tf:adiff (caddr h) ang) par))
+                  (setq ds (cons (car h) ds))
+                  (setq ok nil)))))
+          (if ok
+            (progn
+              ;; DS = the three widths, the one at the middle of the side second
+              (setq mn (apply 'min ds)
+                    mx (apply 'max ds))
+              (if (<= (- mx mn) 3.0)
+                (setq r (cons (list l
+                                    (list (+ (car mid) (* 0.5 (cadr ds) (car n)))
+                                          (+ (cadr mid) (* 0.5 (cadr ds) (cadr n))))
+                                    ang
+                                    (- (apply '+ ds) mn mx)
+                                    (- mx mn)
+                                    mn)
+                              r)))))))
+      (setq a b)))
+  r)
+
+;; erase the road names that an earlier run wrote next to the registered
+;; sides (the register must hold the selected sides and nothing else).
+;; Names placed by hand with TFROAD stay. Returns the number erased.
+(defun tf:erase-roads (/ ss i e k c r n)
+  (setq n 0)
+  (if (setq ss (ssget "_X" '((0 . "MTEXT") (-3 ("TAFNISH")))))
+    (progn
+      (setq i 0)
+      (repeat (sslength ss)
+        (setq e (ssname ss i)
+              i (1+ i)
+              k (tf:xdget e))
+        (if (and k (wcmatch k "G-ROAD:*"))
+          (progn
+            (setq c (cdr (assoc 10 (entget e)))
+                  r (atof (substr k 8))
+                  r (+ 1.0 (* 0.5 (if (> r 0.0) r (tf:get "ROAD_MAX")))))
+            (if (not (tf:free (tf:rect (- (car c) r) (- (cadr c) r)
+                                       (+ (car c) r) (+ (cadr c) r))))
+              (progn (entdel e) (setq n (1+ n)))))))))
+  n)
+
+;; write the road names between the parcels PL. The longest sides first;
+;; along one road a name is repeated every ROAD_GAP. A place that is
+;; already taken (for example by a name written by hand) is left alone.
+(defun tf:label-roads (pl / tol rnd gap h0 h4 lay col cands acc c a w n irr h
+                          blocked dd off a2 bx nw ni nb)
+  (princ "\nRoad names ...")
+  (setq tol (tf:get "ROAD_TOL")
+        rnd (tf:get "ROAD_RND")
+        gap (tf:mm (tf:get "ROAD_GAP"))
+        h0 (tf:h "H_ROAD")
+        h4 (tf:h "H_ROAD4")
+        lay (tf:lay "ROAD")
+        col (tf:col "ROAD")
+        cands (tf:road-cands pl)
+        cands (tf:pick cands (vl-sort-i cands '(lambda (x y) (> (car x) (car y)))))
+        nw 0
+        ni 0
+        nb 0)
+  (foreach cd cands
+    (setq c (cadr cd)
+          a (caddr cd)
+          w (cadddr cd)
+          n (fix (+ w 0.5))
+          irr (or (> (nth 4 cd) tol) (> (abs (- w n)) rnd))
+          h (min (if (or irr (<= n 4)) h4 h0) (* 0.4 (nth 5 cd)))
+          blocked nil)
+    (foreach ac acc
+      (if (not blocked)
+        (progn
+          (setq dd (distance c (car ac)))
+          (cond
+            ;; two names on top of each other
+            ((< dd (* 7.0 h)) (setq blocked T))
+            ;; the same road already has a name near here
+            ((and (< dd gap) (< (tf:adiff a (cadr ac)) (* pi (/ 25.0 180.0))))
+             (setq off (abs (- (* (cos (cadr ac)) (- (cadr c) (cadr (car ac))))
+                               (* (sin (cadr ac)) (- (car c) (car (car ac)))))))
+             (if (< off (* 0.75 (max w (caddr ac)))) (setq blocked T)))))))
+    (if (not blocked)
+      (progn
+        (setq a2 (tf:readable a)
+              bx (tf:box c a2 (* 7.0 h) (* 1.2 h)))
+        (if (tf:free bx)
+          (progn
+            (tf:mtext c h
+                      (if irr *tf:w-road-irr* (strcat *tf:w-road1* (itoa n) *tf:w-road2*))
+                      a2 lay col
+                      (strcat "G-ROAD:" (if irr "0" (itoa n))))
+            (tf:reg bx)
+            (setq acc (cons (list c a w) acc))
+            (if irr (setq ni (1+ ni)) (setq nw (1+ nw))))
+          (setq nb (1+ nb))))))
+  (princ (strcat " " (itoa nw) " road name(s) with a width, " (itoa ni) " irregular road(s)."))
+  (if (> nb 0)
+    (princ (strcat "\n" (itoa nb) " road place(s) were already taken by a text and got no name.")))
+  (princ "\nCheck the road widths: they are measured between the selected parcels only."))
+
+(defun c:TFROADS (/ ss pl segs)
+  (tf:begin)
+  (princ "\nSelect the parcels on both sides of the roads (closed polylines): ")
+  (if (setq ss (ssget '((0 . "LWPOLYLINE"))))
+    (if (setq pl (tf:plist ss))
+      (progn
+        (setq segs (tf:segs ss))
+        (tf:grid-init (tf:mm 8.0))
+        (tf:reg-segs segs)
+        (if (> (tf:erase-roads) 0)
+          (princ "\nThe road names written before between these parcels were replaced."))
+        (tf:obst segs)
+        (tf:label-roads pl))
+      (princ "\nNo closed polylines in the selection.")))
+  (tf:end))
+
+;; road name by hand, along two picked points
+(defun c:TFROAD (/ w p q s h n)
+  (tf:begin)
+  (initget 6 "Irregular Yard Text")
+  (setq w (getreal "\nRoad width in metres or [Irregular road/Yard of a road/Text] <Text>: "))
+  (cond
+    ((= w "Irregular")
+     (setq s *tf:w-road-irr*
+           h (tf:h "H_ROAD4")))
+    ((= w "Yard")
+     (setq s *tf:w-road-yard*
+           h (tf:h "H_YARD")))
+    ((or (null w) (= w "Text"))
+     (setq s (getstring T "\nRoad text: ")
+           h (tf:h "H_ROAD")))
+    (T
+     (setq n (fix (+ w 0.5))
+           s (strcat *tf:w-road1*
+                     (if (equal w (float n) 0.005) (itoa n) (rtos w 2 1))
+                     *tf:w-road2*)
+           h (tf:h (if (<= w 4.0) "H_ROAD4" "H_ROAD")))))
+  (if (/= s "")
+    (while (and (setq p (getpoint "\nFirst point along the road (Enter = finish): "))
+                (setq q (getpoint p "\nSecond point along the road: ")))
+      (tf:mtext (list (/ (+ (car p) (car q)) 2.0) (/ (+ (cadr p) (cadr q)) 2.0))
+                h s (tf:readable (angle p q)) (tf:lay "ROAD") (tf:col "ROAD") "A-ROAD")))
+  (tf:end))
+
+;;; ===========================================================================
+;;;  TFDASH / TFSOLID : silsal (dashed) and wall (continuous) boundaries
+;;;
+;;;  On the model sheet a dashed boundary is a silsal and a continuous line
+;;;  over the side is a wall. The dashed ones are open polylines on the
+;;;  parcel layer with linetype DASHED, linetype scale 2.0 (at 1:1000),
+;;;  default lineweight and linetype generation on, so the dashes also run
+;;;  round the curves.
+;;; ===========================================================================
+
+;; give object E the look of a silsal (DASH = T) or of a wall (DASH = nil);
+;; T when it worked (nil for an object on a locked layer)
+(defun tf:edge-look (e dash / o lts)
+  (setq o (vlax-ename->vla-object e)
+        lts (/ (* (tf:get "LTS_DASH") (/ (tf:get "SCALE") 1000.0))
+               (max 1e-6 (getvar "LTSCALE"))))
+  (if dash (tf:dashed))
+  (not
+    (vl-catch-all-error-p
+      (vl-catch-all-apply
+        '(lambda ()
+           (vla-put-Linetype o (if dash "DASHED" "ByLayer"))
+           (vla-put-LinetypeScale o (if dash lts 1.0))
+           (vla-put-Lineweight o (if dash -3 -1))
+           (if (and dash (vlax-property-available-p o 'LinetypeGeneration))
+             (vla-put-LinetypeGeneration o :vlax-true)))
+        nil))))
+
+;; one side of the closed parcel E, the one nearest to PICK, is drawn again
+;; as an open polyline on the parcel layer and gets the look. A side that
+;; was drawn again before is replaced.
+(defun tf:edge-side (e pick dash / pp n j ed vs bs p q k ss i x)
+  (setq pp (vlax-curve-getClosestPointTo e (trans pick 1 0))
+        n (fix (+ 0.5 (vlax-curve-getEndParam e)))
+        j (max 0 (min (fix (vlax-curve-getParamAtPoint e pp)) (1- n)))
+        ed (entget e))
+  (foreach d ed
+    (cond
+      ((= (car d) 10) (setq vs (cons (cdr d) vs)
+                            bs (cons 0.0 bs)))
+      ((= (car d) 42) (setq bs (cons (cdr d) (cdr bs))))))
+  (setq vs (reverse vs)
+        bs (reverse bs)
+        p (nth j vs)
+        q (nth (rem (1+ j) (length vs)) vs)
+        k (tf:key (vlax-curve-getPointAtParam e (+ j 0.5)) 2))
+  (if (setq ss (ssget "_X" '((0 . "LWPOLYLINE") (-3 ("TAFNISH")))))
+    (progn
+      (setq i 0)
+      (repeat (sslength ss)
+        (setq x (ssname ss i)
+              i (1+ i))
+        (if (and (= (tf:xdget x) "B-SIDE")
+                 (= (tf:key (vlax-curve-getPointAtParam x 0.5) 2) k))
+          (entdel x)))))
+  (entmake
+    (list '(0 . "LWPOLYLINE")
+          '(100 . "AcDbEntity")
+          (cons 8 (tf:lay "PARCEL"))
+          '(100 . "AcDbPolyline")
+          '(90 . 2)
+          '(70 . 0)
+          (cons 38 (if (assoc 38 ed) (cdr (assoc 38 ed)) 0.0))
+          (list 10 (car p) (cadr p))
+          (cons 42 (nth j bs))
+          (list 10 (car q) (cadr q))
+          (tf:xd "B-SIDE")))
+  (tf:edge-look (entlast) dash))
+
+(defun tf:edge-cmd (dash / what m ss i n nc sel e ty go)
+  (tf:begin)
+  (setq what (if dash "dashed (silsal)" "continuous (wall)")
+        n 0
+        nc 0)
+  (initget "Objects Side")
+  (setq m (getkword (strcat "\nMake boundaries " what
+                            " - whole [Objects] or one [Side] of a closed parcel <Objects>: ")))
+  (if (= m "Side")
+    (progn
+      (setq go T)
+      (while go
+        (setvar "ERRNO" 0)
+        (setq sel (entsel (strcat "\nPick the side to make " what " (Enter = finish): ")))
+        (cond
+          ((null sel)
+           (if (= (getvar "ERRNO") 7)
+             (princ "\nNothing picked, try again.")
+             (setq go nil)))
+          (T
+           (setq e (car sel)
+                 ty (cdr (assoc 0 (entget e))))
+           (cond
+             ((and (= ty "LWPOLYLINE")
+                   (vlax-curve-isClosed e)
+                   (/= (tf:xdget e) "B-SIDE"))
+              (if (tf:edge-side e (cadr sel) dash) (setq n (1+ n)))
+              (if (and dash (= (strcase (cdr (assoc 8 (entget e)))) (strcase (tf:lay "PARCEL"))))
+                (setq nc (1+ nc))))
+             ((wcmatch ty "LWPOLYLINE,LINE,ARC,POLYLINE,SPLINE")
+              (if (tf:edge-look e dash) (setq n (1+ n))))
+             (T (princ "\nThat is not a boundary line.")))))))
+    (if (setq ss (ssget '((0 . "LWPOLYLINE,LINE,ARC,POLYLINE,SPLINE"))))
+      (progn
+        (setq i 0)
+        (repeat (sslength ss)
+          (if (tf:edge-look (ssname ss i) dash) (setq n (1+ n)))
+          (setq i (1+ i))))))
+  (princ (strcat "\n" (itoa n) " boundary object(s) made " what "."))
+  (if (> nc 0)
+    (princ (strcat "\nNote: " (itoa nc) " of these sides lie on a closed outline that is on layer "
+                   (tf:lay "PARCEL") " too and is continuous, so the dashes will not show."
+                   "\nPut the closed outlines on layer " (tf:lay "AREA") " as on the model sheet.")))
+  (tf:end))
+
+(defun c:TFDASH () (tf:edge-cmd T))
+(defun c:TFSOLID () (tf:edge-cmd nil))
+
+;;; ===========================================================================
 ;;;  frame : sheet and scale chosen automatically
 ;;; ===========================================================================
 
@@ -1272,7 +1793,7 @@
   (and (tf:free (tf:rect (- x2 (* 215.0 u)) (- y2 (* 72.0 u)) x2 y2))
        (tf:free (tf:rect x1 (- y2 (* 50.0 u)) (+ x1 (* 110.0 u)) y2))
        (tf:free (tf:rect (- x2 (* 205.0 u)) y1 x2 (+ y1 (* 145.0 u))))
-       (tf:free (tf:rect x1 y1 (+ x1 (* 300.0 u)) (+ y1 (* 100.0 u))))))
+       (tf:free (tf:rect x1 y1 (+ x1 (* 300.0 u)) (+ y1 (* 165.0 u))))))
 
 ;; try one sheet at one scale; returns (x1 y1 x2 y2 k name scale landscape)
 (defun tf:try-sheet (bb s sh land / f k u w h band iw ih pad bw bh slx sly x1 y1 r)
@@ -1287,7 +1808,7 @@
         pad (* 12.0 f)
         bw (+ (- (caddr bb) (car bb)) (* 2.0 pad))
         bh (+ (- (cadddr bb) (cadr bb)) (* 2.0 pad)))
-  (if (and (<= bw iw) (<= bh ih) (>= iw (* 540.0 u)) (>= ih (* 260.0 u)))
+  (if (and (<= bw iw) (<= bh ih) (>= iw (* 540.0 u)) (>= ih (* 290.0 u)))
     (progn
       (setq slx (- iw bw)
             sly (- ih bh))
@@ -1371,7 +1892,7 @@
   (setq step (tf:grid-step (/ (tf:get "SCALE") 1000.0))
         cs (* 4.0 u)
         band (* 10.0 u)
-        h (* 4.0 u)
+        h (* 4.5 u)
         lay (tf:lay "GRID")
         c1 (tf:col "GRID")
         c2 (tf:col "GRIDT")
@@ -1385,10 +1906,10 @@
     (setq pr (tf:grid-parts x))
     (tf:line (list x y2) (list x (+ y2 band)) lay c2 "G-FRAME")
     (tf:line (list x y1) (list x (- y1 band)) lay c2 "G-FRAME")
-    (tf:text (list (+ x (* 0.15 h)) (- (+ y2 band) (* 0.3 u))) h (car pr) (* 1.5 pi) lay 0 c2 "G-FRAME")
-    (tf:text (list (- x (* 1.12 h)) (- (+ y2 band) (* 0.3 u))) h (cadr pr) (* 1.5 pi) lay 0 c2 "G-FRAME")
-    (tf:text (list (+ x (* 0.15 h)) (- y1 (* 0.3 u))) h (car pr) (* 1.5 pi) lay 0 c2 "G-FRAME")
-    (tf:text (list (- x (* 1.12 h)) (- y1 (* 0.3 u))) h (cadr pr) (* 1.5 pi) lay 0 c2 "G-FRAME")
+    (tf:text (list (+ x (* 0.11 h)) (- (+ y2 band) (* 0.23 u))) h (car pr) (* 1.5 pi) lay 0 c2 "G-FRAME")
+    (tf:text (list (- x (* 1.15 h)) (- (+ y2 band) (* 0.23 u))) h (cadr pr) (* 1.5 pi) lay 0 c2 "G-FRAME")
+    (tf:text (list (+ x (* 0.11 h)) (- y1 (* 0.23 u))) h (car pr) (* 1.5 pi) lay 0 c2 "G-FRAME")
+    (tf:text (list (- x (* 1.15 h)) (- y1 (* 0.23 u))) h (cadr pr) (* 1.5 pi) lay 0 c2 "G-FRAME")
     (setq x (+ x step)))
   ;; northings: ticks and coordinates on the left and right bands
   (setq y gy)
@@ -1396,10 +1917,10 @@
     (setq pr (tf:grid-parts y))
     (tf:line (list x1 y) (list (- x1 band) y) lay c2 "G-FRAME")
     (tf:line (list x2 y) (list (+ x2 band) y) lay c2 "G-FRAME")
-    (tf:text (list (+ (- x1 band) (* 0.3 u)) (+ y (* 0.15 h))) h (car pr) 0.0 lay 0 c2 "G-FRAME")
-    (tf:text (list (+ (- x1 band) (* 0.3 u)) (- y (* 1.12 h))) h (cadr pr) 0.0 lay 0 c2 "G-FRAME")
-    (tf:text (list (+ x2 (* 0.3 u)) (+ y (* 0.15 h))) h (car pr) 0.0 lay 0 c2 "G-FRAME")
-    (tf:text (list (+ x2 (* 0.3 u)) (- y (* 1.12 h))) h (cadr pr) 0.0 lay 0 c2 "G-FRAME")
+    (tf:text (list (+ (- x1 band) (* 0.2 u)) (+ y (* 0.17 h))) h (car pr) 0.0 lay 0 c2 "G-FRAME")
+    (tf:text (list (+ (- x1 band) (* 0.2 u)) (- y (* 1.085 h))) h (cadr pr) 0.0 lay 0 c2 "G-FRAME")
+    (tf:text (list (+ x2 (* 0.1 u)) (+ y (* 0.17 h))) h (car pr) 0.0 lay 0 c2 "G-FRAME")
+    (tf:text (list (+ x2 (* 0.1 u)) (- y (* 1.085 h))) h (cadr pr) 0.0 lay 0 c2 "G-FRAME")
     (setq y (+ y step)))
   ;; crosses at the grid intersections inside the frame
   (setq x gx)
@@ -1413,16 +1934,31 @@
       (setq y (+ y step)))
     (setq x (+ x step))))
 
-;; north arrow: X = axis, YT = top of the arrow, L = length
-(defun tf:north (x yt l lay / y)
-  (setq y (- yt l))
-  (tf:line (list x y) (list x yt) lay nil "G-FRAME")
-  (tf:line (list x yt) (list (- x (* 0.06 l)) (- yt (* 0.16 l))) lay nil "G-FRAME")
-  (tf:line (list x yt) (list (+ x (* 0.06 l)) (- yt (* 0.16 l))) lay nil "G-FRAME")
-  (tf:pline (list (list (- x (* 0.05 l)) (+ y (* 0.76 l)))
-                  (list (+ x (* 0.05 l)) (+ y (* 0.76 l))))
-            nil lay (* 0.01 l) "G-FRAME")
-  (tf:text (list x (+ yt (* 0.04 l))) (* 0.09 l) *tf:w-north* 0.0 lay 3 nil "G-FRAME"))
+;; north arrow, copied from the model sheet (block 35). Sizes in sheet mm:
+;;   shaft      100 long, a point at the top, 3.5 wide at the foot
+;;   head       two curved strokes (bulge 0.1813) from 6 left / right and
+;;              16 below the tip, 1.5 wide at their foot, a point at the tip;
+;;              the tip stands 3.02 above the top of the shaft
+;;   cross bar  10.5 long, 1 wide, 23.51 below the top of the shaft
+;; The model sheet has no letter on it; NORTH_TXT = 1 adds one above the tip.
+;; X = axis, YT = tip of the head, U = drawing units per sheet millimetre
+(defun tf:north (x yt u lay col / t0 yb)
+  (setq t0 (- yt (* 3.02 u))
+        yb (- t0 (* 23.51 u)))
+  (tf:plw (list (list x t0 0.0 (* 3.5 u) 0.0)
+                (list x (- t0 (* 100.0 u)) 0.0 0.0 0.0))
+          lay col "G-FRAME")
+  (tf:plw (list (list (- x (* 6.0 u)) (- yt (* 16.0 u)) (* 1.5 u) 0.0 0.1813)
+                (list x yt 0.0 0.0 0.0))
+          lay col "G-FRAME")
+  (tf:plw (list (list (+ x (* 6.0 u)) (- yt (* 16.0 u)) (* 1.5 u) 0.0 -0.1813)
+                (list x yt 0.0 0.0 0.0))
+          lay col "G-FRAME")
+  (tf:plw (list (list (+ x (* 5.25 u)) yb u u 0.0)
+                (list (- x (* 5.25 u)) yb u u 0.0))
+          lay col "G-FRAME")
+  (if (> (tf:get "NORTH_TXT") 0.5)
+    (tf:text (list x (+ yt (* 2.0 u))) (* 6.0 u) *tf:w-north* 0.0 lay 3 col "G-FRAME")))
 
 ;; first free place of a W x H box among the candidates (centre-x top-y)
 (defun tf:spot (cands w h / r)
@@ -1434,7 +1970,7 @@
   (if r r (car cands)))
 
 ;; draw the frame R = (x1 y1 x2 y2 k name scale landscape)
-(defun tf:frame-draw (r / x1 y1 x2 y2 u band lay pcs tot area count i y c l cx)
+(defun tf:frame-draw (r / x1 y1 x2 y2 u band lay pcs tot area count i y c cx)
   (princ "\nDrawing the frame ...")
   (tf:erase "G-FRAME")
   (setq x1 (car r)
@@ -1473,27 +2009,26 @@
     (tf:text (list (- x2 (* (if (= i 0) 25.0 32.0) u)) y) (* 4.5 u)
              (tf:fill s area count) 0.0 lay 2 nil "G-FRAME")
     (setq i (1+ i)))
-  ;; bottom left: signatures
-  (tf:text (list (+ x1 (* 65.0 u)) (+ y1 (* 86.0 u))) (* 6.0 u) *tf:sign1* 0.0 lay 3 nil "G-FRAME")
-  (tf:text (list (+ x1 (* 65.0 u)) (+ y1 (* 70.0 u))) (* 6.0 u) (tf:dget "CHAIR") 0.0 lay 3 nil "G-FRAME")
-  (tf:text (list (+ x1 (* 235.0 u)) (+ y1 (* 86.0 u))) (* 6.0 u) *tf:sign2* 0.0 lay 3 nil "G-FRAME")
+  ;; bottom left: signatures (right ends and heights of the model sheet)
+  (tf:text (list (+ x1 (* 97.3 u)) (+ y1 (* 148.7 u))) (* 6.0 u) *tf:sign1* 0.0 lay 2 nil "G-FRAME")
+  (tf:text (list (+ x1 (* 97.3 u)) (+ y1 (* 131.0 u))) (* 6.0 u) (tf:dget "CHAIR") 0.0 lay 2 nil "G-FRAME")
+  (tf:text (list (+ x1 (* 261.0 u)) (+ y1 (* 146.2 u))) (* 6.0 u) *tf:sign2* 0.0 lay 2 nil "G-FRAME")
   ;; scale: bottom middle, or the first free place
   (setq c (tf:spot (list (list cx (+ y1 (* 24.0 u)))
                          (list (+ x1 (* 365.0 u)) (+ y1 (* 24.0 u)))
                          (list (- x2 (* 270.0 u)) (+ y1 (* 24.0 u)))
                          (list cx (- y2 (* 8.0 u))))
                    (* 110.0 u) (* 14.0 u)))
-  (tf:text (list (car c) (- (cadr c) (* 10.0 u))) (* 6.0 u)
-           (strcat *tf:w-scale* "1:" (itoa (fix (nth 6 r)))) 0.0 lay 3 nil "G-FRAME")
-  ;; north arrow: under the title, or the first free place
-  (setq l (* 70.0 u)
-        c (tf:spot (list (list (- x2 (* 60.0 u)) (- y2 (* 92.0 u)))
+  (tf:text (list (car c) (- (cadr c) (* 6.0 u))) (* 6.0 u)
+           (strcat *tf:w-scale* (itoa (fix (nth 6 r))) "/1") 0.0 lay 3 nil "G-FRAME")
+  ;; north arrow: under the title as on the model sheet, or the first free place
+  (setq c (tf:spot (list (list (- x2 (* 60.5 u)) (- y2 (* 81.0 u)))
                          (list (- x2 (* 240.0 u)) (- y2 (* 16.0 u)))
                          (list cx (- y2 (* 16.0 u)))
                          (list (+ x1 (* 135.0 u)) (- y2 (* 16.0 u)))
-                         (list (- x2 (* 25.0 u)) (+ (/ (+ y1 y2) 2.0) (* 45.0 u))))
-                   (* 26.0 u) (+ l (* 14.0 u))))
-  (tf:north (car c) (- (cadr c) (* 12.0 u)) l lay))
+                         (list (- x2 (* 25.0 u)) (+ (/ (+ y1 y2) 2.0) (* 53.0 u))))
+                   (* 16.0 u) (* 108.0 u)))
+  (tf:north (car c) (- (cadr c) (* 2.1 u)) u lay (tf:col "NORTH")))
 
 (defun c:TFFRAME (/ ss segs sc r)
   (tf:begin)
@@ -1515,8 +2050,9 @@
 
 ;; erase what an earlier run drew for the selection only, so the labels of
 ;; the parcels that are not selected stay: the side lengths along SEGS, the
-;; circles and numbers of the points on the selected corners, the check
-;; marks around the selection, and the frame.
+;; road names between the selected parcels, the circles and numbers of the
+;; points on the selected corners, the check marks around the selection,
+;; and the frame.
 ;; OLD = the numbered points of the drawing, list of (point number).
 ;; Returns the ones that were erased and must be drawn again.
 (defun tf:erase-local (ss segs old / bb m keys i nos redo sx e k c)
@@ -1532,7 +2068,9 @@
     (if (member (tf:key (car x) 2) keys)
       (setq redo (cons x redo)
             nos (cons (cadr x) nos))))
+  ;; tf:erase-dists leaves the selected sides in the register
   (tf:erase-dists segs)
+  (tf:erase-roads)
   (if (setq sx (ssget "_X" '((-3 ("TAFNISH")))))
     (progn
       (setq i 0)
@@ -1556,8 +2094,10 @@
              (entdel e)))))))
   (reverse redo))
 
-(defun c:TFALL (/ ss segs pl nl np r redo)
+;; ASK = T: the sheet data are asked first, and nothing else is asked
+(defun tf:all (ask / ss segs pl nl np r redo)
   (tf:begin)
+  (if ask (tf:ask-data))
   (princ "\nSelect all the parcels of the block (closed polylines): ")
   (if (setq ss (ssget '((0 . "LWPOLYLINE"))))
     (progn
@@ -1571,6 +2111,8 @@
       (if nl (tf:store-pnos nl))
       (tf:obst segs)
       (if nl (tf:label-parcels nl))
+      ;; road names before the side lengths, so the lengths keep clear of them
+      (if (and pl (> (tf:get "ROAD_ON") 0.5)) (tf:label-roads pl))
       (tf:label-dists segs)
       (tf:make-points (append redo (car np)))
       (tf:frame-draw r)
@@ -1580,42 +2122,32 @@
         (vlax-3d-point (list (+ (caddr r) (tf:mm 15.0)) (+ (cadddr r) (tf:mm 15.0)) 0.0)))))
   (tf:end))
 
-;; TF : one command, no questions - select the parcels and everything is done.
-;; The frame data fields stay empty; fill them by hand or with TFDATA + TFFRAME.
+(defun c:TFALL () (tf:all nil))
+
+;; TF : one command. It asks the data that are written on the sheet
+;; (Enter keeps the saved value), then you select the parcels and everything
+;; is done without another question; the data go straight into the frame.
 (defun c:TF ()
   (setq *tf:quiet* T)
-  (c:TFALL)
-  (setq *tf:quiet* nil)
+  (tf:all T)
   (princ))
 
 ;;; ===========================================================================
-;;;  TFADJ / TFROAD
+;;;  TFADJ
 ;;; ===========================================================================
 
-(defun c:TFADJ (/ a b p u lay)
+(defun c:TFADJ (/ a b p u lay col)
   (tf:begin)
   (setq u (* (tf:get "K") (/ (tf:get "SCALE") 1000.0))
         lay (tf:lay "FRAME")
+        col (tf:col "NORTH")
         a (getstring T "\nNeighbouring block - name and number (first line): ")
         b (getstring T "\nNeighbourhood / quarter (second line, Enter = none): "))
   (if (/= a "")
     (while (setq p (getpoint "\nPlace of the name (Enter = finish): "))
-      (tf:text (list (car p) (+ (cadr p) (* 5.0 u))) (* 6.0 u) (strcat *tf:w-block* a) 0.0 lay 3 nil "A-ADJ")
+      (tf:text (list (car p) (+ (cadr p) (* 5.0 u))) (* 6.0 u) (strcat *tf:w-block* a) 0.0 lay 3 col "A-ADJ")
       (if (/= b "")
-        (tf:text (list (car p) (- (cadr p) (* 5.0 u))) (* 6.0 u) b 0.0 lay 3 nil "A-ADJ"))))
-  (tf:end))
-
-(defun c:TFROAD (/ w p q s)
-  (tf:begin)
-  (setq w (getstring "\nRoad width in metres (Enter = free text): "))
-  (setq s (if (= w "")
-            (getstring T "\nRoad text: ")
-            (strcat *tf:w-road1* w *tf:w-road2*)))
-  (if (/= s "")
-    (while (and (setq p (getpoint "\nFirst point along the road (Enter = finish): "))
-                (setq q (getpoint p "\nSecond point along the road: ")))
-      (tf:text (list (/ (+ (car p) (car q)) 2.0) (/ (+ (cadr p) (cadr q)) 2.0))
-               (tf:h "H_ROAD") s (tf:readable (angle p q)) (tf:lay "ROAD") 1 (tf:col "ROAD") "A-ROAD")))
+        (tf:text (list (car p) (- (cadr p) (* 5.0 u))) (* 6.0 u) b 0.0 lay 3 col "A-ADJ"))))
   (tf:end))
 
 ;;; ===========================================================================
@@ -1723,5 +2255,5 @@
      (princ (strcat "\n" (itoa (length pcs)) " parcel(s), total area = " (rtos tot 2 2) " m2"))))
   (tf:end))
 
-(princ "\nTAFNISH 2 loaded. Type TF : one command finishes the whole sheet.")
+(princ "\nTAFNISH 2 loaded. Type TF : it asks the sheet data, then finishes the whole sheet.")
 (princ)
