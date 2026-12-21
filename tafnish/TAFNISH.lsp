@@ -23,7 +23,9 @@
 ;;;              north arrow and all fixed/variable sheet texts
 ;;;    TFPARCEL  parcel numbers + areas (auto order / existing texts / pick)
 ;;;    TFDIST    side lengths (shared sides once), arranged without overlap
-;;;    TFPTS     corner point circles + numbers (sequential or survey numbers)
+;;;    TFPTS     corner point circles + numbers: a corner on a survey point
+;;;              block (layer V-NODE, or attribute tag POINT) takes its
+;;;              number, the other corners continue after the largest number
 ;;;    TFADJ     name of a neighbouring block (two lines)
 ;;;    TFROADS   road names found automatically between the selected parcels
 ;;;    TFROAD    road label along two picked points (width / irregular road /
@@ -201,6 +203,8 @@
 
 ;;; attribute tag that holds the point number in the survey point blocks
 (setq *tf:survey-tag* "POINT")
+;;; layers of the survey point blocks, compared without case
+(setq *tf:survey-layers* '("V-NODE"))
 
 ;;; ===========================================================================
 ;;;  settings and small helpers
@@ -1372,29 +1376,69 @@
                 r (cons (list (substr k 3) (car c) (cadr c)) r))))))
   (tf:pick r (vl-sort-i r '(lambda (a b) (< (atoi (car a)) (atoi (car b)))))))
 
-;; survey points (block references with a point number attribute): (x y no)
-(defun tf:survey (/ ss i e a d no p r)
+;; value of the first attribute of AL = ((TAG . value) ...) with the tag TG
+;; and a value that is not empty
+(defun tf:survey-val (tg al)
+  (vl-some '(lambda (x) (if (and (= (car x) tg) (/= (cdr x) "")) (cdr x))) al))
+
+;; point number of the block reference E on layer LAY, nil when it has none
+(defun tf:survey-no (e lay / a d al no)
+  (setq a (entnext e))
+  (while (and a (= (cdr (assoc 0 (setq d (entget a)))) "ATTRIB"))
+    (setq al (cons (cons (strcase (cdr (assoc 2 d)))
+                         (vl-string-trim " " (cdr (assoc 1 d))))
+                   al)
+          a (entnext a)))
+  (setq al (reverse al)
+        no (tf:survey-val (strcase *tf:survey-tag*) al))
+  (if (and (null no)
+           (member (strcase lay) (mapcar 'strcase *tf:survey-layers*)))
+    (progn
+      (foreach tg '("PT#" "PN" "NO" "NUM" "NUMBER" "POINTNO" "PNT")
+        (if (null no) (setq no (tf:survey-val tg al))))
+      ;; unknown tags: the first value made of digits only
+      (if (null no)
+        (setq no (vl-some
+                   '(lambda (x)
+                      (if (and (/= (cdr x) "") (not (wcmatch (cdr x) "*[~0-9]*")))
+                        (cdr x)))
+                   al)))))
+  no)
+
+;; survey points: (x y no) of the block references with attributes in model
+;; space. On any layer the number is the attribute with the tag
+;; *tf:survey-tag*. On the layers of *tf:survey-layers* it is that tag when
+;; present, else a tag among PT# PN NO NUM NUMBER POINTNO PNT, else the first
+;; attribute whose value is a whole number; the description is not used.
+;; A block without such an attribute is skipped, and so is a second block at
+;; the same place (0.03 m).
+(defun tf:survey (/ ss i e d p no r k dup keep)
   (if (setq ss (ssget "_X" '((0 . "INSERT") (66 . 1) (410 . "Model"))))
     (progn
       (setq i 0)
       (repeat (sslength ss)
         (setq e (ssname ss i)
               i (1+ i)
-              p (cdr (assoc 10 (entget e)))
-              no nil
-              a (entnext e))
-        (while (and a (= (cdr (assoc 0 (setq d (entget a)))) "ATTRIB"))
-          (if (= (strcase (cdr (assoc 2 d))) *tf:survey-tag*)
-            (setq no (cdr (assoc 1 d))))
-          (setq a (entnext a)))
-        (if (and no (/= no ""))
+              d (entget e)
+              p (cdr (assoc 10 d))
+              no (tf:survey-no e (cdr (assoc 8 d))))
+        (if no
           (setq r (cons (list (car p) (cadr p) no) r))))))
-  r)
+  ;; sorted by x, so a point is compared only with the kept ones near it
+  (setq r (tf:pick r (vl-sort-i r '(lambda (a b) (< (car a) (car b))))))
+  (foreach s r
+    (setq k keep
+          dup nil)
+    (while (and k (not dup) (< (- (car s) (car (car k))) 0.03))
+      (if (< (abs (- (cadr s) (cadr (car k)))) 0.03) (setq dup T))
+      (setq k (cdr k)))
+    (if (not dup) (setq keep (cons s keep))))
+  (reverse keep))
 
 ;; decide the numbers of the corner points of the selection.
 ;; returns (new . old): two lists of (point number)
 ;; (the command TF does not ask: survey numbers when found, north to south)
-(defun tf:number-points (ss / old keys k all i ord n mx sv hit new mode)
+(defun tf:number-points (ss / old keys k all i ord n mx sv hit new mode nh)
   (setq mx 0)
   (foreach q (tf:points-read)
     (setq keys (cons (tf:key (cdr q) 2) keys)
@@ -1430,7 +1474,9 @@
                  (if (equal (cadr a) (cadr b) 0.005)
                    (< (car a) (car b))
                    (> (cadr a) (cadr b))))))))
-      ;; survey numbers first, so the sequential ones continue after them
+      ;; survey numbers first, so the sequential ones continue after them:
+      ;; after all the survey numbers of the drawing, hit or not
+      (foreach s sv (setq mx (max mx (atoi (caddr s)))))
       (if sv
         (setq all
           (mapcar
@@ -1441,7 +1487,6 @@
                                        (< (abs (- (cadr s) (cadr p))) 0.03))
                                 (caddr s)))
                            sv))
-               (if hit (setq mx (max mx (atoi hit))))
                (list p hit))
             all))
         (setq all (mapcar '(lambda (p) (list p nil)) all)))
@@ -1457,7 +1502,15 @@
           (setq new (cons x new))
           (setq new (cons (list (car x) (itoa n)) new)
                 n (1+ n))))
-      (setq new (reverse new))))
+      (setq new (reverse new))
+      (if sv
+        (progn
+          (setq nh (length (vl-remove-if '(lambda (x) (null (cadr x))) all)))
+          (princ (strcat "\n" (itoa (length sv)) " survey point block(s) found: "
+                         (itoa nh) " corner point(s) took a survey number, "
+                         (itoa (- (length all) nh)) " numbered by TAFNISH."))
+          (if (= nh 0)
+            (princ "\nNo corner point lies on a survey point block (tolerance 0.03 m)."))))))
   (cons new (reverse old)))
 
 ;; vertices of a polyline as list of (x y)
