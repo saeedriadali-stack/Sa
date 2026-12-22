@@ -15,7 +15,9 @@
 ;;;              value), then select the parcels and the whole sheet is
 ;;;              finished: numbers, areas, road names, side lengths (curved
 ;;;              sides: chord and offset), points, boundary lines between
-;;;              the points, frame with the data written in it
+;;;              the points, buildings and sheds, frame with the data
+;;;              written in it. The parcels are numbered again from 1, in
+;;;              rows from the top, every row from left to right
 ;;;    TFALL     the same without the sheet data questions, but it asks how
 ;;;              to number parcels and points
 ;;;    TFDATA    sheet data (governorate, town, block name/number, names ...)
@@ -23,14 +25,17 @@
 ;;;              north arrow and all fixed/variable sheet texts
 ;;;    TFPARCEL  parcel numbers + areas (auto order / existing texts / pick)
 ;;;    TFDIST    side lengths (shared sides once), arranged without overlap
-;;;    TFPTS     corner point circles + numbers: a corner on a survey point
+;;;    TFPTS     corner point circles + numbers. A vertex on a straight side
+;;;              gets no point, unless a survey point or a corner of another
+;;;              parcel is there. A corner on a survey point
 ;;;              (block reference on layer V-NODE, or a block with the
 ;;;              attribute tag POINT) takes its number, read from the block
 ;;;              attributes or from the texts inside the block definition
 ;;;              (layer V-NODE-TEXT first, nested blocks too); the other
 ;;;              corners take the free numbers between the numbers in use
 ;;;              (300 and 305 in use: 301 302 303 304), then continue after
-;;;              the largest number
+;;;              the largest number. A survey number without a corner stays
+;;;              reserved. Old circles without a corner are erased
 ;;;    TFPICKNO  select by hand the survey point blocks whose numbers are
 ;;;              used (any layer); select nothing to read the whole drawing
 ;;;              again
@@ -40,6 +45,9 @@
 ;;;              road yard / free text)
 ;;;    TFLINK    boundary lines between the corner points on layer B-PARCEL,
 ;;;              from circle to circle (TF draws them by itself)
+;;;    TFBLD     buildings and sheds of the selected parcels: closed outline,
+;;;              name, hatch and press sign (TF and TFALL do it by themselves,
+;;;              setting BLD_ON)
 ;;;    TFDASH    make the boundaries you select dashed (silsal)
 ;;;    TFSOLID   make them continuous again (wall)
 ;;;    TFCTABLE  coordinates table of the numbered points (+ CSV file)
@@ -79,12 +87,13 @@
     ("ROAD"   "Rode name"             7   -3 nil 9   nil)            ; road names
     ("BLOCK"  "B-BLOCK"               3   53 nil nil nil)            ; block boundary
     ("BLD"    "Buildings"             4   13 nil nil nil)            ; buildings
-    ("BLDN"   "Buildings Name"        7   -3 nil 9   nil)            ; building names
+    ("BLDN"   "Buildings Name"        7   -3 nil 9   "DESCRIPTION")  ; building names
+    ("HATCH"  "hatch"                 7   -3 30  nil nil)            ; hatches of buildings and sheds
     ("CWALL"  "Cwall"                 40  13 nil nil nil)            ; walls
     ("STORE"  "Stores-Brix-Well-Cave" 3   13 nil nil nil)            ; stores, wells, caves
     ("BSIGN"  "block sign"            1   -3 nil nil nil)            ; block signs
     ("BOJ"    "BO-J"                  1   -3 nil nil nil)            ; (not in the block 35 file)
-    ("PRESS"  "press sign"            222 -3 nil nil nil)
+    ("PRESS"  "press sign"            222 -3 nil 9   nil)            ; press signs
     ("NOAT"   "noat"                  220 -3 nil nil nil)
     ("TABLE"  "TF-TABLE"              7   -3 nil nil nil)            ; tables
     ("CHECK"  "TF-CHECK"              6   -3 nil nil nil)))          ; marks on labels to check by hand
@@ -112,6 +121,15 @@
     ("LTS_DASH"   . 2.0)     ; linetype scale of the dashed (silsal) boundaries at 1:1000
     ("LINK_ON"    . 1.0)     ; 1 = TF draws the boundary lines between the points, 0 = no
     ("LINK_MOVE"  . 1.0)     ; 1 = closed outlines on B-PARCEL go to layer "parcel area1"
+    ("STR_TOL"    . 0.02)    ; a vertex nearer than this to a straight side is not a corner (m)
+    ("BLD_ON"     . 1.0)     ; 1 = TF finishes the buildings and sheds, 0 = no
+    ("H_BLD"      . 1.6)     ; building name text height
+    ("H_BRX"      . 1.0)     ; shed name text height
+    ("BLD_GAP"    . 0.5)     ; widest gap closed between two loose ends of a building (m)
+    ("BLD_TOL"    . 0.6)     ; a building may enter another parcel by this much (m)
+    ("BLD_MIN"    . 4.0)     ; smallest building (m2)
+    ("S_DOTS"     . 0.7)     ; scale of the building hatch DOTS at 1:1000
+    ("S_ZIG"      . 5.0)     ; scale of the shed hatch ZIGZAG at 1:1000
     ("NORTH_TXT"  . 0.0)     ; 1 = letter above the north arrow (block 35 has none)
     ("DEC_DIST"   . 2.0)     ; decimals of side lengths
     ("DEC_AREA"   . 0.0)     ; decimals of areas
@@ -141,6 +159,15 @@
     ("LTS_DASH"   "Linetype scale of dashed (silsal) boundaries at 1:1000")
     ("LINK_ON"    "TF draws the boundary lines between the points (1 = yes, 0 = no)")
     ("LINK_MOVE"  "Move closed outlines from the boundary layer to the area layer (1 = yes, 0 = no)")
+    ("STR_TOL"    "Vertex nearer than this to a straight side is not a corner (m)")
+    ("BLD_ON"     "TF finishes the buildings and sheds (1 = yes, 0 = no)")
+    ("H_BLD"      "Building name text height (paper mm)")
+    ("H_BRX"      "Shed name text height (paper mm)")
+    ("BLD_GAP"    "Widest gap closed between two loose ends of a building (m)")
+    ("BLD_TOL"    "Building may enter another parcel by this much (m)")
+    ("BLD_MIN"    "Smallest building (m2)")
+    ("S_DOTS"     "Scale of the building hatch DOTS at 1:1000")
+    ("S_ZIG"      "Scale of the shed hatch ZIGZAG at 1:1000")
     ("NORTH_TXT"  "Letter above the north arrow (1 = yes, 0 = no)")
     ("H_TABLE"    "Table text height (paper mm)")
     ("DEC_DIST"   "Decimals of side lengths")
@@ -203,6 +230,10 @@
 (setq *tf:w-road2* " \\U+0645\\U+062A\\U+0631")
 (setq *tf:w-road-irr*  "\\U+0637\\U+0631\\U+064A\\U+0642 \\U+063A\\U+064A\\U+0631 \\U+0645\\U+0646\\U+062A\\U+0638\\U+0645")
 (setq *tf:w-road-yard* "\\U+0633\\U+0627\\U+062D\\U+0629 \\U+0637\\U+0631\\U+064A\\U+0642")
+;;; words of the buildings: "building", "existing", and "brix" (shed)
+(setq *tf:w-bld1* "\\U+0628\\U+0646\\U+0627\\U+0621")
+(setq *tf:w-bld2* "\\U+0642\\U+0627\\U+0626\\U+0645")
+(setq *tf:w-brix* "\\U+0628\\U+0631\\U+0643\\U+0633")
 (setq *tf:w-ctab*  "\\U+062C\\U+062F\\U+0648\\U+0644 \\U+0627\\U+0644\\U+0625\\U+062D\\U+062F\\U+0627\\U+062B\\U+064A\\U+0627\\U+062A")
 (setq *tf:w-ctabh* '("\\U+0631\\U+0642\\U+0645 \\U+0627\\U+0644\\U+0646\\U+0642\\U+0637\\U+0629" "\\U+0634\\U+0631\\U+0642\\U+064A\\U+0627\\U+062A" "\\U+0634\\U+0645\\U+0627\\U+0644\\U+064A\\U+0627\\U+062A"))
 (setq *tf:w-atab*  "\\U+062C\\U+062F\\U+0648\\U+0644 \\U+0627\\U+0644\\U+0645\\U+0633\\U+0627\\U+062D\\U+0627\\U+062A")
@@ -216,6 +247,12 @@
 ;;; layers of the texts that hold the point number inside the survey point
 ;;; blocks, compared without case
 (setq *tf:survey-text-layers* '("V-NODE-TEXT"))
+
+;;; layers (keys of *tf:layers*) whose polylines are never parcels: they are
+;;; left out when a window over the sheet selects them
+(setq *tf:not-parcels*
+  '("DIST" "PT" "PTNO" "GRID" "GRIDT" "FRAME" "ROAD" "BLOCK" "BLD" "BLDN" "HATCH"
+    "CWALL" "STORE" "BSIGN" "BOJ" "PRESS" "NOAT" "TABLE" "CHECK"))
 
 ;;; ===========================================================================
 ;;;  settings and small helpers
@@ -322,24 +359,28 @@
     (tf:sty (caddr c))
     (tf:style)))
 
-;; the DASHED linetype of the model sheet (dash 0.5, gap 0.25)
-(defun tf:dashed ()
-  (if (not (tblsearch "LTYPE" "DASHED"))
+;; a linetype with one dash and one gap; made when it is missing
+(defun tf:ltype (name txt dash gap)
+  (if (not (tblsearch "LTYPE" name))
     (entmake
       (list '(0 . "LTYPE")
             '(100 . "AcDbSymbolTableRecord")
             '(100 . "AcDbLinetypeTableRecord")
-            '(2 . "DASHED")
+            (cons 2 name)
             '(70 . 0)
-            '(3 . "Dashed __ __ __ __ __ __ __ __ __ __ __ __ __ _")
+            (cons 3 txt)
             '(72 . 65)
             '(73 . 2)
-            '(40 . 0.75)
-            '(49 . 0.5)
+            (cons 40 (- dash gap))
+            (cons 49 dash)
             '(74 . 0)
-            '(49 . -0.25)
+            (cons 49 gap)
             '(74 . 0))))
-  "DASHED")
+  name)
+
+;; the DASHED linetype of the model sheet (dash 0.5, gap 0.25)
+(defun tf:dashed ()
+  (tf:ltype "DASHED" "Dashed __ __ __ __ __ __ __ __ __ __ __ __ __ _" 0.5 -0.25))
 
 ;;; --- what TAFNISH draws is tagged, so it can be found and replaced ----------
 ;;;   P:<no>          parcel polyline that carries a parcel number
@@ -351,6 +392,9 @@
 ;;;   B-SIDE          one parcel side drawn again as silsal / wall
 ;;;   G-LINK          boundary line between two corner points (layer B-PARCEL)
 ;;;   G-CH:<side>     chord, offset and their lengths of a curved side
+;;;   G-BO:<x,y> G-BN:<x,y> G-BH:<x,y> G-BP:<x,y> G-BF:<x,y>
+;;;                   outline, name, hatch, press sign and check mark of the
+;;;                   building or shed with its centre at x,y
 
 (defun tf:xd (kind)
   (list -3 (list "TAFNISH" (cons 1000 kind))))
@@ -388,9 +432,14 @@
             (if (member (substr k (+ p 2)) handles) (entdel e))))))))
 
 ;; the parcel polylines the user selects. What TAFNISH drew itself (the
-;; boundary lines between the points, chords, the frame ...) is taken out
-;; of the selection, so a window over the whole sheet can be used again.
-(defun tf:sel-parcels (/ ss i e k)
+;; boundary lines between the points, chords, the frame ...) and what lies on
+;; the layers of *tf:not-parcels* (buildings, walls ...) is taken out of the
+;; selection, so a window over the whole sheet can be used. Open lines are
+;; used only when the selection holds no closed outline.
+(defun tf:sel-parcels (/ ss i e k no op n)
+  (foreach q *tf:not-parcels*
+    (setq no (cons (strcase (cadr (assoc q *tf:layers*))) no)))
+  (setq n 0)
   (if (setq ss (ssget '((0 . "LWPOLYLINE"))))
     (progn
       (setq i (sslength ss))
@@ -398,7 +447,21 @@
         (setq i (1- i)
               e (ssname ss i)
               k (tf:xdget e))
-        (if (and k (not (wcmatch k "P:*"))) (ssdel e ss)))
+        (cond
+          ((and k (wcmatch k "P:*")))
+          (k (ssdel e ss))
+          ((member (strcase (cdr (assoc 8 (entget e)))) no)
+           (ssdel e ss)
+           (setq n (1+ n)))
+          ((not (or (vlax-curve-isClosed e)
+                    (equal (vlax-curve-getStartPoint e) (vlax-curve-getEndPoint e) 1e-3)))
+           (setq op (cons e op)))))
+      (if (< (length op) (sslength ss))
+        (foreach q op
+          (ssdel q ss)
+          (setq n (1+ n))))
+      (if (> n 0)
+        (princ (strcat "\n" (itoa n) " selected polyline(s) are not parcels (open, or on the layers of buildings, walls ...) and were left out.")))
       (if (> (sslength ss) 0) ss))))
 
 ;; linetype scale of a dashed object so that it looks the same at every
@@ -551,7 +614,7 @@
     (progn
       (setvar "CMDECHO" (car *tf:sv*))
       (setvar "DIMZIN" (cadr *tf:sv*))))
-  (setq *tf:sv* nil *tf:grid* nil *tf:quiet* nil)
+  (setq *tf:sv* nil *tf:grid* nil *tf:quiet* nil *tf:used* nil *tf:usedbk* nil *tf:nbbk* nil *tf:svall* nil)
   (princ))
 
 (defun tf:err (msg)
@@ -915,6 +978,7 @@
   (foreach l *tf:layers* (tf:lay (car l)))
   (foreach st *tf:styles* (tf:sty (car st)))
   (tf:dashed)
+  (tf:ltype "DASHED2" "Dashed (.5x) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _" 0.25 -0.125)
   (initget "Yes No")
   (setq k (getkword "\nGive the layers that were already in the drawing the colours and lineweights of the model sheet? [Yes/No] <No>: "))
   (if (= k "Yes")
@@ -945,6 +1009,7 @@
   (princ "\n TFROADS   road names found automatically between the selected parcels")
   (princ "\n TFROAD    road label by hand (width / irregular road / road yard / text)")
   (princ "\n TFLINK    boundary lines between the points, from circle to circle")
+  (princ "\n TFBLD     buildings and sheds: outline, name, hatch, press sign")
   (princ "\n TFDASH    selected boundaries become dashed (silsal)")
   (princ "\n TFSOLID   selected boundaries become continuous (wall)")
   (princ "\n TFCTABLE  coordinates table + CSV")
@@ -971,8 +1036,8 @@
 
 (defun c:TFCLEAR (/ k n)
   (tf:begin)
-  (initget "Dimensions Points parcelNumbers Roads Lines Frame Marks Tables All")
-  (setq k (getkword "\nErase [Dimensions/Points/parcelNumbers/Roads/Lines/Frame/Marks/Tables/All] <Marks>: "))
+  (initget "Dimensions Points parcelNumbers Roads Lines Buildings Frame Marks Tables All")
+  (setq k (getkword "\nErase [Dimensions/Points/parcelNumbers/Roads/Lines/Buildings/Frame/Marks/Tables/All] <Marks>: "))
   (setq n (tf:erase
             (cond
               ((= k "Dimensions") "G-DIST,G-CH:*")
@@ -980,10 +1045,11 @@
               ((= k "parcelNumbers") "G-PNO:*,G-AREA:*")
               ((= k "Roads") "G-ROAD*")
               ((= k "Lines") "G-LINK")
+              ((= k "Buildings") "G-B?:*")
               ((= k "Frame") "G-FRAME")
               ((= k "Tables") "T-TABLE")
               ((= k "All") "G-*,N:*,A-*,T-*")
-              (T "G-FLAG"))))
+              (T "G-FLAG,G-BF:*"))))
   (princ (strcat "\n" (itoa n) " object(s) erased."))
   (tf:end))
 
@@ -1033,19 +1099,154 @@
   (foreach p (tf:parcels-read) (setq m (max m (atoi (car p)))))
   (1+ m))
 
-;; the parcels in numbering order: rows from north to south, inside a row
-;; from west to east
-(defun tf:order (pl / band ymax)
-  (setq band (* 1.2 (sqrt (/ (apply '+ (mapcar 'caddr pl)) (length pl))))
-        ymax (apply 'max (mapcar '(lambda (x) (cadr (cadddr x))) pl)))
-  (tf:pick pl
-    (vl-sort-i pl
-      '(lambda (a b / ra rb)
-         (setq ra (fix (/ (- ymax (cadr (cadddr a))) band))
-               rb (fix (/ (- ymax (cadr (cadddr b))) band)))
-         (if (= ra rb)
-           (< (car (cadddr a)) (car (cadddr b)))
-           (< ra rb))))))
+;;; --- order of the parcels ---------------------------------------------------
+;;; Rows from the top of the sheet to the bottom, every row from left to
+;;; right. A row is made from the parcels themselves, not from strips of a
+;;; fixed height: it starts with the highest parcel that has no number yet
+;;; and goes on to both sides, each time to the parcel that touches the last
+;;; one on its right (left) side; the next step keeps the direction of the
+;;; row, so a row of slanted parcels stays one row. When nothing touches (a
+;;; road between them) the nearest parcel whose height overlaps by half or
+;;; more is next.
+
+;; outward direction and length of the common boundary of the outlines A
+;; and B: (x y length), x y = unit vector from A to B; nil when they do not
+;; touch along at least 0.3 m
+(defun tf:common (a b / p l ux uy sg wx wy c t1 t2 h1 h2 len)
+  (setq p (last a)
+        sg (if (tf:ccw a) 1.0 -1.0)
+        wx 0.0 wy 0.0 len 0.0)
+  (foreach q a
+    (setq l (distance p q))
+    (if (> l 0.05)
+      (progn
+        (setq ux (/ (- (car q) (car p)) l)
+              uy (/ (- (cadr q) (cadr p)) l)
+              c (last b))
+        (foreach d b
+          (setq t1 (+ (* ux (- (car c) (car p))) (* uy (- (cadr c) (cadr p))))
+                t2 (+ (* ux (- (car d) (car p))) (* uy (- (cadr d) (cadr p))))
+                h1 (min (max t1 t2) l)
+                h2 (max (min t1 t2) 0.0))
+          (if (and (> (- h1 h2) 0.05)
+                   (< (abs (- (* ux (- (cadr c) (cadr p))) (* uy (- (car c) (car p))))) 0.15)
+                   (< (abs (- (* ux (- (cadr d) (cadr p))) (* uy (- (car d) (car p))))) 0.15))
+            (setq h1 (- h1 h2)
+                  len (+ len h1)
+                  wx (+ wx (* sg uy h1))
+                  wy (- wy (* sg ux h1))))
+          (setq c d))))
+    (setq p q))
+  (setq l (sqrt (+ (* wx wx) (* wy wy))))
+  (if (and (>= len 0.3) (> l 1e-6))
+    (list (/ wx l) (/ wy l) len)))
+
+;; T when the outline PTS runs counterclockwise
+(defun tf:ccw (pts / b p s)
+  (setq b (car pts)
+        p (last pts)
+        s 0.0)
+  (foreach q pts
+    (setq s (+ s (- (* (- (car p) (car b)) (- (cadr q) (cadr b)))
+                    (* (- (car q) (car b)) (- (cadr p) (cadr b)))))
+          p q))
+  (> s 0.0))
+
+;; the parcel after C in the direction (DX DY) among the parcels LEFT;
+;; records are (index box centre outline item). Returns (record x y) with
+;; the direction of the step, or nil
+(defun tf:next-in-row (c left dx dy / v s best bs cb rb ov gap)
+  (setq cb (cadr c))
+  (foreach r left
+    (if (and (tf:bb-touch cb (cadr r) 0.2)
+             (setq v (tf:common (cadddr c) (cadddr r))))
+      (progn
+        (setq s (+ (* dx (car v)) (* dy (cadr v))))
+        ;; never more than 60 degrees away from left - right
+        (if (and (>= s 0.64)
+                 (>= (if (> dx 0.0) (car v) (- (car v))) 0.5)
+                 (or (null best)
+                     (> s (+ bs 0.15))
+                     (and (> s (- bs 0.15))
+                          (> (cadr (caddr r)) (cadr (caddr (car best)))))))
+          (setq best (cons r v)
+                bs s)))))
+  (if (null best)
+    (foreach r left
+      (setq rb (cadr r)
+            ov (- (min (cadddr cb) (cadddr rb)) (max (cadr cb) (cadr rb)))
+            gap (if (> dx 0.0) (- (car rb) (caddr cb)) (- (car cb) (caddr rb))))
+      (if (and (>= ov (* 0.5 (min (- (cadddr cb) (cadr cb)) (- (cadddr rb) (cadr rb)))))
+               (> (* dx (- (car (caddr r)) (car (caddr c)))) 0.0)
+               (> gap (* -0.3 (- (caddr rb) (car rb))))
+               (or (null best)
+                   (< gap (- bs 1.0))
+                   (and (< gap (+ bs 1.0))
+                        (> (cadr (caddr r)) (cadr (caddr (car best)))))))
+        (setq best (list r (if (> dx 0.0) 1.0 -1.0) 0.0)
+              bs gap))))
+  best)
+
+;; the parcels PL (items of tf:plist) in numbering order
+(defun tf:order (pl / left i seed c n dx dy row out)
+  (setq i 0)
+  (foreach it pl
+    (setq left (cons (list i (tf:bb (cadr it)) (cadddr it) (cadr it) it) left)
+          i (1+ i)))
+  (setq left (reverse left))
+  (while left
+    ;; the highest parcel left; the left one of two that are as high
+    (setq seed nil)
+    (foreach r left
+      (if (or (null seed)
+              (> (cadddr (cadr r)) (+ (cadddr (cadr seed)) 0.5))
+              (and (> (cadddr (cadr r)) (- (cadddr (cadr seed)) 0.5))
+                   (< (car (caddr r)) (car (caddr seed)))))
+        (setq seed r)))
+    (setq left (vl-remove-if '(lambda (r) (= (car r) (car seed))) left)
+          row (list seed)
+          c seed
+          dx 1.0
+          dy 0.0)
+    ;; to the right
+    (while (setq n (tf:next-in-row c left dx dy))
+      (setq c (car n)
+            dx (cadr n)
+            dy (caddr n)
+            row (cons c row)
+            left (vl-remove-if '(lambda (r) (= (car r) (car c))) left)))
+    ;; to the left
+    (setq row (reverse row)
+          c seed)
+    (if (cdr row)
+      (setq n (tf:common (cadddr seed) (cadddr (cadr row)))
+            dx (if n (- (car n)) -1.0)
+            dy (if n (- (cadr n)) 0.0))
+      (setq dx -1.0
+            dy 0.0))
+    (while (setq n (tf:next-in-row c left dx dy))
+      (setq c (car n)
+            dx (cadr n)
+            dy (caddr n)
+            row (cons c row)
+            left (vl-remove-if '(lambda (r) (= (car r) (car c))) left)))
+    (foreach r row (setq out (cons (nth 4 r) out))))
+  (reverse out))
+
+;; numbers of the parcels that are not in PL, as integers
+(defun tf:pno-others (pl / own ss i e no r)
+  (foreach it pl (setq own (cons (cdr (assoc 5 (entget (car it)))) own)))
+  (if (setq ss (ssget "_X" '((0 . "LWPOLYLINE") (-3 ("TAFNISH")))))
+    (progn
+      (setq i 0)
+      (repeat (sslength ss)
+        (setq e (ssname ss i)
+              i (1+ i))
+        (if (and (setq no (tf:pno-of e))
+                 (setq no (tf:whole-int no))
+                 (not (member (cdr (assoc 5 (entget e))) own)))
+          (setq r (cons no r))))))
+  r)
 
 ;; numbers from the texts that are already written inside the parcels
 ;; (texts on the parcel number layer); the old text is replaced
@@ -1081,9 +1282,10 @@
   (reverse nl))
 
 ;; ask how to number the parcels; returns a list of (item . number)
-;; (the command TF does not ask: it keeps existing numbers and gives the
-;; parcels without a number the next free ones, else Auto from 1)
-(defun tf:number-parcels (pl / mode any nl n new start no go sel it e)
+;; (the command TF does not ask: it numbers the selected parcels again from
+;; 1 in the order of tf:order). The numbers of the parcels that are not
+;; selected are never given again.
+(defun tf:number-parcels (pl / mode any nl n new start no go sel it e us)
   (foreach it pl (if (tf:pno-of (car it)) (setq any T)))
   (if (not *tf:quiet*)
     (progn
@@ -1091,6 +1293,7 @@
       (setq mode (getkword
                    (strcat "\nParcel numbers [Auto order/Text already inside parcels/Pick one by one/Keep existing] <"
                            (if any "Keep" "Auto") ">: ")))))
+  (if *tf:quiet* (setq mode "Auto"))
   (if (null mode) (setq mode (if any "Keep" "Auto")))
   (cond
     ((= mode "Keep")
@@ -1112,10 +1315,14 @@
          (initget 6)
          (setq start (getint "\nFirst parcel number <1>: "))))
      (if (null start) (setq start 1))
-     (setq n start)
+     (setq n start
+           us (tf:pno-others pl))
      (foreach it (tf:order pl)
+       (while (member n us) (setq n (1+ n)))
        (setq nl (cons (cons it (itoa n)) nl)
              n (1+ n)))
+     (if us
+       (princ (strcat "\n" (itoa (length us)) " number(s) of parcels that are not selected were not given again.")))
      (setq nl (reverse nl)))
     ((= mode "Text")
      (setq nl (tf:texts-in pl))
@@ -1241,12 +1448,12 @@
 ;; of the parcels that are not selected stay. A length sits at most 5 text
 ;; heights from its side; the chord and offset of a curved side carry the
 ;; key of that side. Returns the number erased.
-(defun tf:erase-dists (segs / ss i e d c r n k keys)
+(defun tf:erase-dists (segs / ss i e d c r n k keys p)
   (setq n 0)
   (tf:grid-init (tf:mm 8.0))
   (tf:reg-segs segs)
   (foreach s segs
-    (setq keys (cons (tf:key (cadddr s) 2) keys)))
+    (setq keys (tf:bk-add keys (cadddr s))))
   (if (setq ss (ssget "_X" '((0 . "TEXT,LWPOLYLINE") (-3 ("TAFNISH")))))
     (progn
       (setq i 0)
@@ -1257,7 +1464,7 @@
         (cond
           ((null k))
           ((wcmatch k "G-CH:*")
-           (if (member (substr k 6) keys)
+           (if (and (setq p (tf:tag-pt k)) (tf:bk-find keys p 0.03))
              (progn (entdel e) (setq n (1+ n)))))
           ((= k "G-DIST")
            (setq d (entget e))
@@ -1362,7 +1569,8 @@
   (princ "\nSelect parcel boundaries (polylines): ")
   (if (setq ss (tf:sel-parcels))
     (progn
-      (setq segs (tf:segs ss))
+      (tf:find-corners ss)
+      (setq segs (tf:sides ss))
       (if (> (tf:erase-dists segs) 0)
         (princ "\nThe lengths written before on these sides were replaced."))
       (tf:obst segs)
@@ -1374,7 +1582,8 @@
 ;;;  corner points
 ;;; ===========================================================================
 
-;; numbered points already in the drawing: list of (no x y), sorted by number
+;; numbered points already in the drawing: list of (no x y ename), sorted by
+;; number
 (defun tf:points-read (/ ss i e k c r)
   (if (setq ss (ssget "_X" '((0 . "CIRCLE") (-3 ("TAFNISH")))))
     (progn
@@ -1385,7 +1594,7 @@
               k (tf:xdget e))
         (if (and k (wcmatch k "N:*"))
           (setq c (cdr (assoc 10 (entget e)))
-                r (cons (list (substr k 3) (car c) (cadr c)) r))))))
+                r (cons (list (substr k 3) (car c) (cadr c) e) r))))))
   (tf:pick r (vl-sort-i r '(lambda (a b) (< (atoi (car a)) (atoi (car b)))))))
 
 ;; T when the layer name LAY is in the list LST, compared without case
@@ -1591,6 +1800,15 @@
     ((> n 40) (strcat s ", ... (" (itoa (- n 40)) " more)"))
     (T s)))
 
+;; all the survey points of the drawing without a word on the screen: list of
+;; (x y no ename source), no = nil for a block without a number; the points
+;; of TFPICKNO when there are some
+(defun tf:survey-all (/ ss)
+  (cond
+    (*tf:survey-picked*)
+    ((setq ss (ssget "_X" '((0 . "INSERT") (410 . "Model"))))
+     (tf:survey-uniq (tf:survey-read ss nil)))))
+
 ;; survey points: list of (x y no).
 ;; After TFPICKNO the list of the selected blocks is returned as it is and
 ;; the drawing is not read.
@@ -1609,13 +1827,13 @@
 ;; One line reports the blocks, the numbers read from attributes, from
 ;; inside the blocks, and the blocks without a number; for the first block
 ;; without a number the objects inside its definition are listed.
-(defun tf:survey (/ ss r na ni nn bad msg)
+(defun tf:survey (/ r na ni nn bad msg)
   (if *tf:survey-picked*
     *tf:survey-picked*
     (progn
-      (if (setq ss (ssget "_X" '((0 . "INSERT") (410 . "Model"))))
-        (setq r (tf:survey-uniq (tf:survey-read ss nil))))
-      (setq na 0
+      ;; tf:find-corners has read them already
+      (setq r (if *tf:svall* *tf:svall* (tf:survey-all))
+            na 0
             ni 0
             nn 0)
       (foreach s r
@@ -1662,123 +1880,490 @@
       (princ "\nSelection cleared: the survey numbers are read from the whole drawing again.")))
   (princ))
 
+;;; ===========================================================================
+;;;  used corner points
+;;;
+;;;  A vertex of a selected parcel is a USED point (it gets a circle and a
+;;;  number, and the sides end on it) when the outline turns there, when it
+;;;  is an end of a curved side, when a survey point lies on it, or when it
+;;;  is a corner of another parcel or the end of another boundary line.
+;;;  Every other vertex lies on a straight side: it gets nothing and the side
+;;;  runs through it as one line with one length. "Straight" means not
+;;;  farther than STR_TOL metres from the line between the used points.
+;;;  Points closer than 0.03 m to each other are the same point.
+;;; ===========================================================================
+
+;; points sorted in columns 5 m wide, so a point is compared only with the
+;; ones near it: list of (column point ...); every point is a list (x y ...)
+(defun tf:bk-add (bk p / a b r)
+  (setq a (fix (/ (- (car p) 0.06) 5.0))
+        b (fix (/ (+ (car p) 0.06) 5.0)))
+  (foreach i (if (= a b) (list a) (list a b))
+    (setq bk (if (setq r (assoc i bk))
+               (subst (cons i (cons p (cdr r))) r bk)
+               (cons (list i p) bk))))
+  bk)
+
+(defun tf:bk-make (pts / bk)
+  (foreach p pts (setq bk (tf:bk-add bk p)))
+  bk)
+
+;; a point of the columns BK within TOL (0.06 at most) of P, or nil
+(defun tf:bk-find (bk p tol)
+  (vl-some '(lambda (q)
+              (if (and (<= (abs (- (car q) (car p))) tol)
+                       (<= (abs (- (cadr q) (cadr p))) tol))
+                q))
+           (cdr (assoc (fix (/ (car p) 5.0)) bk))))
+
+;; vertices of the polyline E with their bulges: (closed (x y bulge) ...).
+;; A last vertex on the first one is dropped and the polyline counts as
+;; closed. Vertex number J starts the side with the curve parameter J.
+(defun tf:pl-vb (e / r cl)
+  (foreach d (entget e)
+    (cond
+      ((= (car d) 10) (setq r (cons (list (cadr d) (caddr d) 0.0) r)))
+      ((and r (= (car d) 42))
+       (setq r (cons (list (car (car r)) (cadr (car r)) (cdr d)) (cdr r))))))
+  (setq r (reverse r)
+        cl (vlax-curve-isClosed e))
+  (if (and (cddr r) (equal (tf:2d (car r)) (tf:2d (last r)) 1e-3))
+    (setq r (reverse (cdr (reverse r)))
+          cl T))
+  (cons cl r))
+
+;; vertices of the run VL (from one used point to the next) that are farther
+;; than TOL from the straight line: the farthest one first, then both parts
+(defun tf:bends (vl tol / a b d m best rest pre)
+  (if (cddr vl)
+    (progn
+      (setq a (car vl)
+            b (last vl)
+            m tol)
+      (foreach p (cdr vl)
+        (setq d (tf:pseg p a b))
+        (if (> d m) (setq m d best p)))
+      (if best
+        (progn
+          (setq rest vl)
+          (while (not (eq (car rest) best))
+            (setq pre (cons (car rest) pre)
+                  rest (cdr rest)))
+          (append (tf:bends (reverse (cons best pre)) tol)
+                  (list best)
+                  (tf:bends rest tol)))))))
+
+;; the points of LST, between A and B, without the ones that lie on the
+;; straight line between their two neighbours (tf:bends can start with a
+;; vertex in the middle of a side when the side is parallel to A-B)
+(defun tf:no-flat (a lst b tol / r)
+  (while lst
+    (if (> (tf:pseg (car lst) a (if (cdr lst) (cadr lst) b)) tol)
+      (setq a (car lst)
+            r (cons a r)))
+    (setq lst (cdr lst)))
+  (reverse r))
+
+;; the list VS turned so that it starts with its element ST
+(defun tf:turn (vs st / pre)
+  (while (not (eq (car vs) st))
+    (setq pre (cons (car vs) pre)
+          vs (cdr vs)))
+  (append vs (reverse pre)))
+
+;; the corners (x y) of the outline VB = (closed (x y bulge) ...): the ends
+;; of the curved sides, the points of the columns FBK, the ends of an open
+;; polyline, and the vertices that are not on a straight side
+(defun tf:corners (vb fbk tol / vs pb r st c d m run out)
+  (setq vs (cdr vb)
+        pb (if (and (car vb) vs) (caddr (last vs)) 0.0))
+  (foreach v vs
+    (setq r (cons (list (car v) (cadr v)
+                        (if (or (> (abs (caddr v)) 1e-6)
+                                (> (abs pb) 1e-6)
+                                (tf:bk-find fbk v 0.03))
+                          T))
+                  r)
+          pb (caddr v)))
+  (setq vs (reverse r))
+  (cond
+    ((null (cddr vs)) (mapcar 'tf:2d vs))
+    (T
+     (if (car vb)
+       (progn
+         (setq st (vl-some '(lambda (v) (if (caddr v) v)) vs))
+         ;; nothing fixed: the vertex farthest from the middle is a corner
+         (if (null st)
+           (progn
+             (setq c (tf:centroid vs)
+                   m -1.0)
+             (foreach v vs
+               (setq d (distance c (tf:2d v)))
+               (if (> d m) (setq m d st v)))))
+         (setq vs (tf:turn vs st)
+               vs (append vs (list (list (car st) (cadr st) T))))))
+     (setq vs (mapcar '(lambda (v) (list (car v) (cadr v) (caddr v))) vs)
+           st (car vs)
+           run (list (tf:2d st))
+           out (list (tf:2d st))
+           d (last vs))
+     (foreach v (cdr vs)
+       (setq run (cons (tf:2d v) run))
+       (if (or (caddr v) (eq v d))
+         (progn
+           (foreach p (tf:no-flat (last run) (tf:bends (reverse run) tol) (tf:2d v) tol)
+             (setq out (cons p out)))
+           (setq out (cons (tf:2d v) out)
+                 run (list (tf:2d v))))))
+     (if (car vb) (setq out (cdr out)))
+     (reverse out))))
+
+;; T when the boxes A and B = (minx miny maxx maxy) touch, B widened by M
+(defun tf:bb-touch (a b m)
+  (and (<= (car a) (+ (caddr b) m)) (>= (caddr a) (- (car b) m))
+       (<= (cadr a) (+ (cadddr b) m)) (>= (cadddr a) (- (cadr b) m))))
+
+(defun tf:in-bb (p b m)
+  (and (>= (car p) (- (car b) m)) (<= (car p) (+ (caddr b) m))
+       (>= (cadr p) (- (cadr b) m)) (<= (cadr p) (+ (cadddr b) m))))
+
+;; what lies next to the selection SS (box BB) and is not selected:
+;; (parcels lines). parcels = vertex lists (closed (x y bulge) ...) of the
+;; closed polylines on the layers of the selected parcels, and of the parcels
+;; numbered by TAFNISH on any layer; lines = (first-end last-end) of the open
+;; lines on the boundary layer. What TAFNISH drew is not read.
+(defun tf:around (ss bb / own lays d i e k la sx vb cl op bl)
+  (setq i 0
+        bl (strcase (cadr (assoc "PARCEL" *tf:layers*))))
+  (repeat (sslength ss)
+    (setq d (entget (ssname ss i))
+          i (1+ i)
+          own (cons (cdr (assoc 5 d)) own)
+          la (strcase (cdr (assoc 8 d))))
+    (if (not (member la lays)) (setq lays (cons la lays))))
+  (if (setq sx (ssget "_X" '((0 . "LWPOLYLINE,LINE") (410 . "Model"))))
+    (progn
+      (setq i 0)
+      (repeat (sslength sx)
+        (setq e (ssname sx i)
+              i (1+ i)
+              d (entget e)
+              k (tf:xdget e)
+              la (strcase (cdr (assoc 8 d))))
+        (cond
+          ((and k (not (wcmatch k "P:*"))))
+          ((not (or k (= la bl) (member la lays))))
+          ((member (cdr (assoc 5 d)) own))
+          ((= (cdr (assoc 0 d)) "LINE")
+           (if (= la bl)
+             (setq op (cons (list (tf:2d (cdr (assoc 10 d))) (tf:2d (cdr (assoc 11 d)))) op))))
+          (T
+           (setq vb (tf:pl-vb e))
+           (if (and (cdr vb) (tf:bb-touch (tf:bb (cdr vb)) bb 1.0))
+             (if (car vb)
+               (setq cl (cons vb cl))
+               (if (= la bl)
+                 (setq op (cons (list (tf:2d (cadr vb)) (tf:2d (last vb))) op))))))))))
+  (list cl op))
+
+;; decide the used points of the selection SS. Sets
+;;   *tf:used*   the used points, list of (x y)
+;;   *tf:usedbk* the same in columns
+;;   *tf:nstr*   number of vertices left out because they are on a straight side
+;;   *tf:nbbk*   vertices of the parcels that are not selected, in columns
+;;   *tf:svall*  the survey points (x y no), no = nil for one without a number
+(defun tf:find-corners (ss / i bb vbs ar tol sbk obk kbk sk u ubk v a b f)
+  (setq tol (tf:get "STR_TOL")
+        i 0)
+  (repeat (sslength ss)
+    (setq v (tf:pl-vb (ssname ss i))
+          i (1+ i))
+    (if (cdr v) (setq vbs (cons v vbs))))
+  (setq vbs (reverse vbs)
+        bb (tf:bb (apply 'append (mapcar 'cdr vbs)))
+        ar (tf:around ss bb)
+        *tf:svall* (tf:survey-all)
+        *tf:nbbk* (tf:bk-make (apply 'append (mapcar 'cdr (car ar)))))
+  ;; fixed points: the survey points, and the numbered points of an earlier
+  ;; run that also belong to a parcel that is not selected
+  (foreach s *tf:svall*
+    (if (tf:in-bb s bb 1.0) (setq sbk (tf:bk-add sbk s))))
+  (foreach q (tf:points-read)
+    (if (and (tf:in-bb (cdr q) bb 1.0) (tf:bk-find *tf:nbbk* (cdr q) 0.03))
+      (setq sbk (tf:bk-add sbk (cdr q)))))
+  ;; the corners of all the parcels, selected or next to the selection
+  (foreach vb (append vbs (car ar))
+    (foreach p (tf:corners vb sbk tol)
+      (if (not (tf:bk-find kbk p 1e-6)) (setq kbk (tf:bk-add kbk p)))))
+  ;; a boundary line that ends on the vertex
+  (foreach l (cadr ar)
+    (setq obk (tf:bk-add obk (list (car (car l)) (cadr (car l)) (cadr l)))
+          obk (tf:bk-add obk (list (car (cadr l)) (cadr (cadr l)) (car l)))))
+  (setq *tf:nstr* 0)
+  (foreach vb vbs
+    (setq a (last vb)
+          f (cadr vb))
+    (while (cdr vb)
+      (setq v (cadr vb)
+            b (if (caddr vb) (caddr vb) f))
+      (if (not (tf:bk-find ubk v 0.03))
+        (if (or (tf:bk-find kbk v 0.03)
+                (and (setq i (tf:bk-find obk v 0.03))
+                     (> (min (tf:off-line (caddr i) v a) (tf:off-line (caddr i) v b)) 0.1)))
+          (setq ubk (tf:bk-add ubk (tf:2d v))
+                u (cons (tf:2d v) u))
+          (if (not (tf:bk-find sk v 0.03))
+            (setq sk (tf:bk-add sk (tf:2d v))
+                  *tf:nstr* (1+ *tf:nstr*)))))
+      (setq a v
+            vb (cdr vb))))
+  (setq *tf:used* (reverse u)
+        *tf:usedbk* ubk))
+
+;; distance of the point P from the endless line through A and B
+(defun tf:off-line (p a b / l)
+  (if (< (setq l (distance (tf:2d a) (tf:2d b))) 1e-9)
+    0.0
+    (/ (abs (- (* (- (car b) (car a)) (- (cadr p) (cadr a)))
+               (* (- (cadr b) (cadr a)) (- (car p) (car a)))))
+       l)))
+
+;; the used points strictly between P and Q on the straight side P-Q, from
+;; P to Q (a corner of another parcel on the side of this one)
+(defun tf:between (p q tol / l c r u x1 x2)
+  (setq l (distance p q)
+        x1 (min (car p) (car q))
+        x2 (max (car p) (car q))
+        c (fix (/ (- x1 0.06) 5.0)))
+  (if (> l 0.1)
+    (while (<= c (fix (/ (+ x2 0.06) 5.0)))
+      (foreach v (cdr (assoc c *tf:usedbk*))
+        (if (and (>= (car v) (- x1 0.05)) (<= (car v) (+ x2 0.05))
+                 (<= (tf:pseg v p q) tol)
+                 (not (member v (mapcar 'cdr r)))
+                 (> (setq u (distance p v)) 0.05)
+                 (> (distance q v) 0.05))
+          (setq r (cons (cons u v) r))))
+      (setq c (1+ c))))
+  (mapcar 'cdr (vl-sort r '(lambda (a b) (< (car a) (car b))))))
+
+;; the sides of the polylines SS between the used points, in the form of
+;; tf:segs: (p q length midpoint ename index). A straight side with vertices
+;; that are not used is one side. A side shared by two parcels is taken once.
+;; tf:find-corners must have run for the same selection.
+(defun tf:sides (ss / i e vb vs st j a b tol r mbk pm d1 d2 add)
+  (setq tol (max 0.03 (tf:get "STR_TOL"))
+        i 0)
+  (repeat (sslength ss)
+    (setq e (ssname ss i)
+          i (1+ i)
+          vb (tf:pl-vb e)
+          vs nil
+          j 0)
+    ;; (x y bulge index used)
+    (foreach v (cdr vb)
+      (setq vs (cons (list (car v) (cadr v) (caddr v) j
+                           (if (tf:bk-find *tf:usedbk* v 0.03) T))
+                     vs)
+            j (1+ j)))
+    (setq vs (reverse vs))
+    (if (and (car vb) vs)
+      (progn
+        (setq st (vl-some '(lambda (v) (if (nth 4 v) v)) vs))
+        (if (null st) (setq st (car vs)))
+        (setq vs (tf:turn vs st)
+              vs (append vs (list (list (car st) (cadr st) 0.0 -1 T))))))
+    (setq a (car vs))
+    (foreach b (cdr vs)
+      (if (or (nth 4 b) (> (abs (caddr a)) 1e-6))
+        (progn
+          (setq add nil)
+          (if (> (abs (caddr a)) 1e-6)
+            (progn
+              (setq d1 (vlax-curve-getDistAtParam e (cadddr a))
+                    d2 (vlax-curve-getDistAtParam e (1+ (cadddr a)))
+                    pm (vlax-curve-getPointAtDist e (/ (+ d1 d2) 2.0))
+                    add (list (list (tf:2d a) (tf:2d b) (- d2 d1) (tf:2d pm) e (cadddr a)))))
+            (progn
+              (setq st (tf:2d a))
+              (foreach c (append (tf:between (tf:2d a) (tf:2d b) tol) (list (tf:2d b)))
+                (setq add (cons (list st c (distance st c)
+                                      (list (/ (+ (car st) (car c)) 2.0)
+                                            (/ (+ (cadr st) (cadr c)) 2.0))
+                                      e (cadddr a))
+                                add)
+                      st c))
+              (setq add (reverse add))))
+          (foreach s add
+            (if (> (caddr s) 0.005)
+              (progn
+                (setq pm (tf:bk-find mbk (cadddr s) 0.04))
+                (if (not (and pm (< (abs (- (caddr pm) (caddr s))) 0.1)))
+                  (setq mbk (tf:bk-add mbk (list (car (cadddr s)) (cadr (cadddr s)) (caddr s)))
+                        r (cons s r))))))
+          (setq a b)))))
+  (reverse r))
+
 ;; whole number of the string S as an integer; nil when S is not a whole
 ;; number ("P41") or is too long for an integer
 (defun tf:whole-int (s)
   (if (and (tf:whole-p s) (< (strlen s) 10)) (atoi s)))
 
-;; decide the numbers of the corner points of the selection.
-;; returns (new . old): two lists of (point number)
+;; decide the numbers of the used corner points of the selection
+;; (tf:find-corners must have run). Returns (keep new dead):
+;;   keep = ((point number) ...) corners whose circle of an earlier run is right
+;;   new  = ((point number) ...) corners that need a circle and a number
+;;   dead = ((number x y ename) ...) circles of an earlier run to erase
 ;; A corner within 0.03 m of a survey point takes its number. The other
-;; corners take the free numbers between the numbers in use, from the
-;; smallest upward: 300 and 305 in use give 301 302 303 304, then the free
-;; numbers of the next gap; when all the gaps are filled the numbers continue
-;; after the largest one. Numbers below the smallest number in use are not
-;; filled; when no number is in use the numbers start at 1.
+;; corners keep the number they have, or take the free numbers between the
+;; numbers in use, from the smallest upward: 300 and 305 in use give 301 302
+;; 303 304, then the free numbers of the next gap; when all the gaps are
+;; filled the numbers continue after the largest one. Numbers below the
+;; smallest number in use are not filled; when no number is in use the
+;; numbers start at 1. No number is given twice.
 ;; Numbers in use: all the survey numbers (of the drawing, or of the TFPICKNO
-;; selection), a corner on them or not, the point numbers already on the
-;; sheet, and the numbers given in this run. Only whole numbers count ("P41"
-;; is ignored). With the answer Sequential the survey numbers are not read
-;; and the gaps are those of the numbers already on the sheet.
+;; selection), a corner on them or not: a survey number without a corner
+;; stays reserved, it is not drawn and not given to another point; and the
+;; numbers of the points that are not selected. Only whole numbers count
+;; ("P41" is ignored). With the answer Sequential the survey numbers are not
+;; used and the gaps are those of the numbers already on the sheet.
+;; A circle of an earlier run inside the box of the selection that no longer
+;; lies on a used corner, nor on a vertex of a parcel that is not selected,
+;; is dead.
 ;; (the command TF does not ask: survey numbers when found, north to south)
-(defun tf:number-points (ss / old keys k all i ord n us hi sv pk hit new mode nh ng na)
-  (foreach q (tf:points-read)
-    (setq keys (cons (tf:key (cdr q) 2) keys)
-          old (cons (list (cdr q) (car q)) old))
-    (if (setq k (tf:whole-int (car q))) (setq us (cons k us))))
+(defun tf:number-points (ss / bb i all obk out dead sv sbk svn mode ord o s no k us hi n
+                            taken keep new rest ns ng na nd nf nx hit)
   (setq i 0)
   (repeat (sslength ss)
-    (foreach p (tf:poly-verts (ssname ss i))
-      (setq k (tf:key p 2))
-      (if (not (member k keys))
-        (setq keys (cons k keys)
-              all (cons p all))))
-    (setq i (1+ i)))
-  (setq all (reverse all))
-  (if all
+    (setq all (append (cdr (tf:pl-vb (ssname ss i))) all)
+          i (1+ i)))
+  (setq bb (tf:bb all)
+        all *tf:used*
+        ns 0 ng 0 na 0 nd 0 nf 0 nx 0)
+  ;; the circles of earlier runs: on a used corner, not selected, or dead
+  (foreach q (tf:points-read)
+    (setq o (list (cadr q) (caddr q) q))
+    (cond
+      ((tf:bk-find *tf:usedbk* o 0.03)
+       (if (tf:bk-find obk o 0.03)
+         (setq dead (cons q dead))
+         (setq obk (tf:bk-add obk o))))
+      ((or (not (tf:in-bb o bb 0.5)) (tf:bk-find *tf:nbbk* o 0.03))
+       (setq out (cons (car q) out)))
+      (T (setq dead (cons q dead)
+               nd (1+ nd)))))
+  (setq all (mapcar '(lambda (p) (list p (caddr (tf:bk-find obk p 0.03)))) all)
+        nf (length (vl-remove-if 'cadr all)))
+  (princ (strcat "\n" (itoa (length all)) " used corner point(s), "
+                 (itoa nf) " without a circle."))
+  (setq sv (vl-remove-if '(lambda (s) (null (caddr s))) (tf:survey)))
+  (if (and sv (> nf 0) (not *tf:quiet*))
     (progn
-      (princ (strcat "\n" (itoa (length all)) " corner point(s) without a number."))
-      (setq pk (if *tf:survey-picked* T)
-            sv (tf:survey))
-      (if (and sv (not *tf:quiet*))
-        (progn
-          (initget "Survey Sequential")
-          (setq mode (getkword "\nPoint numbers [Survey point numbers/Sequential] <Survey>: "))
-          (if (= mode "Sequential") (setq sv nil))))
-      (if (not *tf:quiet*)
-        (progn
-          (initget "S N")
-          (setq ord (getkword "\nOrder of the new numbers [S = as selected / N = north to south] <N>: "))))
-      (if (/= ord "S")
-        (setq all
-          (tf:pick all
-            (vl-sort-i all
-              '(lambda (a b)
-                 (if (equal (cadr a) (cadr b) 0.005)
-                   (< (car a) (car b))
-                   (> (cadr a) (cadr b))))))))
-      ;; all the survey numbers are in use, a corner on them or not
-      (foreach s sv
-        (if (setq k (tf:whole-int (caddr s))) (setq us (cons k us))))
-      (if sv
-        (setq all
-          (mapcar
-            '(lambda (p)
-               (setq hit (vl-some
-                           '(lambda (s)
-                              (if (and (< (abs (- (car s) (car p))) 0.03)
-                                       (< (abs (- (cadr s) (cadr p))) 0.03))
-                                (caddr s)))
-                           sv))
-               (list p hit))
-            all))
-        (setq all (mapcar '(lambda (p) (list p nil)) all)))
-      ;; US = numbers in use, ascending; N = the number given last. The
-      ;; numbers of US up to N are dropped as N grows, so no number is given
-      ;; twice and none in use is given.
-      (setq us (vl-sort us '<)
-            n 0
-            nh 0
-            ng 0
-            na 0)
-      (if us
-        (setq n (car us)
-              hi (car (reverse us))))
-      (foreach x all
-        (if (cadr x)
-          (setq new (cons x new)
-                nh (1+ nh))
-          (progn
-            (setq n (1+ n))
-            (while (and us (<= (car us) n))
-              (if (= (car us) n) (setq n (1+ n)))
-              (setq us (cdr us)))
-            (if (and hi (< n hi))
-              (setq ng (1+ ng))
-              (setq na (1+ na)))
-            (setq new (cons (list (car x) (itoa n)) new)))))
-      (setq new (reverse new))
-      (if sv
-        (princ (strcat "\n" (itoa (length sv)) " survey point number(s) "
-                       (if pk
-                         "from the blocks selected with TFPICKNO."
-                         "read from the drawing."))))
-      (princ (strcat "\n" (itoa nh) " corner point(s) took a survey number, "
-                     (itoa ng) " took a free number between the numbers in use, "
-                     (itoa na)
-                     (if hi
-                       " numbered after the largest number."
-                       " numbered from 1 (no number in use).")))
-      (if (and sv (= nh 0))
-        (princ "\nNo corner point lies on a survey point block (tolerance 0.03 m)."))))
-  (cons new (reverse old)))
+      (initget "Survey Sequential")
+      (setq mode (getkword "\nPoint numbers [Survey point numbers/Sequential] <Survey>: "))
+      (if (= mode "Sequential") (setq sv nil))))
+  (if (and (> nf 0) (not *tf:quiet*))
+    (progn
+      (initget "S N")
+      (setq ord (getkword "\nOrder of the new numbers [S = as selected / N = north to south] <N>: "))))
+  (if (/= ord "S")
+    (setq all
+      (tf:pick all
+        (vl-sort-i all
+          '(lambda (a b)
+             (if (equal (cadr (car a)) (cadr (car b)) 0.005)
+               (< (car (car a)) (car (car b)))
+               (> (cadr (car a)) (cadr (car b)))))))))
+  (setq sbk (tf:bk-make sv)
+        svn (mapcar 'caddr sv))
+  ;; first the corners on a survey point
+  (foreach x all
+    (setq s (tf:bk-find sbk (car x) 0.03)
+          no (caddr s))
+    (cond
+      ((and no (not (member no taken)) (not (member no out)))
+       (setq taken (cons no taken)
+             ns (1+ ns)
+             hit (cons (list (car x) (cadr x) no) hit)))
+      (T
+       (if no (setq nx (1+ nx)))
+       (setq rest (cons x rest)))))
+  ;; then the corners whose old number is still free
+  (setq all (reverse rest)
+        rest nil)
+  (foreach x all
+    (setq no (car (cadr x)))
+    (if (and no (not (member no taken)) (not (member no out)) (not (member no svn)))
+      (setq taken (cons no taken)
+            hit (cons (list (car x) (cadr x) no) hit))
+      (setq rest (cons x rest))))
+  ;; US = numbers in use, ascending; N = the number given last. The numbers
+  ;; of US up to N are dropped as N grows, so no number is given twice and
+  ;; none in use is given
+  (foreach q (append taken out svn)
+    (if (setq k (tf:whole-int q)) (setq us (cons k us))))
+  (setq us (vl-sort us '<)
+        n 0)
+  (if us
+    (setq n (car us)
+          hi (last us)))
+  (foreach x (reverse rest)
+    (setq n (1+ n))
+    (while (and us (<= (car us) n))
+      (if (= (car us) n) (setq n (1+ n)))
+      (setq us (cdr us)))
+    (if (and hi (< n hi)) (setq ng (1+ ng)) (setq na (1+ na)))
+    (setq hit (cons (list (car x) (cadr x) (itoa n)) hit)))
+  (foreach x hit
+    (cond
+      ((null (cadr x)) (setq new (cons (list (car x) (caddr x)) new)))
+      ((= (car (cadr x)) (caddr x)) (setq keep (cons (list (car x) (caddr x) (cadr x)) keep)))
+      (T (setq new (cons (list (car x) (caddr x)) new)
+               dead (cons (cadr x) dead)))))
+  (setq n 0
+        k nil)
+  (foreach q svn
+    (if (not (or (member q taken) (member q out) (member q k)))
+      (setq n (1+ n)
+            k (cons q k))))
+  (princ (strcat "\nPoints: " (itoa ns) " corner(s) with a survey number, "
+                 (itoa ng) " new free number(s) between the numbers in use, "
+                 (itoa na)
+                 (if hi " new number(s) after the largest one, " " new number(s) from 1, ")
+                 (itoa (- (length *tf:used*) ns ng na)) " kept their number."
+                 "\n" (itoa *tf:nstr*) " vertex(es) on a straight side left out, "
+                 (itoa n) " survey number(s) without a corner kept reserved, "
+                 (itoa nd) " old circle(s) without a corner erased."))
+  (if (> nx 0)
+    (princ (strcat "\n" (itoa nx) " corner(s) lie on a survey point whose number is already used by another point; they got a free number.")))
+  (if (and sv (= ns 0))
+    (princ "\nNo corner point lies on a survey point block (tolerance 0.03 m)."))
+  (list keep new dead))
 
-;; vertices of a polyline as list of (x y)
-(defun tf:poly-verts (e / r)
-  (foreach d (entget e)
-    (if (= (car d) 10)
-      (setq r (cons (list (cadr d) (caddr d)) r))))
-  (reverse r))
+;; erase the point circles LST = ((number x y ename) ...) and the number text
+;; that belongs to each: the same number, not farther than 20 text heights
+(defun tf:erase-points (lst / ss i e k d c no)
+  (if lst
+    (progn
+      (foreach q lst (entdel (cadddr q)))
+      (if (setq ss (ssget "_X" '((0 . "TEXT") (-3 ("TAFNISH")))))
+        (progn
+          (setq i 0)
+          (repeat (sslength ss)
+            (setq e (ssname ss i)
+                  i (1+ i)
+                  k (tf:xdget e))
+            (if (and k (wcmatch k "G-PTNO:*"))
+              (progn
+                (setq d (entget e)
+                      c (tf:2d (cdr (assoc 11 d)))
+                      no (substr k 8))
+                (if (vl-some '(lambda (q)
+                                (and (= (car q) no)
+                                     (<= (distance c (list (cadr q) (caddr q)))
+                                         (* 20.0 (cdr (assoc 40 d))))))
+                             lst)
+                  (entdel e))))))))))
 
 ;; place one point number; 1 = clear place found
 (defun tf:place-pt (p str r h0 lay col / h w g d0 c bx done best k)
@@ -1827,11 +2412,13 @@
   (princ "\nSelect parcel boundaries (polylines): ")
   (if (setq ss (tf:sel-parcels))
     (progn
+      (tf:find-corners ss)
       (setq np (tf:number-points ss))
-      (if (car np)
+      (tf:erase-points (caddr np))
+      (if (cadr np)
         (progn
-          (tf:obst (tf:segs ss))
-          (tf:make-points (car np))
+          (tf:obst (tf:sides ss))
+          (tf:make-points (cadr np))
           (tf:report))
         (princ "\nAll corner points of the selection are already numbered."))))
   (tf:end))
@@ -2271,28 +2858,57 @@
 ;;;  with TFDASH; a line that was dashed stays dashed when it is drawn again.
 ;;; ===========================================================================
 
-;; erase the boundary lines drawn before on the sides SEGS (and the single
-;; sides made by older TFDASH runs); returns the keys of the dashed ones
-(defun tf:erase-links (segs / keys ss i e k m dk)
-  (foreach s segs
-    (setq keys (cons (tf:key (cadddr s) 2) keys)))
-  (if (setq ss (ssget "_X" '((0 . "LWPOLYLINE") (-3 ("TAFNISH")))))
+;; erase the boundary lines drawn before on the sides SEGS of the selection SS
+;; (and the single sides made by older TFDASH runs), and the ones inside the
+;; box of the selection that lie on no parcel any more. Returns the middle
+;; points of the dashed ones
+(defun tf:erase-links (ss segs / sx i e k m a b bb nb dk)
+  ;; the register holds the selected sides and nothing else
+  (tf:grid-init (tf:mm 8.0))
+  (tf:reg-segs segs)
+  (setq bb (tf:segbb segs)
+        nb (mapcar '(lambda (vb) (tf:vs-pts (cdr vb) T)) (car (tf:around ss bb))))
+  (if (setq sx (ssget "_X" '((0 . "LWPOLYLINE") (-3 ("TAFNISH")))))
     (progn
       (setq i 0)
-      (repeat (sslength ss)
-        (setq e (ssname ss i)
+      (repeat (sslength sx)
+        (setq e (ssname sx i)
               i (1+ i)
               k (tf:xdget e))
         (if (member k '("G-LINK" "B-SIDE"))
           (progn
-            (setq m (tf:key (vlax-curve-getPointAtParam e 0.5) 2))
-            (if (member m keys)
+            (setq m (tf:2d (vlax-curve-getPointAtParam e 0.5))
+                  a (tf:2d (vlax-curve-getStartPoint e))
+                  b (tf:2d (vlax-curve-getEndPoint e)))
+            (if (or (and (tf:on-reg m) (tf:on-reg a) (tf:on-reg b))
+                    ;; the register holds a curved side as chords only
+                    (vl-some '(lambda (s)
+                                (and (tf:arc-p s) (< (distance m (cadddr s)) 0.1)))
+                             segs)
+                    (and (= k "G-LINK")
+                         (tf:in-bb m bb 0.5)
+                         (not (vl-some '(lambda (p)
+                                          (and (tf:in-bb m (tf:bb p) 0.1)
+                                               (< (tf:clear m p) 0.1)))
+                                       nb))))
               (progn
                 (setq k (cdr (assoc 6 (entget e))))
                 (if (and k (= (strcase k) "DASHED"))
                   (setq dk (cons m dk)))
                 (entdel e))))))))
   dk)
+
+;; T when the point P lies on a registered line (0.06 m)
+(defun tf:on-reg (p)
+  (not (tf:free (tf:rect (- (car p) 0.06) (- (cadr p) 0.06) (+ (car p) 0.06) (+ (cadr p) 0.06)))))
+
+;; T when one of the points DK lies on the side S
+(defun tf:dash-p (s dk)
+  (vl-some '(lambda (m)
+              (if (tf:arc-p s)
+                (< (distance m (cadddr s)) 0.1)
+                (< (tf:pseg m (car s) (cadr s)) 0.06)))
+           dk))
 
 ;; on the model sheet the closed outlines are on the area layer; the ones
 ;; of SS that are on the boundary layer are moved there. Returns how many.
@@ -2344,8 +2960,8 @@
                (tf:2d (vlax-curve-getPointAtDist e (- (+ d1 d) (* rr ph))))
                (if (< cr 0.0) b (- b))))))))
 
-;; draw the boundary lines of the sides SEGS; DK = keys of the sides that
-;; were dashed before
+;; draw the boundary lines of the sides SEGS; DK = middle points of the lines
+;; that were dashed before
 (defun tf:link-sides (ss segs dk / r lay n nd ns g)
   (princ "\nBoundary lines between the points ...")
   (setq r (tf:h "R_PT")
@@ -2360,7 +2976,7 @@
                       (list (car (cadr g)) (cadr (cadr g)) 0.0 0.0 0.0))
                 lay nil "G-LINK")
         (setq n (1+ n))
-        (if (and (member (tf:key (cadddr s) 2) dk)
+        (if (and (tf:dash-p s dk)
                  (tf:edge-look (entlast) T))
           (setq nd (1+ nd))))
       (setq ns (1+ ns))))
@@ -2379,8 +2995,978 @@
   (princ "\nSelect the parcels (closed polylines): ")
   (if (setq ss (tf:sel-parcels))
     (progn
-      (setq segs (tf:segs ss))
-      (tf:link-sides ss segs (tf:erase-links segs))))
+      (tf:find-corners ss)
+      (setq segs (tf:sides ss))
+      (tf:link-sides ss segs (tf:erase-links ss segs))))
+  (tf:end))
+
+;;; ===========================================================================
+;;;  buildings and sheds (BRIX)
+;;;
+;;;  Read from the layers "Buildings" and "Stores-Brix-Well-Cave". A closed
+;;;  polyline is a shape. Open lines are joined into closed shapes: ends that
+;;;  meet, ends that meet the middle of another line, ends that stop on the
+;;;  same point circle (the finished sheets cut the walls there), ends on two
+;;;  neighbouring circles when the short wall between them is cut away, and
+;;;  two loose ends not farther than BLD_GAP from each other.
+;;;    building  shape on the layer Buildings: the words "building" and
+;;;              "existing", hatch DOTS
+;;;    shed      shape with the word "brix" or with a ZIGZAG hatch in it:
+;;;              the word "brix", hatch ZIGZAG
+;;;  A shape on the layer Stores-Brix-Well-Cave without such a word or hatch
+;;;  may be a well, a store or a cave: it is only marked on TF-CHECK.
+;;;  The press sign (an S across the wall, always at the same angle, 2.5 m
+;;;  long at 1:1000) says that the building belongs to the parcel it stands
+;;;  in: half of it lies in the building, half in the yard of the parcel.
+;;;  A building that enters another parcel by more than BLD_TOL gets no sign
+;;;  and is marked on TF-CHECK; one outside all parcels is only marked.
+;;;  Words, hatches and signs that are already in the drawing are kept and not
+;;;  written again. The lines of the drawing are never changed or erased; the
+;;;  outline is drawn only when it was open or on the other layer.
+;;; ===========================================================================
+
+;; T when the string S holds the word W (\U+XXXX codes). The drawing may give
+;; the word as codes or as real letters.
+(defun tf:word-in (s w / f)
+  (if (null (setq f (cdr (assoc w *tf:words*))))
+    (progn
+      (setq f (vl-catch-all-apply 'read (list (strcat "\"" w "\""))))
+      (setq f (if (= (type f) 'STR) (list w f) (list w))
+            *tf:words* (cons (cons w f) *tf:words*))))
+  (vl-some '(lambda (x) (vl-string-search x s)) f))
+
+;; N points on the way from P to Q (P not, Q not) of a side with the bulge B
+(defun tf:arc-pts (p q b n / c h m a0 rr th cx i r)
+  (setq c (distance (tf:2d p) (tf:2d q)))
+  (if (and (> (abs b) 1e-6) (> c 1e-9))
+    (progn
+      (setq h (/ (* c (- 1.0 (* b b))) (* 4.0 b))
+            m (list (/ (+ (car p) (car q)) 2.0) (/ (+ (cadr p) (cadr q)) 2.0))
+            cx (list (- (car m) (* h (/ (- (cadr q) (cadr p)) c)))
+                     (+ (cadr m) (* h (/ (- (car q) (car p)) c))))
+            rr (distance cx (tf:2d p))
+            a0 (angle cx (tf:2d p))
+            th (* 4.0 (atan b))
+            i 1)
+      (repeat n
+        (setq r (cons (polar cx (+ a0 (/ (* th i) (1+ n))) rr) r)
+              i (1+ i)))
+      (reverse r))))
+
+;; the outline of the vertices VS = ((x y bulge) ...) as a point list
+(defun tf:vs-pts (vs cl / a r)
+  (setq a (car vs))
+  (foreach v (append (cdr vs) (if cl (list (car vs))))
+    (setq r (append (reverse (tf:arc-pts a v (caddr a) 5)) (cons (tf:2d a) r))
+          a v))
+  (if (not cl) (setq r (cons (tf:2d a) r)))
+  (reverse r))
+
+;; length along the vertices VS (curved sides: their points)
+(defun tf:vs-len (vs / a s)
+  (setq vs (tf:vs-pts vs nil)
+        a (car vs)
+        s 0.0)
+  (foreach p (cdr vs)
+    (setq s (+ s (distance a p))
+          a p))
+  s)
+
+;; the vertices VS run backwards
+(defun tf:vs-rev (vs / r b)
+  (setq b 0.0)
+  ;; the bulge of a side moves to its other end and changes its sign
+  (while vs
+    (setq r (cons (list (car (car vs)) (cadr (car vs)) (- b)) r)
+          b (caddr (car vs))
+          vs (cdr vs)))
+  r)
+
+;; the lines of the layer LAY near the box BB: ((closed (x y bulge) ...) ...).
+;; Double lines count once; what TAFNISH drew is not read.
+(defun tf:bld-lines (lay bb / ss i e d ty vb a r len mid keep k dup)
+  (if (setq ss (ssget "_X" (list '(0 . "LWPOLYLINE,LINE,ARC") (cons 8 lay) '(410 . "Model"))))
+    (progn
+      (setq i 0)
+      (repeat (sslength ss)
+        (setq e (ssname ss i)
+              i (1+ i)
+              d (entget e)
+              ty (cdr (assoc 0 d))
+              vb (cond
+                   ((tf:xdget e) nil)
+                   ((= ty "LWPOLYLINE") (tf:pl-vb e))
+                   ((= ty "LINE")
+                    (list nil
+                          (append (tf:2d (cdr (assoc 10 d))) '(0.0))
+                          (append (tf:2d (cdr (assoc 11 d))) '(0.0))))
+                   (T
+                    (setq a (- (cdr (assoc 51 d)) (cdr (assoc 50 d)))
+                          a (if (<= a 0.0) (+ a (* 2.0 pi)) a)
+                          a (/ a 4.0))
+                    (list nil
+                          (append (tf:2d (vlax-curve-getStartPoint e))
+                                  (list (/ (sin a) (cos a))))
+                          (append (tf:2d (vlax-curve-getEndPoint e)) '(0.0))))))
+        (if (and (cddr vb)
+                 (tf:bb-touch (tf:bb (cdr vb)) bb 30.0)
+                 (> (setq len (vlax-curve-getDistAtParam e (vlax-curve-getEndParam e))) 0.02))
+          (setq mid (tf:2d (vlax-curve-getPointAtDist e (/ len 2.0)))
+                r (cons (list len mid vb) r))))
+      ;; doubles: the same length, the same middle or (closed) the same centre
+      (setq r (tf:pick r (vl-sort-i r '(lambda (a b) (< (car a) (car b))))))
+      (foreach x r
+        (setq vb (caddr x)
+              mid (if (car vb) (tf:centroid (cdr vb)) (cadr x))
+              k keep
+              dup nil)
+        (while (and k (not dup) (< (- (car x) (car (car k))) 0.03))
+          (if (and (eq (null (car vb)) (null (car (caddr (car k)))))
+                   (< (distance mid (cadr (car k))) 0.05))
+            (setq dup T))
+          (setq k (cdr k)))
+        (if (not dup) (setq keep (cons (list (car x) mid vb) keep))))
+      (mapcar 'caddr (reverse keep)))))
+
+;; place of the point P on the side A-B with the bulge BU: the part of the
+;; side (0 .. 1) before it, or nil when P is farther than TOL from it
+(defun tf:on-seg (p a b bu tol / l u h c cx rr th f)
+  (setq a (tf:2d a)
+        b (tf:2d b)
+        p (tf:2d p)
+        l (distance a b))
+  (cond
+    ((< l 1e-6) nil)
+    ((< (abs bu) 1e-6)
+     (setq u (/ (+ (* (- (car p) (car a)) (- (car b) (car a)))
+                   (* (- (cadr p) (cadr a)) (- (cadr b) (cadr a))))
+                (* l l)))
+     (if (and (> u 0.0) (< u 1.0) (<= (tf:pseg p a b) tol)) u))
+    (T
+     (setq h (/ (* l (- 1.0 (* bu bu))) (* 4.0 bu))
+           cx (list (- (/ (+ (car a) (car b)) 2.0) (* h (/ (- (cadr b) (cadr a)) l)))
+                    (+ (/ (+ (cadr a) (cadr b)) 2.0) (* h (/ (- (car b) (car a)) l))))
+           rr (distance cx a)
+           th (* 4.0 (atan bu)))
+     (if (<= (abs (- (distance cx p) rr)) tol)
+       (progn
+         (setq c (- (angle cx p) (angle cx a)))
+         (if (> th 0.0)
+           (while (< c 0.0) (setq c (+ c (* 2.0 pi))))
+           (while (> c 0.0) (setq c (- c (* 2.0 pi)))))
+         (setq f (/ c th))
+         (if (and (> f 0.0) (< f 1.0)) f))))))
+
+;; cut the open line VS at the ends PTS of other lines that lie on it
+(defun tf:bld-cut (vs pts tol / bb near a b out cur cuts f f0 th w)
+  (setq bb (tf:bb (tf:vs-pts vs nil)))
+  (foreach p pts
+    (if (and (tf:in-bb p bb tol)
+             (> (distance (tf:2d p) (tf:2d (car vs))) tol)
+             (> (distance (tf:2d p) (tf:2d (last vs))) tol))
+      (setq near (cons (tf:2d p) near))))
+  (if (null near)
+    (list vs)
+    (progn
+      (setq a (car vs)
+            cur (list a))
+      (while (setq vs (cdr vs))
+        (setq b (car vs)
+              cuts nil
+              f0 0.0
+              th (atan (caddr a)))
+        (foreach p near
+          (if (and (> (distance p (tf:2d a)) tol)
+                   (> (distance p (tf:2d b)) tol)
+                   (setq f (tf:on-seg p a b (caddr a) tol))
+                   (not (vl-some '(lambda (x) (< (distance p (cdr x)) tol)) cuts)))
+            (setq cuts (cons (cons f p) cuts))))
+        (foreach x (vl-sort cuts '(lambda (m n) (< (car m) (car n))))
+          (setq f (* (- (car x) f0) th)
+                f0 (car x)
+                w (car cur)
+                cur (cons (list (car w) (cadr w) (/ (sin f) (cos f))) (cdr cur))
+                out (cons (reverse (cons (append (cdr x) '(0.0)) cur)) out)
+                cur (list (append (cdr x) '(0.0)))))
+        (setq f (* (- 1.0 f0) th)
+              w (car cur)
+              cur (cons b (cons (list (car w) (cadr w) (/ (sin f) (cos f))) (cdr cur))))
+        ;; another line ends on this vertex
+        (if (and (cdr vs)
+                 (vl-some '(lambda (p) (<= (distance p (tf:2d b)) tol)) near))
+          (setq out (cons (reverse cur) out)
+                cur (list b)))
+        (setq a b))
+      (reverse (cons (reverse cur) out)))))
+
+;; how many lines of ED = ((from to vertices) ...) end on every point:
+;; list of (point . count)
+(defun tf:bld-deg (ed / r x)
+  (foreach e ed
+    (foreach n (list (car e) (cadr e))
+      (setq r (if (setq x (assoc n r))
+                (subst (cons n (1+ (cdr x))) x r)
+                (cons (cons n 1) r)))))
+  r)
+
+;; the point circles near BB: ((x y radius) ...); of two at the same place
+;; the one that TAFNISH did not draw, so that every run gives the same shapes
+(defun tf:bld-hubs (bb / ss i e d c r bk al)
+  (if (setq ss (ssget "_X" (list '(0 . "CIRCLE,ARC") (cons 8 (tf:lay "PT")) '(410 . "Model"))))
+    (progn
+      (setq i 0)
+      (repeat (sslength ss)
+        (setq e (ssname ss i)
+              i (1+ i)
+              d (entget e)
+              c (cdr (assoc 10 d)))
+        (if (tf:in-bb c bb 1.0)
+          (progn
+            (setq c (list (car c) (cadr c) (cdr (assoc 40 d))))
+            (if (tf:xdget e) (setq al (cons c al)) (setq r (cons c r))))))
+      (setq al (append r al)
+            r nil)
+      (foreach c al
+        (if (not (tf:bk-find bk c 0.03))
+          (setq bk (tf:bk-add bk c)
+                r (cons c r))))))
+  r)
+
+;; join the open lines OPN = ((x y bulge) ...) lists into closed shapes.
+;; Returns (shapes loose): shapes = vertex lists (x y bulge), loose = a point
+;; on every group of lines that did not give a closed shape
+(defun tf:bld-join (opn bb / tol ends ed nd nn deg fr hubs c g q p k n ta tb x mid used
+                            pr out he h tw a al best st run seen face shapes loose grp go b)
+  (setq tol 0.05
+        nn 0)
+  (foreach vs opn (setq ends (cons (car vs) (cons (last vs) ends))))
+  ;; the points where lines meet; ED = ((from to vertices) ...)
+  (foreach vs opn
+    (foreach w (tf:bld-cut vs ends tol)
+      (setq p nil)
+      (foreach v (list (car w) (last w))
+        (if (setq q (tf:bk-find nd v tol))
+          (setq p (cons (caddr q) p))
+          (setq nd (tf:bk-add nd (list (car v) (cadr v) nn))
+                p (cons nn p)
+                nn (1+ nn))))
+      (if (or (/= (car p) (cadr p)) (cddr w))
+        (setq ed (cons (list (cadr p) (car p) w) ed)))))
+  ;; loose ends: (point x y vertex-before bulge)
+  (setq deg (tf:bld-deg ed))
+  (foreach e ed
+    (setq x (caddr e))
+    (if (= 1 (cdr (assoc (car e) deg)))
+      (setq fr (cons (list (car e) (car x) (cadr x) (caddr (car x))) fr)))
+    (if (= 1 (cdr (assoc (cadr e) deg)))
+      (setq x (tf:vs-rev x)
+            fr (cons (list (cadr e) (car x) (cadr x) (caddr (car x))) fr))))
+  ;; every loose end belongs to the point circle it fits best; the ends that
+  ;; stop on the same circle are joined in its centre
+  (setq hubs (tf:bld-hubs bb))
+  (foreach f fr
+    (setq b nil
+          q (cadr f))
+    (foreach c hubs
+      (if (and (<= (abs (- (car q) (car c))) (+ (caddr c) 0.12))
+               (< (setq k (abs (- (distance (tf:2d q) (tf:2d c)) (caddr c)))) 0.12)
+               (or (null b) (< k (car b))))
+        (setq b (cons k c))))
+    (if b
+      (setq he (if (setq x (assoc (cdr b) he))
+                 (subst (cons (car x) (cons f (cdr x))) x he)
+                 (cons (list (cdr b) f) he)))))
+  (foreach w (reverse he)
+    (setq c (car w)
+          g (cdr w))
+    (if (cdr g)
+      (progn
+        (foreach f g
+          (setq ed (cons (list (car f) nn
+                               (list (append (tf:2d (cadr f)) '(0.0)) (append (tf:2d c) '(0.0))))
+                         ed)
+                fr (vl-remove f fr)))
+        (setq nn (1+ nn)))
+      ;; one end alone on a circle: a short wall that begins here may be cut
+      ;; away as a whole, up to the next circle
+      (if g
+        (setq fr (subst (append (car g) (list (append (tf:2d c) (list (caddr c))))) (car g) fr)))))
+  ;; the other loose ends, the nearest two first
+  (setq g fr)
+  (while g
+    (setq ta (car g)
+          g (cdr g))
+    (foreach f g
+      (setq k (distance (tf:2d (cadr ta)) (tf:2d (cadr f)))
+            a (nth 4 ta)
+            b (nth 4 f))
+      (cond
+        ((<= k (tf:get "BLD_GAP")) (setq pr (cons (list k ta f) pr)))
+        ((and a b
+              (<= (- (setq k (distance (tf:2d a) (tf:2d b))) (caddr a) (caddr b))
+                  (tf:get "BLD_GAP")))
+         (setq pr (cons (list k ta f (list (append (tf:2d a) '(0.0)) (append (tf:2d b) '(0.0))))
+                        pr))))))
+  (foreach w (vl-sort pr '(lambda (m n) (< (car m) (car n))))
+    (setq ta (cadr w)
+          tb (caddr w))
+    (if (not (or (member (car ta) used) (member (car tb) used)))
+      (progn
+        (setq used (cons (car ta) (cons (car tb) used))
+              mid (cadddr w))
+        ;; the corner that both straight walls point to
+        (if (and (null mid)
+                 (< (abs (cadddr ta)) 1e-6) (< (abs (cadddr tb)) 1e-6)
+                 (setq x (inters (tf:2d (cadr ta)) (tf:2d (caddr ta))
+                                 (tf:2d (cadr tb)) (tf:2d (caddr tb)) nil))
+                 (<= (distance x (tf:2d (cadr ta))) (tf:get "BLD_GAP"))
+                 (<= (distance x (tf:2d (cadr tb))) (tf:get "BLD_GAP")))
+          (setq mid (list (append (tf:2d x) '(0.0)))))
+        (setq ed (cons (list (car ta) (car tb)
+                             (append (list (append (tf:2d (cadr ta)) '(0.0)))
+                                     mid
+                                     (list (append (tf:2d (cadr tb)) '(0.0)))))
+                       ed)))))
+  ;; lines that end nowhere belong to no shape
+  (setq go T
+        al ed)
+  (while go
+    (setq deg (tf:bld-deg ed)
+          k (length ed)
+          ed (vl-remove-if
+               '(lambda (e) (or (= 1 (cdr (assoc (car e) deg))) (= 1 (cdr (assoc (cadr e) deg)))))
+               ed)
+          go (< (length ed) k)))
+  (setq al (vl-remove-if '(lambda (e) (member e ed)) al))
+  ;; groups of such lines: ((points ...) length place)
+  (foreach e al
+    (setq a (list (list (car e) (cadr e))
+                  (tf:vs-len (caddr e))
+                  (tf:2d (car (caddr e))))
+          b nil)
+    (foreach w grp
+      (if (or (member (car e) (car w)) (member (cadr e) (car w)))
+        (setq a (list (append (car w) (car a)) (+ (cadr w) (cadr a)) (caddr w)))
+        (setq b (cons w b))))
+    (setq grp (cons a b)))
+  ;; every line in both directions: (number from to vertices); the other
+  ;; direction of number H is H+1 (H even) or H-1
+  (setq h 0
+        he nil)
+  (foreach e ed
+    (setq he (cons (list h (car e) (cadr e) (caddr e))
+                   (cons (list (1+ h) (cadr e) (car e) (tf:vs-rev (caddr e))) he))
+          h (+ h 2)))
+  ;; OUT = (point (direction . line) ...) of the lines that leave a point
+  (foreach e he
+    (setq x (cadddr e)
+          al (- (angle (tf:2d (car x)) (tf:2d (cadr x))) (* 2.0 (atan (caddr (car x)))))
+          al (rem (+ al (* 4.0 pi)) (* 2.0 pi))
+          out (if (setq q (assoc (cadr e) out))
+                (subst (cons (car q) (cons (cons al e) (cdr q))) q out)
+                (cons (list (cadr e) (cons al e)) out))))
+  ;; walk round every face with the face on the left hand
+  (foreach e he
+    (if (not (member (car e) seen))
+      (progn
+        (setq st e
+              face nil
+              run T)
+        (while run
+          (setq seen (cons (car st) seen)
+                x (cadddr st)
+                face (append (cdr (reverse x)) face)
+                tw (if (= 0 (rem (car st) 2)) (1+ (car st)) (1- (car st)))
+                q (cdr (assoc (caddr st) out))
+                al (car (vl-some '(lambda (w) (if (= (car (cdr w)) tw) w)) q))
+                best nil)
+          ;; the next line clockwise from the way back
+          (foreach w q
+            (setq k (- al (car w))
+                  k (if (<= k 1e-9) (+ k (* 2.0 pi)) k)
+                  k (if (= (car (cdr w)) tw) 10.0 k))
+            (if (or (null best) (< k (car best))) (setq best (cons k (cdr w)))))
+          (setq st (cdr best))
+          (if (member (car st) seen) (setq run nil)))
+        (setq face (reverse face))
+        (if (and (cdr face)
+                 (tf:ccw (setq q (tf:vs-pts face T)))
+                 (> (tf:area q) 0.01))
+          (setq shapes (cons face shapes)
+                used (cons (caddr e) used))))))
+  (foreach w grp
+    (if (> (cadr w) 6.0) (setq loose (cons (caddr w) loose))))
+  (list shapes loose))
+
+;; area inside the outline PTS
+(defun tf:area (pts / b p s)
+  (setq b (car pts)
+        p (last pts)
+        s 0.0)
+  (foreach q pts
+    (setq s (+ s (- (* (- (car p) (car b)) (- (cadr q) (cadr b)))
+                    (* (- (car q) (car b)) (- (cadr p) (cadr b)))))
+          p q))
+  (abs (/ s 2.0)))
+
+;; the shapes of the layer LAY near BB: (shapes loose small);
+;; each shape (vertices outline area centre original), original = T when it
+;; is a closed polyline of the drawing
+(defun tf:bld-shapes (lay bb / cl op r j c n keep in g)
+  (foreach vb (tf:bld-lines lay bb)
+    (cond
+      ((car vb) (setq cl (cons (list (cdr vb) T) cl)))
+      ;; one line whose own ends meet
+      ((and (cddr (cdr vb))
+            (<= (distance (tf:2d (cadr vb)) (tf:2d (last vb))) (tf:get "BLD_GAP")))
+       (setq cl (cons (list (if (< (distance (tf:2d (cadr vb)) (tf:2d (last vb))) 0.02)
+                              (reverse (cdr (reverse (cdr vb))))
+                              (cdr vb))
+                            nil)
+                      cl)))
+      (T (setq op (cons (cdr vb) op)))))
+  (foreach x cl
+    (setq c (tf:vs-pts (car x) T))
+    (if (cddr c) (setq r (cons (list (car x) c (tf:area c) (tf:centroid c) (cadr x)) r))))
+  ;; open lines that lie on a closed outline add nothing
+  (foreach s r
+    (setq g (tf:bb (cadr s)))
+    (setq op (vl-remove-if
+               '(lambda (vs)
+                  (and (tf:in-bb (car vs) g 0.05)
+                       (tf:in-bb (last vs) g 0.05)
+                       (vl-every '(lambda (p) (< (tf:clear p (cadr s)) 0.05))
+                                 (tf:vs-pts vs nil))))
+               op)))
+  (setq j (tf:bld-join (reverse op) bb))
+  (foreach vs (car j)
+    (setq c (tf:vs-pts vs T)
+          r (cons (list vs c (tf:area c) (tf:centroid c) nil) r)))
+  ;; the largest first; a shape inside a larger one is a part of it
+  (setq r (tf:pick r (vl-sort-i r '(lambda (a b) (> (caddr a) (caddr b)))))
+        n 0)
+  (foreach s r
+    (if (< (caddr s) (tf:get "BLD_MIN"))
+      (setq n (1+ n))
+      (progn
+        (setq c (tf:inner (cadr s))
+              in nil)
+        (foreach k keep
+          (if (and (not in) (tf:in-bb c (tf:bb (cadr k)) 0.0) (tf:inside c (cadr k)))
+            (setq in T)))
+        (if (not in) (setq keep (cons s keep))))))
+  (list (reverse keep) (cadr j) n))
+
+;; the words of the drawing near BB: ((centre text layer) ...), not the ones
+;; that TAFNISH wrote on the buildings
+(defun tf:bld-texts (bb / ss i e d k a b r lays l)
+  (if (setq ss (ssget "_X" '((0 . "TEXT,MTEXT") (410 . "Model"))))
+    (progn
+      (setq i 0)
+      (repeat (sslength ss)
+        (setq e (ssname ss i)
+              i (1+ i)
+              d (entget e)
+              k (tf:xdget e)
+              l (cdr (assoc 8 d)))
+        (if (null (assoc l lays)) (setq lays (cons (cons l (tf:hidden l)) lays)))
+        (if (and (null k)
+                 (not (cdr (assoc l lays)))
+                 (tf:in-bb (cdr (assoc 10 d)) bb 5.0)
+                 (not (vl-catch-all-error-p
+                        (vl-catch-all-apply 'vla-GetBoundingBox
+                          (list (vlax-ename->vla-object e) 'a 'b)))))
+          (setq a (vlax-safearray->list a)
+                b (vlax-safearray->list b)
+                r (cons (list (list (/ (+ (car a) (car b)) 2.0) (/ (+ (cadr a) (cadr b)) 2.0))
+                              (tf:ent-text d)
+                              l)
+                        r))))))
+  r)
+
+;; the hatches DOTS and ZIGZAG near BB: ((pattern box outline) ...), one for
+;; every boundary of a hatch
+(defun tf:bld-hatches (bb / ss i e d r pat cur pl on ty)
+  (if (setq ss (ssget "_X" '((0 . "HATCH") (2 . "DOTS,ZIGZAG") (410 . "Model"))))
+    (progn
+      (setq i 0)
+      (repeat (sslength ss)
+        (setq e (ssname ss i)
+              i (1+ i)
+              d (entget e)
+              pat (strcase (cdr (assoc 2 d)))
+              cur nil
+              on nil)
+        (if (null (tf:xdget e))
+          (foreach x d
+            (cond
+              ((member (car x) '(92 75))
+               (if (cddr cur) (setq r (cons (list pat (tf:bb cur) cur) r)))
+               (setq cur nil
+                     on (= (car x) 92)
+                     pl (if on (/= 0 (logand 2 (cdr x))))
+                     ty 1))
+              ((and on (not pl) (= (car x) 72)) (setq ty (cdr x)))
+              ;; straight edges and polylines; the centre of an arc is left out
+              ((and on (= (car x) 10) (or pl (= ty 1)))
+               (setq cur (cons (tf:2d (cdr x)) cur)))))))))
+  (vl-remove-if-not '(lambda (x) (tf:bb-touch (cadr x) bb 0.0)) r))
+
+;; the press signs of the drawing: middle points
+(defun tf:bld-signs (bb / ss i e p r)
+  (if (setq ss (ssget "_X" (list '(0 . "LWPOLYLINE") (cons 8 (tf:lay "PRESS")) '(410 . "Model"))))
+    (progn
+      (setq i 0)
+      (repeat (sslength ss)
+        (setq e (ssname ss i)
+              i (1+ i))
+        (if (null (tf:xdget e))
+          (progn
+            (setq p (tf:2d (vlax-curve-getPointAtParam e (/ (vlax-curve-getEndParam e) 2.0))))
+            (if (tf:in-bb p bb 2.0) (setq r (cons p r))))))))
+  r)
+
+;; T when the hatch boundary H = (pattern box outline) covers the shape with
+;; the outline PTS, the area A and the inner point C
+(defun tf:bld-covers (h pts a c)
+  (and (tf:in-bb c (cadr h) 0.0)
+       (> (tf:area (caddr h)) (* 0.5 a))
+       (tf:inside c (caddr h))))
+
+;; the parcel of the shape with the outline PTS. PCS = ((box outline area
+;; selected) ...), the selected parcels first. Returns (status parcel):
+;; "IN" = in the parcel, "CUT" = it also enters another parcel by more than
+;; BLD_TOL, "OUT" = not in a parcel. A parcel that holds the whole of another
+;; one (a block outline) does not count.
+(defun tf:bld-parcel (pts pcs / bb smp n k near best m cut)
+  (setq bb (tf:bb pts)
+        smp (tf:samples pts)
+        n (max 1 (length smp)))
+  (foreach q pcs
+    (if (tf:bb-touch (car q) bb 0.0)
+      (progn
+        (setq k 0)
+        (foreach p smp (if (tf:inside p (cadr q)) (setq k (1+ k))))
+        (setq near (cons (cons (/ (float k) n) q) near)))))
+  (setq near (reverse near))
+  (foreach q near
+    (if (and (>= (car q) 0.5)
+             (or (null best) (< (cadddr q) (* 0.99 (cadddr best)))))
+      (setq best q)))
+  (foreach q near
+    (if (and (not cut) (< (car q) 0.5) (not (eq q best)))
+      (progn
+        (setq m 0.0)
+        (foreach p (append pts smp)
+          (if (tf:inside p (caddr q)) (setq m (max m (tf:clear p (caddr q))))))
+        (foreach p (caddr q)
+          (if (tf:inside p pts) (setq m (max m (tf:clear p pts)))))
+        (if (> m (tf:get "BLD_TOL")) (setq cut q)))))
+  (cond
+    (cut (list "CUT" best (if (or (nth 4 cut) (and best (nth 4 best))) T)))
+    (best (list "IN" best (nth 4 best)))
+    (T (list "OUT" nil nil))))
+
+;; find the buildings of the parcels PL (items of tf:plist). Returns a list:
+;; (kind status parcel shape draw words hatched signed reason)
+;;   kind   "B" building, "S" shed, "?" a shape of the stores layer that is
+;;          not known, "L" lines that did not close (shape = a point)
+;;   draw   T when the outline must be drawn on the layer of its kind
+;;   words  list of the words (keys "1" "2" "X") that are still missing
+(defun tf:bld-find (pl / bb cl pcs n sb ss2 tx hs sg r kind x1 x2 xb hz hd oth st c a k best
+                       pts)
+  (setq bb (tf:bb (apply 'append (mapcar 'cadr pl)))
+        cl (car (tf:road-env pl))
+        n (- (length cl) (length pl)))
+  (foreach it pl
+    (setq pcs (cons (list (tf:bb (cadr it)) (cadr it) (caddr it) T) pcs)))
+  (setq pcs (reverse pcs))
+  (foreach q (tf:head cl n)
+    (if (tf:bb-touch (car q) bb 5.0)
+      (setq pcs (append pcs (list (list (car q) (cadr q) (tf:area (cadr q)) nil))))))
+  (setq sb (tf:bld-shapes (cadr (assoc "BLD" *tf:layers*)) bb)
+        ss2 (tf:bld-shapes (cadr (assoc "STORE" *tf:layers*)) bb)
+        tx (tf:bld-texts bb)
+        hs (tf:bld-hatches bb)
+        sg (tf:bld-signs bb))
+  (setq *tf:bldsmall* (+ (caddr sb) (caddr ss2)))
+  (foreach s (append (mapcar '(lambda (x) (cons "B" x)) (car sb))
+                     (mapcar '(lambda (x) (cons "S" x)) (car ss2)))
+    (setq pts (caddr s)
+          a (cadddr s)
+          c (tf:inner pts)
+          k (tf:bb pts)
+          x1 nil x2 nil xb nil hz nil hd nil oth nil)
+    (foreach w tx
+      (if (and (tf:in-bb (car w) k 0.0) (tf:inside (car w) pts))
+        (cond
+          ((tf:word-in (cadr w) *tf:w-brix*) (setq xb T))
+          ((or (tf:word-in (cadr w) *tf:w-bld1*) (tf:word-in (cadr w) *tf:w-bld2*))
+           (if (tf:word-in (cadr w) *tf:w-bld1*) (setq x1 T))
+           (if (tf:word-in (cadr w) *tf:w-bld2*) (setq x2 T)))
+          ((and (member (strcase (caddr w))
+                        (list (strcase (cadr (assoc "STORE" *tf:layers*)))
+                              (strcase (cadr (assoc "BLDN" *tf:layers*)))))
+                (/= (tf:plain-text (cadr w)) ""))
+           (setq oth T)))))
+    (foreach h hs
+      (if (tf:bld-covers h pts a c)
+        (if (= (car h) "ZIGZAG") (setq hz T) (setq hd T))))
+    (setq kind (cond
+                 ((and (= (car s) "B") xb (not x1)) "S")
+                 ((= (car s) "B") "B")
+                 ((or xb hz) "S")
+                 (x1 "B")
+                 (oth nil)
+                 (T "?")))
+    ;; the same shape on both layers counts once
+    (foreach q r
+      (if (and kind
+               (< (distance (cadddr (cadddr q)) (nth 4 s)) 0.3)
+               (< (abs (- (caddr (cadddr q)) a)) (* 0.05 a)))
+        (setq kind nil)))
+    (if kind
+      (progn
+        (setq st (tf:bld-parcel pts pcs))
+        (if (or (caddr st)
+                (and (= (car st) "OUT") (tf:in-bb c bb 0.0)))
+          (setq r (cons (list kind (car st) (cadr st) (cdr s)
+                              (or (null (nth 5 s))
+                                  (and (/= kind "?") (/= kind (car s))))
+                              (if (= kind "S")
+                                (if xb nil '("X"))
+                                (append (if x1 nil '("1")) (if x2 nil '("2"))))
+                              (if (= kind "S") hz hd)
+                              nil)
+                        r))))))
+  (setq r (reverse r))
+  ;; every sign of the drawing belongs to the nearest shape
+  (foreach p sg
+    (setq best nil)
+    (foreach q r
+      (setq pts (cadr (cadddr q)))
+      (if (tf:in-bb p (tf:bb pts) (tf:mm 1.5))
+        (progn
+          (setq k (if (tf:inside p pts) 0.0 (tf:clear p pts)))
+          (if (and (<= k (tf:mm 1.5)) (or (null best) (< k (car best))))
+            (setq best (cons k q))))))
+    (if best
+      (setq r (subst (append (tf:head (cdr best) 7) '(T)) (cdr best) r))))
+  ;; lines that did not close, inside or near the selected parcels or in no
+  ;; parcel at all
+  (foreach p (append (cadr sb) (cadr ss2))
+    (if (or (vl-some '(lambda (q)
+                        (and (cadddr q)
+                             (tf:in-bb p (car q) 1.0)
+                             (or (tf:inside p (cadr q)) (< (tf:clear p (cadr q)) 1.0))))
+                     pcs)
+            (and (tf:in-bb p bb 0.0)
+                 (not (vl-some '(lambda (q) (and (tf:in-bb p (car q) 0.0) (tf:inside p (cadr q))))
+                               pcs))))
+      (setq r (append r (list (list "L" "" nil p nil nil nil nil))))))
+  r)
+
+;; the key point of an item of tf:bld-find
+(defun tf:bld-key (q)
+  (if (= (car q) "L") (cadddr q) (cadddr (cadddr q))))
+
+;; the point of the tag "G-Bx:x,y"
+(defun tf:tag-pt (k / a b)
+  (setq a (vl-string-search ":" k)
+        b (vl-string-search "," k))
+  (if (and a b)
+    (list (atof (substr k (+ a 2) (- b a 1))) (atof (substr k (+ b 2))))))
+
+;; erase what an earlier run drew for the buildings FD (tf:bld-find) and for
+;; buildings that are gone: its key point lies in a selected parcel, or in the
+;; box of the selection but in no parcel
+(defun tf:bld-erase (fd pl / ss i e k p bk bb cl own n)
+  (setq bb (tf:bb (apply 'append (mapcar 'cadr pl)))
+        n 0)
+  (foreach q fd (setq bk (tf:bk-add bk (tf:bld-key q))))
+  (if (setq ss (ssget "_X" '((-3 ("TAFNISH")))))
+    (progn
+      (setq i 0)
+      (repeat (sslength ss)
+        (setq e (ssname ss i)
+              i (1+ i)
+              k (tf:xdget e))
+        (if (and k (wcmatch k "G-B?:*") (setq p (tf:tag-pt k)))
+          (progn
+            (if (null cl)
+              (setq cl (car (tf:road-env pl))
+                    own (mapcar '(lambda (it) (list (tf:bb (cadr it)) (cadr it))) pl)))
+            (if (or (tf:bk-find bk p 0.06)
+                    (tf:in-any p own)
+                    (and (tf:in-bb p bb 0.5) (not (tf:in-any p cl))))
+              (progn (entdel e) (setq n (1+ n)))))))))
+  n)
+
+(defun tf:bld-tag (kind c) (strcat "G-B" kind ":" (tf:key c 2)))
+
+;; mark the place C on TF-CHECK
+(defun tf:bld-flag (c key)
+  (tf:circle c (tf:mm 2.5) (tf:lay "CHECK") nil (tf:bld-tag "F" key)))
+
+;; T when the box BX lies inside the outline PTS
+(defun tf:box-in (bx pts / ok a)
+  (setq ok (vl-every '(lambda (p) (tf:inside p pts)) bx)
+        a (last pts))
+  (if ok
+    (foreach q pts
+      (if (and ok (tf:hit bx (list a q))) (setq ok nil))
+      (setq a q)))
+  ok)
+
+;; write the words WD of a building with the outline PTS, clear of the
+;; labels and inside the building; smaller in a small building. The words
+;; "building existing" stand side by side, else one above the other.
+;; Returns the box they take
+(defun tf:bld-name (pts wd key / h0 w cands done h lay col two bx best i str)
+  (setq two (cdr wd)
+        h0 (tf:h (if (= (car wd) "X") "H_BRX" "H_BLD"))
+        lay (tf:lay "BLDN")
+        col (tf:col "BLDN")
+        cands (cons (tf:inner pts) (tf:head (tf:samples pts) 24)))
+  (foreach hf '(1.0 0.75 0.62 0.5 0.4)
+    (setq h (* hf h0))
+    (foreach up (if two '(nil T) '(nil))
+      (foreach c cands
+        (if (not done)
+          (progn
+            (setq bx (if (and two (not up))
+                       (tf:box c 0.0 (* 3.7 h) (* 1.4 h))
+                       (tf:box c 0.0 (* 2.0 h) (* (if two 2.6 1.4) h))))
+            (setq best (list c h up bx))
+            (if (and (tf:box-in bx pts) (tf:free bx)) (setq done best)))))))
+  (if (null done)
+    ;; no free place: the smallest size in the middle, marked
+    (setq h (* 0.4 h0)
+          done (list (car cands) h nil (tf:box (car cands) 0.0 (* (if two 3.7 2.0) h) (* 1.4 h)))
+          best nil))
+  (setq w (car done)
+        h (cadr done)
+        i -1.0)
+  (foreach k wd
+    (setq str (strcat "{\\fArial|b0|i0|c178|p34;"
+                      (cond ((= k "1") *tf:w-bld1*) ((= k "2") *tf:w-bld2*) (T *tf:w-brix*))
+                      "}"))
+    ;; the first word on the right (or above), the second on the left
+    (tf:mtext (cond
+                ((not two) w)
+                ((caddr done) (list (car w) (- (cadr w) (* i 0.6 h))))
+                (T (list (- (car w) (* i 0.9 h)) (cadr w))))
+              h str 0.0 lay col (tf:bld-tag "N" key))
+    (setq i 1.0))
+  (tf:reg (cadddr done))
+  (if (null best)
+    (progn
+      (tf:bld-flag w key)
+      (setq *tf:nflag* (1+ *tf:nflag*))))
+  (cadddr done))
+
+;; hatch the shape with the vertices VS; HOLE = the box of the words, or nil.
+;; The lines of the pattern are the ones of the model sheet.
+(defun tf:bld-hatch (vs hole zig key / s ls pat)
+  (setq s (* (tf:get (if zig "S_ZIG" "S_DOTS")) (/ (tf:get "SCALE") 1000.0))
+        pat (if zig
+              (list '(78 . 2)
+                    '(53 . 0.0) '(43 . 0.0) '(44 . 0.0)
+                    (cons 45 (* 0.125 s)) (cons 46 (* 0.125 s))
+                    '(79 . 2) (cons 49 (* 0.125 s)) (cons 49 (* -0.125 s))
+                    (cons 53 (/ pi 2.0)) (cons 43 (* 0.125 s)) '(44 . 0.0)
+                    (cons 45 (* -0.125 s)) (cons 46 (* 0.125 s))
+                    '(79 . 2) (cons 49 (* 0.125 s)) (cons 49 (* -0.125 s)))
+              (list '(78 . 1)
+                    '(53 . 0.0) '(43 . 0.0) '(44 . 0.0)
+                    (cons 45 (* 0.79375 s)) (cons 46 (* 1.5875 s))
+                    '(79 . 2) '(49 . 0.0) (cons 49 (* -1.5875 s)))))
+  (if (not zig) (tf:ltype "DASHED2" "Dashed (.5x) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _" 0.25 -0.125))
+  (setq ls (append
+             (list '(92 . 3) '(72 . 1) '(73 . 1) (cons 93 (length vs)))
+             (apply 'append
+               (mapcar '(lambda (v) (list (list 10 (car v) (cadr v)) (cons 42 (caddr v)))) vs))
+             '((97 . 0))))
+  (if hole
+    (setq ls (append ls
+               (list '(92 . 2) '(72 . 0) '(73 . 1) '(93 . 4))
+               (mapcar '(lambda (p) (list 10 (car p) (cadr p))) hole)
+               '((97 . 0)))))
+  (entmake
+    (append
+      (list '(0 . "HATCH")
+            '(100 . "AcDbEntity")
+            (cons 8 (tf:lay "HATCH")))
+      (if zig nil (list '(6 . "DASHED2")))
+      '((62 . 30))
+      (if zig nil
+        (list (cons 48 (/ (* 3.0 (/ (tf:get "SCALE") 1000.0)) (max 1e-6 (getvar "LTSCALE"))))
+              '(370 . 9)))
+      (list '(100 . "AcDbHatch")
+            '(10 0.0 0.0 0.0)
+            '(210 0.0 0.0 1.0)
+            (cons 2 (if zig "ZIGZAG" "DOTS"))
+            '(70 . 0)
+            '(71 . 0)
+            (cons 91 (if hole 2 1)))
+      ls
+      (list '(75 . 0) '(76 . 1) '(52 . 0.0) (cons 41 s) '(77 . 0))
+      pat
+      (list '(98 . 1) '(10 0.0 0.0 0.0)
+            (tf:xd (tf:bld-tag "H" key))))))
+
+;; the press sign of the shape with the outline PTS in the parcel PO (its
+;; outline). OTH = outlines of the other shapes. As on the model sheet: an S
+;; of a fixed size and angle, its middle on a wall that looks north or south,
+;; about the middle of that wall, one end in the building and the other end
+;; in the yard of the parcel. T when a clear place was found
+(defun tf:bld-press (pts po oth key / a l sg n ws f c done e1 e2 bx k col)
+  (setq a (last pts)
+        sg (if (tf:ccw pts) 1.0 -1.0)
+        col (tf:col "PRESS"))
+  (foreach q pts
+    (setq l (distance a q))
+    (if (> l (tf:mm 0.6))
+      (progn
+        (setq n (abs (/ (- (car q) (car a)) l)))   ; 1 = the wall looks north or south
+        ;; long walls first, walls that look east or west last
+        (setq ws (cons (list (if (> n 0.7) l (* 0.01 l)) a q) ws))))
+    (setq a q))
+  (setq ws (vl-sort ws '(lambda (x y) (> (car x) (car y)))))
+  ;; the last round takes the first place that is right but not clear
+  (foreach rnd '((1.0 T) (0.8 T) (0.5 T) (1.0 nil) (0.5 nil))
+    (setq f (tf:mm (car rnd)))
+    (foreach w ws
+      (foreach u '(0.5 0.35 0.65 0.2 0.8)
+        (if (not done)
+          (progn
+            (setq a (cadr w)
+                  l (caddr w)
+                  c (list (+ (car a) (* u (- (car l) (car a))))
+                          (+ (cadr a) (* u (- (cadr l) (cadr a)))))
+                  e1 (list (+ (car c) (* 0.344 f)) (- (cadr c) (* 1.221 f)))
+                  e2 (list (- (car c) (* 0.368 f)) (+ (cadr c) (* 1.191 f)))
+                  k (if (tf:inside e1 pts) 1 0)
+                  k (+ k (if (tf:inside e2 pts) 1 0))
+                  bx (tf:box c (* pi (/ 106.45 180.0)) (* 2.6 f) (* 1.1 f)))
+            (if (and (= k 1)
+                     (tf:inside e1 po)
+                     (tf:inside e2 po)
+                     (not (vl-some '(lambda (o)
+                                      (and (tf:in-bb c (tf:bb o) 3.0)
+                                           (or (tf:inside e1 o) (tf:inside e2 o))))
+                                   oth))
+                     (or (not (cadr rnd)) (tf:free bx)))
+              (setq done (list c f bx (cadr rnd)))))))))
+  (if done
+    (progn
+      (setq c (car done)
+            f (cadr done))
+      (entmake
+        (append
+          (list '(0 . "LWPOLYLINE")
+                '(100 . "AcDbEntity")
+                (cons 8 (tf:lay "PRESS"))
+                '(6 . "Continuous"))
+          (tf:cl col)
+          (list '(100 . "AcDbPolyline")
+                '(90 . 4)
+                '(70 . 128)
+                '(43 . 0.0))
+          (apply 'append
+            (mapcar '(lambda (v)
+                       (list (list 10 (+ (car c) (* f (car v))) (+ (cadr c) (* f (cadr v))))
+                             (cons 42 (caddr v))))
+                    '((0.344 -1.221 -1.044457) (-0.439 -0.601 0.0)
+                      (0.439 0.601 1.0) (-0.368 1.191 0.0))))
+          (list (tf:xd (tf:bld-tag "P" key)))))
+      (tf:reg (caddr done))))
+  (if done T))
+
+;; draw what is missing on the buildings FD (tf:bld-find) and report. The
+;; register must hold the labels that are already placed
+(defun tf:bld-draw (fd / nb ns np nh nw no nf ncut nout nq nl key sh bx oth)
+  (princ "\nBuildings and sheds ...")
+  (setq nb 0 ns 0 np 0 nh 0 nw 0 no 0 nf 0 ncut 0 nout 0 nq 0 nl 0)
+  (foreach q fd
+    (if (/= (car q) "L") (setq oth (cons (cadr (cadddr q)) oth))))
+  (foreach q fd
+    (setq key (tf:bld-key q)
+          sh (cadddr q))
+    (cond
+      ((= (car q) "L") (setq nl (1+ nl)) (tf:bld-flag key key))
+      ((= (car q) "?") (setq nq (1+ nq)) (tf:bld-flag (tf:inner (cadr sh)) key))
+      ((= (cadr q) "OUT") (setq nout (1+ nout)) (tf:bld-flag (tf:inner (cadr sh)) key))
+      (T
+       (if (= (car q) "S") (setq ns (1+ ns)) (setq nb (1+ nb)))
+       (if (nth 4 q)
+         (progn
+           (setq nw (1+ nw))
+           (tf:bld-outline (car sh) (tf:lay (if (= (car q) "S") "STORE" "BLD")) key)))
+       (setq bx (if (nth 5 q) (tf:bld-name (cadr sh) (nth 5 q) key)))
+       (if (not (nth 6 q))
+         (progn
+           (setq nh (1+ nh))
+           (tf:bld-hatch (car sh)
+                         (if (and bx (tf:box-in bx (cadr sh))) bx)
+                         (= (car q) "S")
+                         key)))
+       (cond
+         ((= (cadr q) "CUT")
+          (setq ncut (1+ ncut))
+          (tf:bld-flag (tf:inner (cadr sh)) key))
+         ((nth 7 q) (setq no (1+ no)))
+         ((tf:bld-press (cadr sh) (caddr (caddr q)) (vl-remove (cadr sh) oth) key)
+          (setq np (1+ np)))
+         (T (setq nf (1+ nf))
+            (tf:bld-flag (tf:inner (cadr sh)) key))))))
+  (princ (strcat " " (itoa nb) " building(s), " (itoa ns) " shed(s); "
+                 (itoa nw) " outline(s) closed or put on their layer, "
+                 (itoa nh) " hatched, "
+                 (itoa np) " press sign(s) drawn, " (itoa no) " already in the drawing."))
+  (if (> (+ ncut nout nq nl nf) 0)
+    (princ (strcat "\nTo check, marked on layer " (tf:lay "CHECK") ": "
+                   (itoa ncut) " across a parcel boundary (no press sign), "
+                   (itoa nout) " outside all parcels, "
+                   (itoa nq) " unknown shape(s) on layer " (cadr (assoc "STORE" *tf:layers*)) ", "
+                   (itoa nl) " group(s) of lines that did not close, "
+                   (itoa nf) " without a place for the press sign.")))
+  (if (> *tf:bldsmall* 0)
+    (princ (strcat "\n" (itoa *tf:bldsmall*) " closed shape(s) smaller than "
+                   (rtos (tf:get "BLD_MIN") 2 1) " m2 left out (setting BLD_MIN)."))))
+
+;; the closed outline of a building
+(defun tf:bld-outline (vs lay key)
+  (entmake
+    (append
+      (list '(0 . "LWPOLYLINE")
+            '(100 . "AcDbEntity")
+            (cons 8 lay)
+            '(100 . "AcDbPolyline")
+            (cons 90 (length vs))
+            '(70 . 1)
+            '(43 . 0.0))
+      (apply 'append
+        (mapcar '(lambda (v) (list (list 10 (car v) (cadr v)) (cons 42 (caddr v)))) vs))
+      (list (tf:xd (tf:bld-tag "O" key))))))
+
+;; TFBLD : buildings and sheds alone
+(defun c:TFBLD (/ ss pl fd segs)
+  (tf:begin)
+  (princ "\nSelect the parcels (closed polylines): ")
+  (if (setq ss (tf:sel-parcels))
+    (if (setq pl (tf:plist ss))
+      (progn
+        (princ "\nReading the buildings ...")
+        (setq fd (tf:bld-find pl)
+              segs (tf:segs ss))
+        (tf:bld-erase fd pl)
+        (tf:obst segs)
+        ;; the names keep clear of the texts, whatever OBST_TEXT says
+        (if (<= (tf:get "OBST_TEXT") 0.5) (tf:reg-texts (tf:segbb segs)))
+        (tf:bld-draw fd)
+        (tf:report))
+      (princ "\nNo closed polylines in the selection.")))
   (tf:end))
 
 ;;; ===========================================================================
@@ -2652,27 +4238,17 @@
 ;; the parcels that are not selected stay: the side lengths along SEGS, the
 ;; boundary lines between the points of these sides, the
 ;; road names between the selected parcels, the circles and numbers of the
-;; points on the selected corners, the check marks around the selection,
-;; and the frame.
-;; OLD = the numbered points of the drawing, list of (point number).
-;; Returns the ones that were erased and must be drawn again.
-(defun tf:erase-local (ss segs old / bb m keys i nos redo sx e k c)
+;; points PTS = ((number x y ename) ...), the check marks around the
+;; selection, and the frame.
+(defun tf:erase-local (ss segs pts / bb m i sx e k c)
   (setq bb (tf:segbb segs)
         m (tf:mm 10.0)
-        bb (list (- (car bb) m) (- (cadr bb) m) (+ (caddr bb) m) (+ (cadddr bb) m))
-        i 0)
-  (repeat (sslength ss)
-    (foreach p (tf:poly-verts (ssname ss i))
-      (setq keys (cons (tf:key p 2) keys)))
-    (setq i (1+ i)))
-  (foreach x old
-    (if (member (tf:key (car x) 2) keys)
-      (setq redo (cons x redo)
-            nos (cons (cadr x) nos))))
+        bb (list (- (car bb) m) (- (cadr bb) m) (+ (caddr bb) m) (+ (cadddr bb) m)))
+  (tf:erase-points pts)
   ;; tf:erase-dists leaves the selected sides in the register
   (tf:erase-dists segs)
   (tf:erase-roads)
-  (setq *tf:dk* (if (> (tf:get "LINK_ON") 0.5) (tf:erase-links segs)))
+  (setq *tf:dk* (if (> (tf:get "LINK_ON") 0.5) (tf:erase-links ss segs)))
   (if (setq sx (ssget "_X" '((-3 ("TAFNISH")))))
     (progn
       (setq i 0)
@@ -2683,40 +4259,45 @@
         (cond
           ((null k))
           ((= k "G-FRAME") (entdel e))
-          ((wcmatch k "N:*")
-           (if (member (substr k 3) nos) (entdel e)))
-          ((wcmatch k "G-PTNO:*")
-           (if (member (substr k 8) nos) (entdel e)))
           ;; check marks, and point numbers of older drawings that do not
           ;; say which point they belong to
           ((member k '("G-PTNO" "G-FLAG"))
            (setq c (cdr (assoc (if (= k "G-FLAG") 10 11) (entget e))))
            (if (and (>= (car c) (car bb)) (<= (car c) (caddr bb))
                     (>= (cadr c) (cadr bb)) (<= (cadr c) (cadddr bb)))
-             (entdel e)))))))
-  (reverse redo))
+             (entdel e))))))))
 
 ;; ASK = T: the sheet data are asked first, and nothing else is asked
-(defun tf:all (ask / ss segs pl nl np r redo)
+(defun tf:all (ask / ss segs pl nl np r fd bld)
   (tf:begin)
   (if ask (tf:ask-data))
   (princ "\nSelect all the parcels of the block (closed polylines): ")
   (if (setq ss (tf:sel-parcels))
     (progn
-      (setq segs (tf:segs ss)
-            pl (tf:plist ss))
+      (tf:find-corners ss)
+      (setq segs (tf:sides ss)
+            pl (tf:plist ss)
+            bld (and pl (> (tf:get "BLD_ON") 0.5)))
       ;; questions first (none with TF), then everything runs without stopping
       (setq nl (if pl (tf:number-parcels pl))
             np (tf:number-points ss))
       (setq r (tf:frame-choose segs nil))
-      (setq redo (tf:erase-local ss segs (cdr np)))
+      (if bld
+        (progn
+          (princ "\nReading the buildings ...")
+          (setq fd (tf:bld-find pl))
+          (tf:bld-erase fd pl)))
+      (tf:erase-local ss segs (append (mapcar 'caddr (car np)) (caddr np)))
       (if nl (tf:store-pnos nl))
       (tf:obst segs)
       (if nl (tf:label-parcels nl))
       ;; road names before the side lengths, so the lengths keep clear of them
       (if (and pl (> (tf:get "ROAD_ON") 0.5)) (tf:label-roads pl))
+      (if bld (tf:bld-draw fd))
       (tf:label-dists segs)
-      (tf:make-points (append redo (car np)))
+      ;; every used corner gets its circle, the old ones too
+      (tf:make-points (append (mapcar '(lambda (x) (list (car x) (cadr x))) (car np))
+                              (cadr np)))
       (if (> (tf:get "LINK_ON") 0.5) (tf:link-sides ss segs *tf:dk*))
       (tf:frame-draw r)
       (tf:report)
@@ -2858,5 +4439,5 @@
      (princ (strcat "\n" (itoa (length pcs)) " parcel(s), total area = " (rtos tot 2 2) " m2"))))
   (tf:end))
 
-(princ "\nTAFNISH 2 loaded. Type TF : it asks the sheet data, then finishes the whole sheet. TFPICKNO : select the survey point blocks by hand.")
+(princ "\nTAFNISH 2 loaded. Type TF : it asks the sheet data, then finishes the whole sheet. TFPICKNO : select the survey point blocks by hand. TFBLD : buildings and sheds alone.")
 (princ)
