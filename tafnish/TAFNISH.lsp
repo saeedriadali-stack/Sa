@@ -24,11 +24,16 @@
 ;;;    TFPARCEL  parcel numbers + areas (auto order / existing texts / pick)
 ;;;    TFDIST    side lengths (shared sides once), arranged without overlap
 ;;;    TFPTS     corner point circles + numbers: a corner on a survey point
-;;;              (block or POINT on layer V-NODE, or a block with the
+;;;              (block reference on layer V-NODE, or a block with the
 ;;;              attribute tag POINT) takes its number, read from the block
-;;;              attributes or from the nearest number text on layer
-;;;              V-NODE-TEXT (within 5 m); the other corners continue after
+;;;              attributes or from the texts inside the block definition
+;;;              (layer V-NODE-TEXT first, nested blocks too); the other
+;;;              corners take the free numbers between the numbers in use
+;;;              (300 and 305 in use: 301 302 303 304), then continue after
 ;;;              the largest number
+;;;    TFPICKNO  select by hand the survey point blocks whose numbers are
+;;;              used (any layer); select nothing to read the whole drawing
+;;;              again
 ;;;    TFADJ     name of a neighbouring block (two lines)
 ;;;    TFROADS   road names found automatically between the selected parcels
 ;;;    TFROAD    road label along two picked points (width / irregular road /
@@ -206,14 +211,11 @@
 
 ;;; attribute tag that holds the point number in the survey point blocks
 (setq *tf:survey-tag* "POINT")
-;;; layers of the survey points (blocks and POINT objects), compared without
-;;; case
+;;; layers of the survey points (block references), compared without case
 (setq *tf:survey-layers* '("V-NODE"))
-;;; layers of the point number texts (TEXT / MTEXT, and the attributes of the
-;;; survey blocks), compared without case
+;;; layers of the texts that hold the point number inside the survey point
+;;; blocks, compared without case
 (setq *tf:survey-text-layers* '("V-NODE-TEXT"))
-;;; a number text goes to its nearest survey point within this distance (m)
-(setq *tf:survey-text-dist* 5.0)
 
 ;;; ===========================================================================
 ;;;  settings and small helpers
@@ -937,7 +939,8 @@
   (princ "\n TFFRAME   automatic frame + grid + north arrow + sheet texts")
   (princ "\n TFPARCEL  parcel numbers + areas")
   (princ "\n TFDIST    side lengths")
-  (princ "\n TFPTS     corner point circles + numbers")
+  (princ "\n TFPTS     corner point circles + numbers (survey numbers, then the free numbers)")
+  (princ "\n TFPICKNO  select the survey point blocks to use (Enter = whole drawing again)")
   (princ "\n TFADJ     name of a neighbouring block")
   (princ "\n TFROADS   road names found automatically between the selected parcels")
   (princ "\n TFROAD    road label by hand (width / irregular road / road yard / text)")
@@ -1436,20 +1439,8 @@
     (if (= (car x) 3) (setq s (strcat s (cdr x)))))
   (strcat s (cdr (assoc 1 d))))
 
-;; point of the TEXT / MTEXT data D: the insertion point, for a justified
-;; TEXT its alignment point
-(defun tf:text-pt (d / p h v)
-  (setq p (cdr (assoc 10 d))
-        h (cdr (assoc 72 d))
-        v (cdr (assoc 73 d)))
-  (if (and (= (cdr (assoc 0 d)) "TEXT")
-           (assoc 11 d)
-           (or (and h (/= h 0)) (and v (/= v 0)))
-           (not (member h '(3 5))))
-    (setq p (cdr (assoc 11 d))))
-  p)
-
-;; attributes of the block reference E: list of (TAG value layer)
+;; attributes of the block reference E: list of (TAG value layer), nil for a
+;; reference without attributes
 (defun tf:survey-atts (e / a d al)
   (setq a (entnext e))
   (while (and a (= (cdr (assoc 0 (setq d (entget a)))) "ATTRIB"))
@@ -1465,33 +1456,96 @@
 (defun tf:survey-val (tg al)
   (vl-some '(lambda (x) (if (and (= (car x) tg) (/= (cadr x) "")) (cadr x))) al))
 
-;; point number of the block reference E (with attributes) on layer LAY, nil
-;; when it has none
-(defun tf:survey-no (e lay / al no sv)
+;; objects inside the definition of the block NAME, in the order of the
+;; definition; the objects of a nested block reference follow its INSERT
+;; (DEPTH = levels of nesting still followed, so a block that holds itself
+;; cannot run for ever). List of (TYPE layer text tl):
+;; text = value of a TEXT / MTEXT / ATTRIB / ATTDEF (ATTDEF: its default
+;; value) without format codes and trimmed, nil for another object;
+;; tl = T when the object, or a nested INSERT that holds it, lies on a layer
+;; of *tf:survey-text-layers*. TL = T: the INSERT of this definition does.
+(defun tf:block-items (name depth tl / e d ty lay k r)
+  (if (setq e (tblobjname "BLOCK" name))
+    (setq e (entnext e)))
+  (while e
+    (setq d (entget e)
+          ty (cdr (assoc 0 d))
+          lay (cond ((cdr (assoc 8 d))) ("0"))
+          k (if (or tl (tf:lay-in lay *tf:survey-text-layers*)) T))
+    (cond
+      ((member ty '("ENDBLK" "SEQEND")))
+      ((member ty '("TEXT" "MTEXT" "ATTRIB" "ATTDEF"))
+       (setq r (cons (list ty lay
+                           (tf:plain-text
+                             (if (= ty "MTEXT")
+                               (tf:ent-text d)
+                               (cond ((cdr (assoc 1 d))) (""))))
+                           k)
+                     r)))
+      (T
+       (setq r (cons (list ty lay nil k) r))
+       (if (and (= ty "INSERT") (> depth 0))
+         (foreach x (tf:block-items (cdr (assoc 2 d)) (1- depth) k)
+           (setq r (cons x r))))))
+    (setq e (entnext e)))
+  (reverse r))
+
+;; point number written inside the definition of the block NAME (nested
+;; blocks too, 4 levels): the first whole number on a layer of
+;; *tf:survey-text-layers* or under a nested INSERT on such a layer, else the
+;; first whole number; nil when there is none. The description is not used.
+(defun tf:block-no (name / it)
+  (setq it (vl-remove-if-not
+             '(lambda (x) (and (caddr x) (tf:whole-p (caddr x))))
+             (tf:block-items name 4 nil)))
+  (cond
+    ((vl-some '(lambda (x) (if (cadddr x) (caddr x))) it))
+    (it (caddr (car it)))))
+
+;; point number of the block reference E: (number source), source "A" = read
+;; from an attribute, "B" = read inside the block definition; nil when the
+;; block gives no number.
+;; The attribute with the tag *tf:survey-tag* always counts. SV = T (a block
+;; on a survey layer, or one selected with TFPICKNO): then a tag among PT#
+;; PN NO NUM NUMBER POINTNO PNT, then the first attribute whose value is a
+;; whole number, then the whole number inside the block definition.
+(defun tf:survey-no (e sv / al no)
   (setq al (tf:survey-atts e)
-        sv (tf:lay-in lay *tf:survey-layers*))
-  (setq no (tf:survey-val (strcase *tf:survey-tag*) al))
+        no (tf:survey-val (strcase *tf:survey-tag*) al))
   (if (and (null no) sv)
     (progn
-      ;; a whole number in an attribute on the number text layer
-      (setq no (vl-some
-                 '(lambda (x)
-                    (if (and (tf:whole-p (cadr x))
-                             (tf:lay-in (caddr x) *tf:survey-text-layers*))
-                      (cadr x)))
-                 al))
       (foreach tg '("PT#" "PN" "NO" "NUM" "NUMBER" "POINTNO" "PNT")
         (if (null no) (setq no (tf:survey-val tg al))))
       ;; unknown tags: the first value made of digits only
       (if (null no)
         (setq no (vl-some '(lambda (x) (if (tf:whole-p (cadr x)) (cadr x))) al)))))
-  no)
+  (cond
+    (no (list no "A"))
+    ((and sv (setq no (tf:block-no (cdr (assoc 2 (entget e))))))
+     (list no "B"))))
 
-;; one survey point per place. R = ((x y no ename) ...), no and ename may be
+;; survey points of the block references of the selection set SS: list of
+;; (x y no ename source), no and source nil for a block without a number.
+;; The place is the insertion point of the reference. ANY = T: every block
+;; is read with the rules of the survey layers; else a block on another
+;; layer counts only with the attribute tag *tf:survey-tag*.
+(defun tf:survey-read (ss any / i e d p sv k r)
+  (setq i 0)
+  (repeat (sslength ss)
+    (setq e (ssname ss i)
+          i (1+ i)
+          d (entget e)
+          sv (if (or any (tf:lay-in (cdr (assoc 8 d)) *tf:survey-layers*)) T)
+          k (tf:survey-no e sv))
+    (if (or k sv)
+      (setq p (cdr (assoc 10 d))
+            r (cons (list (car p) (cadr p) (car k) e (cadr k)) r))))
+  (reverse r))
+
+;; one survey point per place. R = ((x y no ename source) ...), no may be
 ;; nil. A second point at the place of a kept one (0.03 m) is dropped; when
-;; the kept one has no number and the second has one (or the kept one is a
-;; POINT object and the second a block, both without a number), the second
-;; takes its place.
+;; the kept one has no number and the second has one, the second takes its
+;; place.
 (defun tf:survey-uniq (r / k dup keep)
   ;; sorted by x, so a point is compared only with the kept ones near it
   (setq r (tf:pick r (vl-sort-i r '(lambda (a b) (< (car a) (car b))))))
@@ -1507,136 +1561,131 @@
       (setq k (cdr k)))
     (cond
       ((not dup) (setq keep (cons s keep)))
-      ((and (null (caddr dup))
-            (or (caddr s)
-                (and (cadddr s) (null (cadddr dup)))))
+      ((and (null (caddr dup)) (caddr s))
        (setq keep (subst s dup keep)))))
   (reverse keep))
 
-;; numbers from the number texts. PL = ((x y no ename) ...), one per place,
-;; TX = ((x y number) ...). Each text goes to its nearest point of PL within
-;; *tf:survey-text-dist*; a point without a number takes the nearest of the
-;; texts that went to it and gets T as fifth element. A text whose nearest
-;; point has a number already is not used. Returns PL sorted by x.
-(defun tf:survey-texts (pl tx / lim lo k p d bd bp cl best)
-  (setq lim *tf:survey-text-dist*
-        pl (tf:pick pl (vl-sort-i pl '(lambda (a b) (< (car a) (car b)))))
-        tx (tf:pick tx (vl-sort-i tx '(lambda (a b) (< (car a) (car b)))))
-        lo pl)
-  (foreach q tx
-    ;; the points left of the reach of this text are out of reach of the
-    ;; next texts too
-    (while (and lo (< (car (car lo)) (- (car q) lim)))
-      (setq lo (cdr lo)))
-    (setq k lo
-          bp nil
-          bd nil)
-    (while (and k (<= (car (car k)) (+ (car q) lim)))
-      (setq p (car k)
-            d (distance (list (car p) (cadr p)) (list (car q) (cadr q))))
-      (if (and (<= d lim) (or (null bd) (< d bd)))
-        (setq bd d
-              bp p))
-      (setq k (cdr k)))
-    (if (and bp (null (caddr bp)))
-      (setq cl (cons (list bd bp (caddr q)) cl))))
-  ;; the nearest text first: the first one of a point is the one it takes
-  (foreach c (tf:pick cl (vl-sort-i cl '(lambda (a b) (< (car a) (car b)))))
-    (if (not (assoc (cadr c) best))
-      (setq best (cons (cons (cadr c) (caddr c)) best))))
-  (mapcar
-    '(lambda (p)
-       (if (and (null (caddr p)) (setq k (assoc p best)))
-         (list (car p) (cadr p) (cdr k) (cadddr p) T)
-         p))
-    pl))
-
-;; survey points of model space: list of (x y no).
-;; Points: the block references with a number attribute on any layer, and on
-;; the layers of *tf:survey-layers* (V-NODE) every block reference, with or
-;; without attributes, and every POINT object. Two at the same place
-;; (0.03 m) count once.
-;; Number of a block with attributes: on any layer the attribute with the
-;; tag *tf:survey-tag* comes first. On the survey layers then a whole number
-;; in an attribute that lies on a layer of *tf:survey-text-layers*
-;; (V-NODE-TEXT), then a tag among PT# PN NO NUM NUMBER POINTNO PNT, then
-;; the first attribute whose value is a whole number. The description is
-;; not used.
-;; Points left without a number (blocks without such an attribute or without
-;; attributes, POINT objects) take the nearest whole number written as TEXT /
-;; MTEXT on the layers of *tf:survey-text-layers*: each text goes to its
-;; nearest survey point within *tf:survey-text-dist* (5 m), a point takes the
-;; nearest of its texts. A point still without a number is skipped.
-;; One line reports the numbers read from attributes, from texts and the
-;; points without a number, with the attributes of the first block without a
-;; number as TAG=[value] layer.
-(defun tf:survey (/ ss i e d ty lay p no s r tx sl tl na nt nn bad msg)
-  (setq sl (mapcar 'strcase *tf:survey-layers*)
-        tl (mapcar 'strcase *tf:survey-text-layers*))
-  (if (setq ss (ssget "_X" '((0 . "INSERT,POINT,TEXT,MTEXT") (410 . "Model"))))
-    (progn
-      (setq i 0)
-      (repeat (sslength ss)
-        (setq e (ssname ss i)
-              i (1+ i)
-              d (entget e)
-              ty (cdr (assoc 0 d))
-              lay (strcase (cdr (assoc 8 d))))
-        (cond
-          ((= ty "INSERT")
-           (setq no (if (= (cdr (assoc 66 d)) 1) (tf:survey-no e lay)))
-           (if (or no (member lay sl))
-             (setq p (cdr (assoc 10 d))
-                   r (cons (list (car p) (cadr p) no e) r))))
-          ((= ty "POINT")
-           (if (member lay sl)
-             (setq p (cdr (assoc 10 d))
-                   r (cons (list (car p) (cadr p) nil nil) r))))
-          ((member lay tl)
-           (setq s (tf:plain-text (tf:ent-text d)))
-           (if (tf:whole-p s)
-             (setq p (tf:text-pt d)
-                   tx (cons (list (car p) (cadr p) s) tx))))))))
-  (setq r (tf:survey-texts (tf:survey-uniq r) tx)
-        na 0
-        nt 0
-        nn 0)
-  (foreach s r
-    (cond
-      ((null (caddr s))
-       (setq nn (1+ nn))
-       (if (and (null bad) (cadddr s)) (setq bad (cadddr s))))
-      ((nth 4 s) (setq nt (1+ nt)))
-      (T (setq na (1+ na)))))
-  (if (or r tx)
-    (progn
-      (setq msg (strcat "\nSurvey points: " (itoa na) " number(s) read from attributes, "
-                        (itoa nt) " from texts (" (itoa (length tx))
-                        " number text(s) found), " (itoa nn)
-                        " point(s) without a number"))
-      (if bad
-        (progn
-          (setq msg (strcat msg "; first block without a number ("
-                            (cdr (assoc 2 (entget bad))) "):")
-                s (if (= (cdr (assoc 66 (entget bad))) 1) (tf:survey-atts bad)))
-          (if s
-            (foreach a s
-              (setq msg (strcat msg (if (eq a (car s)) " " ", ")
-                                (car a) "=[" (cadr a) "] " (caddr a))))
-            (setq msg (strcat msg " no attributes")))))
-      (princ (strcat msg "."))))
+;; (x y no) of the points of R = ((x y no ...) ...) that have a number
+(defun tf:survey-xyn (r)
   (mapcar '(lambda (s) (list (car s) (cadr s) (caddr s)))
           (vl-remove-if '(lambda (s) (null (caddr s))) r)))
 
+;; what the block reference E without a number holds: its attributes as
+;; attribute TAG=[value] layer, then the objects inside its definition,
+;; nested ones too, as TYPE layer [text] (40 at most)
+(defun tf:survey-diag (e / s n)
+  (setq s (strcat "first block without a number (" (cdr (assoc 2 (entget e))) "):")
+        n 0)
+  (foreach a (tf:survey-atts e)
+    (setq s (strcat s (if (= n 0) " " ", ")
+                    "attribute " (car a) "=[" (cadr a) "] " (caddr a))
+          n (1+ n)))
+  (foreach x (tf:block-items (cdr (assoc 2 (entget e))) 4 nil)
+    (if (< n 40)
+      (setq s (strcat s (if (= n 0) " " ", ")
+                      (car x) " " (cadr x)
+                      (if (caddr x) (strcat " [" (caddr x) "]") ""))))
+    (setq n (1+ n)))
+  (cond
+    ((= n 0) (strcat s " nothing inside"))
+    ((> n 40) (strcat s ", ... (" (itoa (- n 40)) " more)"))
+    (T s)))
+
+;; survey points: list of (x y no).
+;; After TFPICKNO the list of the selected blocks is returned as it is and
+;; the drawing is not read.
+;; Else the block references (INSERT) of model space are read; only block
+;; references are survey points. The place is the insertion point of the
+;; reference. Two at the same place (0.03 m) count once.
+;; On any layer: the block with the attribute tag *tf:survey-tag*.
+;; On the layers of *tf:survey-layers* (V-NODE) every block, with or without
+;; attributes: that tag when present; else a tag among PT# PN NO NUM NUMBER
+;; POINTNO PNT; else the first attribute whose value is a whole number; else
+;; the whole number written inside the block definition (TEXT / MTEXT /
+;; ATTRIB / ATTDEF default, nested blocks too): first one on a layer of
+;; *tf:survey-text-layers* (V-NODE-TEXT) or under a nested INSERT on such a
+;; layer, else the first whole number. The description is not used.
+;; A block without such a number is skipped.
+;; One line reports the blocks, the numbers read from attributes, from
+;; inside the blocks, and the blocks without a number; for the first block
+;; without a number the objects inside its definition are listed.
+(defun tf:survey (/ ss r na ni nn bad msg)
+  (if *tf:survey-picked*
+    *tf:survey-picked*
+    (progn
+      (if (setq ss (ssget "_X" '((0 . "INSERT") (410 . "Model"))))
+        (setq r (tf:survey-uniq (tf:survey-read ss nil))))
+      (setq na 0
+            ni 0
+            nn 0)
+      (foreach s r
+        (cond
+          ((null (caddr s))
+           (setq nn (1+ nn))
+           (if (null bad) (setq bad (cadddr s))))
+          ((= (nth 4 s) "B") (setq ni (1+ ni)))
+          (T (setq na (1+ na)))))
+      (if r
+        (progn
+          (setq msg (strcat "\nSurvey points: " (itoa (length r))
+                            " survey point block(s), " (itoa na)
+                            " number(s) read from attributes, " (itoa ni)
+                            " from inside the blocks, " (itoa nn)
+                            " block(s) without a number"))
+          (if bad (setq msg (strcat msg "; " (tf:survey-diag bad))))
+          (princ (strcat msg "."))))
+      (tf:survey-xyn r))))
+
+;; TFPICKNO : the survey point blocks are selected by hand. Every selected
+;; block reference, whatever its layer, is read with the rules of the survey
+;; layers; the list stays in *tf:survey-picked* and tf:survey returns it
+;; instead of reading the drawing, until TFPICKNO is run again and nothing
+;; is selected.
+(defun c:TFPICKNO (/ ss r n bad)
+  (princ "\nSelect the survey point blocks to use (Enter = clear): ")
+  (if (setq ss (ssget '((0 . "INSERT"))))
+    (progn
+      (setq r (tf:survey-read ss T)
+            n (length (vl-remove-if '(lambda (s) (null (caddr s))) r))
+            bad (vl-some '(lambda (s) (if (null (caddr s)) (cadddr s))) r)
+            *tf:survey-picked* (tf:survey-xyn (tf:survey-uniq r)))
+      (princ (strcat "\n" (itoa (sslength ss)) " block(s) selected, "
+                     (itoa n) " gave a number."))
+      (if bad (princ (strcat "\nThe " (tf:survey-diag bad) ".")))
+      (if *tf:survey-picked*
+        (princ (strcat "\nTFPTS, TF and TFALL now take the survey numbers from these "
+                       (itoa (length *tf:survey-picked*))
+                       " point(s) only. TFPICKNO + Enter clears the selection."))
+        (princ "\nNo number was read: the survey numbers are read from the whole drawing.")))
+    (progn
+      (setq *tf:survey-picked* nil)
+      (princ "\nSelection cleared: the survey numbers are read from the whole drawing again.")))
+  (princ))
+
+;; whole number of the string S as an integer; nil when S is not a whole
+;; number ("P41") or is too long for an integer
+(defun tf:whole-int (s)
+  (if (and (tf:whole-p s) (< (strlen s) 10)) (atoi s)))
+
 ;; decide the numbers of the corner points of the selection.
 ;; returns (new . old): two lists of (point number)
+;; A corner within 0.03 m of a survey point takes its number. The other
+;; corners take the free numbers between the numbers in use, from the
+;; smallest upward: 300 and 305 in use give 301 302 303 304, then the free
+;; numbers of the next gap; when all the gaps are filled the numbers continue
+;; after the largest one. Numbers below the smallest number in use are not
+;; filled; when no number is in use the numbers start at 1.
+;; Numbers in use: all the survey numbers (of the drawing, or of the TFPICKNO
+;; selection), a corner on them or not, the point numbers already on the
+;; sheet, and the numbers given in this run. Only whole numbers count ("P41"
+;; is ignored). With the answer Sequential the survey numbers are not read
+;; and the gaps are those of the numbers already on the sheet.
 ;; (the command TF does not ask: survey numbers when found, north to south)
-(defun tf:number-points (ss / old keys k all i ord n mx sv hit new mode nh)
-  (setq mx 0)
+(defun tf:number-points (ss / old keys k all i ord n us hi sv pk hit new mode nh ng na)
   (foreach q (tf:points-read)
     (setq keys (cons (tf:key (cdr q) 2) keys)
-          old (cons (list (cdr q) (car q)) old)
-          mx (max mx (atoi (car q)))))
+          old (cons (list (cdr q) (car q)) old))
+    (if (setq k (tf:whole-int (car q))) (setq us (cons k us))))
   (setq i 0)
   (repeat (sslength ss)
     (foreach p (tf:poly-verts (ssname ss i))
@@ -1649,7 +1698,8 @@
   (if all
     (progn
       (princ (strcat "\n" (itoa (length all)) " corner point(s) without a number."))
-      (setq sv (tf:survey))
+      (setq pk (if *tf:survey-picked* T)
+            sv (tf:survey))
       (if (and sv (not *tf:quiet*))
         (progn
           (initget "Survey Sequential")
@@ -1667,9 +1717,9 @@
                  (if (equal (cadr a) (cadr b) 0.005)
                    (< (car a) (car b))
                    (> (cadr a) (cadr b))))))))
-      ;; survey numbers first, so the sequential ones continue after them:
-      ;; after all the survey numbers of the drawing, hit or not
-      (foreach s sv (setq mx (max mx (atoi (caddr s)))))
+      ;; all the survey numbers are in use, a corner on them or not
+      (foreach s sv
+        (if (setq k (tf:whole-int (caddr s))) (setq us (cons k us))))
       (if sv
         (setq all
           (mapcar
@@ -1683,27 +1733,44 @@
                (list p hit))
             all))
         (setq all (mapcar '(lambda (p) (list p nil)) all)))
-      (setq n (1+ mx))
-      (if (and (not *tf:quiet*)
-               (vl-some '(lambda (x) (null (cadr x))) all))
-        (progn
-          (initget 6)
-          (if (setq k (getint (strcat "\nFirst new point number <" (itoa n) ">: ")))
-            (setq n k))))
+      ;; US = numbers in use, ascending; N = the number given last. The
+      ;; numbers of US up to N are dropped as N grows, so no number is given
+      ;; twice and none in use is given.
+      (setq us (vl-sort us '<)
+            n 0
+            nh 0
+            ng 0
+            na 0)
+      (if us
+        (setq n (car us)
+              hi (car (reverse us))))
       (foreach x all
         (if (cadr x)
-          (setq new (cons x new))
-          (setq new (cons (list (car x) (itoa n)) new)
-                n (1+ n))))
+          (setq new (cons x new)
+                nh (1+ nh))
+          (progn
+            (setq n (1+ n))
+            (while (and us (<= (car us) n))
+              (if (= (car us) n) (setq n (1+ n)))
+              (setq us (cdr us)))
+            (if (and hi (< n hi))
+              (setq ng (1+ ng))
+              (setq na (1+ na)))
+            (setq new (cons (list (car x) (itoa n)) new)))))
       (setq new (reverse new))
       (if sv
-        (progn
-          (setq nh (length (vl-remove-if '(lambda (x) (null (cadr x))) all)))
-          (princ (strcat "\n" (itoa (length sv)) " survey point block(s) found: "
-                         (itoa nh) " corner point(s) took a survey number, "
-                         (itoa (- (length all) nh)) " numbered by TAFNISH."))
-          (if (= nh 0)
-            (princ "\nNo corner point lies on a survey point block (tolerance 0.03 m)."))))))
+        (princ (strcat "\n" (itoa (length sv)) " survey point number(s) "
+                       (if pk
+                         "from the blocks selected with TFPICKNO."
+                         "read from the drawing."))))
+      (princ (strcat "\n" (itoa nh) " corner point(s) took a survey number, "
+                     (itoa ng) " took a free number between the numbers in use, "
+                     (itoa na)
+                     (if hi
+                       " numbered after the largest number."
+                       " numbered from 1 (no number in use).")))
+      (if (and sv (= nh 0))
+        (princ "\nNo corner point lies on a survey point block (tolerance 0.03 m)."))))
   (cons new (reverse old)))
 
 ;; vertices of a polyline as list of (x y)
@@ -2791,5 +2858,5 @@
      (princ (strcat "\n" (itoa (length pcs)) " parcel(s), total area = " (rtos tot 2 2) " m2"))))
   (tf:end))
 
-(princ "\nTAFNISH 2 loaded. Type TF : it asks the sheet data, then finishes the whole sheet.")
+(princ "\nTAFNISH 2 loaded. Type TF : it asks the sheet data, then finishes the whole sheet. TFPICKNO : select the survey point blocks by hand.")
 (princ)
