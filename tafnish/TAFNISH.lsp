@@ -1,6 +1,7 @@
 ;;; ===========================================================================
 ;;;  TAFNISH.lsp  (version 2)  -  Finishing of land-settlement block sheets
 ;;;  AutoCAD / Civil 3D 2015 and later (plain AutoLISP + Visual LISP).
+;;;  Designer: Eng. Saeed Riad Ali
 ;;;
 ;;;  The file is pure ASCII on purpose: Arabic words written into the drawing
 ;;;  are stored as \U+XXXX codes, so the file loads the same way in every
@@ -4685,4 +4686,7 @@
   (tf:end))
 
 (princ "\nTAFNISH 2 loaded. Type TF : it asks the sheet data, then finishes the whole sheet. TFPICKNO : select the survey point blocks by hand. TFBLD : buildings and sheds alone.")
+;; signature of the editor, shown when the file is loaded
+(princ "\nEditor: Eng. Saeed Riad Ali")
+(princ "\n\U+0627\U+0644\U+0645\U+062D\U+0631\U+0631: \U+0645. \U+0633\U+0639\U+064A\U+062F \U+0631\U+064A\U+0627\U+0636 \U+0639\U+0644\U+064A")
 (princ)
