@@ -1,8 +1,40 @@
 {
  "source": "https://www.pla.pna.ps/ar/Work/8/%D9%82%D9%84%D9%82%D9%8A%D9%84%D9%8A%D8%A9",
  "governorate": "قلقيلية",
- "fetchedAt": "2026-12-20T16:15:07.768Z",
+ "fetchedAt": "2026-12-22T18:03:52.726Z",
  "items": [
+  {
+   "village": "عزون",
+   "blockNo": "39",
+   "quarterNo": "2",
+   "postedAt": "2026-12-17",
+   "title": "جدول حقوق عزون حوض 39 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=960-1797936412.pdf"
+  },
+  {
+   "village": "عزون",
+   "blockNo": "40",
+   "quarterNo": "3",
+   "postedAt": "2026-12-17",
+   "title": "جدول حقوق عزون حوض 40 حي 3",
+   "pdf": "https://docs.pla.pna.ps/?file=40-1797936487.pdf"
+  },
+  {
+   "village": "عزون",
+   "blockNo": "42",
+   "quarterNo": "1",
+   "postedAt": "2026-12-17",
+   "title": "جدول حقوق عزون حوض 42 حي 1",
+   "pdf": "https://docs.pla.pna.ps/?file=284-1797937800.pdf"
+  },
+  {
+   "village": "عزون",
+   "blockNo": "42",
+   "quarterNo": "2",
+   "postedAt": "2026-12-17",
+   "title": "جدول حقوق عزون حوض 42 حي 2",
+   "pdf": "https://docs.pla.pna.ps/?file=423-1797937906.pdf"
+  },
   {
    "village": "كفر ثلث",
    "blockNo": "28",
